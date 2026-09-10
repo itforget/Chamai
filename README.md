@@ -49,9 +49,9 @@ npx supabase status
 Copie `.env.example` para `.env.local` e preencha os valores mostrados pela CLI:
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=chave_publicavel_local
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_PUBLISHABLE_KEY=chave_publicavel_local
+SITE_URL=http://localhost:3000
 ```
 
 Para um projeto hospedado:
@@ -61,9 +61,9 @@ npx supabase link --project-ref SEU_PROJECT_REF
 npx supabase db push
 ```
 
-Depois, adicione `NEXT_PUBLIC_SUPABASE_URL` e
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
-`service_role` ou secret key em variável `NEXT_PUBLIC_`.
+Depois, adicione `SUPABASE_URL` e
+`SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
+`service_role` ou secret key em variável ``.
 
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
@@ -89,7 +89,7 @@ Para habilitar o Google no projeto hospedado:
 7. em **Authentication → URL Configuration**, defina o domínio de produção como
    Site URL e permita `http://localhost:3000/auth/callback` e
    `https://SEU_DOMINIO/auth/callback` nas Redirect URLs;
-8. na Vercel, configure `NEXT_PUBLIC_SITE_URL` com o domínio de produção.
+8. na Vercel, configure `SITE_URL` com o domínio de produção.
 
 Se também for necessário substituir o domínio técnico em todos os redirecionamentos
 de autenticação, configure um domínio personalizado no Supabase, por exemplo
@@ -97,7 +97,7 @@ de autenticação, configure um domínio personalizado no Supabase, por exemplo
 cliente OAuth do Google. Esse recurso é um adicional pago do Supabase.
 
 O Client Secret do Google fica apenas no Supabase e nunca deve ser colocado em
-uma variável `NEXT_PUBLIC_` ou enviado ao navegador.
+uma variável `` ou enviado ao navegador.
 
 ## Estrutura
 
