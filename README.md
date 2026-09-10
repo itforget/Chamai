@@ -49,8 +49,8 @@ npx supabase status
 Copie `.env.example` para `.env.local` e preencha os valores mostrados pela CLI:
 
 ```dotenv
-SUPABASE_URL=http://127.0.0.1:54321
-SUPABASE_PUBLISHABLE_KEY=chave_publicavel_local
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=chave_publicavel_local
 SITE_URL=http://localhost:3000
 ```
 
@@ -61,8 +61,8 @@ npx supabase link --project-ref SEU_PROJECT_REF
 npx supabase db push
 ```
 
-Depois, adicione `SUPABASE_URL` e
-`SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
+Depois, adicione `NEXT_PUBLIC_SUPABASE_URL` e
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
 `service_role` ou secret key em variável ``.
 
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
