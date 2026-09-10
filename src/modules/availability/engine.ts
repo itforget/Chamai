@@ -53,9 +53,9 @@ export function availableSlots(
     return [];
   const weekday = new Date(`${day}T12:00:00-03:00`).getUTCDay();
   const windows = schedules.filter(
-    (s) => s.professionalId === pro.id && s.weekday === weekday,
+    (s) => s.professionalId === pro.professionalId && s.weekday === weekday,
   );
-  const occupied = busy.filter((b) => b.professionalId === pro.id);
+  const occupied = busy.filter((b) => b.professionalId === pro.professionalId);
   const result = new Set<string>();
   for (const window of windows) {
     for (

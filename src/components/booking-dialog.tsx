@@ -67,9 +67,13 @@ export function BookingDialog({
       onAuth();
       return;
     }
+    if (viewer.accountType === "professional") {
+      setError("Agendamentos são feitos por uma conta de cliente separada.");
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const parsed = bookingInput.safeParse({
-      professionalId: pro.id,
+      serviceId: pro.id,
       start: slot,
       neighborhood,
       address: form.get("address"),
@@ -215,6 +219,10 @@ export function BookingDialog({
                   disabled={!slot || !slots.includes(slot)}
                   onClick={() => {
                     if (!viewer) onAuth();
+                    else if (viewer.accountType === "professional")
+                      setError(
+                        "Agendamentos são feitos por uma conta de cliente separada.",
+                      );
                     else setStep(2);
                   }}
                 >

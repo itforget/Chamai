@@ -100,7 +100,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     (total, group) => total + group.services.length,
     0,
   );
-  const ownPro = professionals.find((p) => p.userId === initial.viewer?.id);
+  const ownServices = professionals.filter(
+    (professional) => professional.userId === initial.viewer?.id,
+  );
+  const isProfessionalAccount = initial.viewer?.accountType === "professional";
   const maximumPrice = Math.max(
     10,
     Math.ceil(
@@ -187,6 +190,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const results = professionals
     .filter(
       (p) =>
+        p.status === "active" &&
         p.neighborhoods.includes(filters.neighborhood) &&
         (filters.category === "all" || p.category === filters.category) &&
         (filters.serviceType === "all" ||
@@ -239,22 +243,28 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             >
               Encontrar serviços
             </button>
-            <button
-              className={view === "bookings" ? "active" : ""}
-              onClick={() => setView("bookings")}
-            >
-              Meus agendamentos
-            </button>
+            {!isProfessionalAccount && (
+              <button
+                className={view === "bookings" ? "active" : ""}
+                onClick={() => setView("bookings")}
+              >
+                Meus agendamentos
+              </button>
+            )}
             <button onClick={() => setHelp(true)}>Como funciona</button>
           </nav>
           <div className="header-actions">
-            <button
-              className={`pro-link ${view === "professional" ? "active" : ""}`}
-              onClick={() => setView("professional")}
-            >
-              Sou profissional <ArrowRight size={15} />
-            </button>
-            <span className="header-divider" />
+            {!isProfessionalAccount && (
+              <>
+                <button
+                  className={`pro-link ${view === "professional" ? "active" : ""}`}
+                  onClick={() => setView("professional")}
+                >
+                  Sou profissional <ArrowRight size={15} />
+                </button>
+                <span className="header-divider" />
+              </>
+            )}
             {initial.viewer ? (
               <div className="account-menu-wrap" ref={accountMenuRef}>
                 <button
@@ -279,16 +289,18 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       <strong>{initial.viewer.name}</strong>
                       <span>{initial.viewer.email}</span>
                     </div>
-                    <button
-                      role="menuitem"
-                      onClick={() => {
-                        setView("bookings");
-                        setAccountOpen(false);
-                      }}
-                    >
-                      <CalendarCheck2 size={16} />
-                      Meus agendamentos
-                    </button>
+                    {!isProfessionalAccount && (
+                      <button
+                        role="menuitem"
+                        onClick={() => {
+                          setView("bookings");
+                          setAccountOpen(false);
+                        }}
+                      >
+                        <CalendarCheck2 size={16} />
+                        Meus agendamentos
+                      </button>
+                    )}
                     <button
                       role="menuitem"
                       onClick={() => {
@@ -892,9 +904,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               )
             ) : (
               <ProfessionalView
-                pro={ownPro}
+                services={ownServices}
                 bookings={bookings.filter(
-                  (b) => b.professionalId === ownPro?.id,
+                  (b) => b.professionalId === initial.viewer?.professionalId,
                 )}
                 schedules={schedules}
                 busy={busy}
@@ -934,13 +946,15 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           <Search size={21} />
           Explorar
         </button>
-        <button
-          className={view === "bookings" ? "active" : ""}
-          onClick={() => setView("bookings")}
-        >
-          <CalendarDays size={21} />
-          Agenda
-        </button>
+        {!isProfessionalAccount && (
+          <button
+            className={view === "bookings" ? "active" : ""}
+            onClick={() => setView("bookings")}
+          >
+            <CalendarDays size={21} />
+            Agenda
+          </button>
+        )}
         <button
           className={view === "professional" ? "active" : ""}
           onClick={() => setView("professional")}

@@ -11,6 +11,7 @@ export type BookingStatus =
   "confirmed" | "in_progress" | "completed" | "cancelled";
 export type Professional = {
   id: string;
+  professionalId: string;
   userId?: string;
   name: string;
   category: Category;
@@ -21,6 +22,7 @@ export type Professional = {
   price: number;
   duration: number;
   buffer: number;
+  status: "active" | "paused";
   rating: number;
   reviewCount: number;
   initials: string;
@@ -40,6 +42,7 @@ export type BusyInterval = {
 export type Booking = {
   id: string;
   professionalId: string;
+  professionalServiceId?: string;
   customerId: string;
   professionalName: string;
   serviceTitle: string;
@@ -54,7 +57,14 @@ export type Booking = {
   rating?: number;
   review?: string;
 };
-export type Viewer = { id: string; name: string; email: string };
+export type Viewer = {
+  id: string;
+  name: string;
+  email: string;
+  accountType: "customer" | "professional";
+  professionalId?: string;
+  professionalRegions?: string[];
+};
 export type MarketplaceData = {
   categories: Omit<ServiceGroup, "services">[];
   serviceGroups: ServiceGroup[];

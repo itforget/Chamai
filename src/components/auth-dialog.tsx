@@ -36,12 +36,21 @@ export function AuthDialog({
   onSuccess: () => void;
 }) {
   const [signup, setSignup] = useState(false);
+  const [accountType, setAccountType] = useState<"customer" | "professional">(
+    "customer",
+  );
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
 
   function signInWithGoogle() {
     startTransition(async () => {
       setMessage("");
+      if (signup && accountType === "professional") {
+        setMessage(
+          "Crie a conta profissional com e-mail e senha para definir o tipo de conta antes do primeiro acesso.",
+        );
+        return;
+      }
       const client = createClient();
       if (!client) {
         setMessage("Conecte o projeto ao Supabase para entrar com Google.");
@@ -81,6 +90,7 @@ export function AuthDialog({
                 email: String(form.get("email")),
                 password: String(form.get("password")),
                 signup,
+                accountType,
               });
               setMessage(result.message);
               if (result.ok && !result.confirmation) onSuccess();
@@ -100,23 +110,48 @@ export function AuthDialog({
           onClick={signInWithGoogle}
         >
           <GoogleIcon />
-          Continuar com Google
+          {signup && accountType === "professional"
+            ? "Google disponível para conta de cliente"
+            : "Continuar com Google"}
         </button>
         <div className="auth-divider">
           <span>ou use seu e-mail</span>
         </div>
         {signup && (
-          <label>
-            Seu nome
-            <input
-              name="name"
-              autoComplete="name"
-              required
-              minLength={3}
-              maxLength={80}
-              placeholder="Como podemos chamar você?"
-            />
-          </label>
+          <>
+            <label>
+              Seu nome
+              <input
+                name="name"
+                autoComplete="name"
+                required
+                minLength={3}
+                maxLength={80}
+                placeholder="Como podemos chamar você?"
+              />
+            </label>
+            <fieldset className="account-type-options">
+              <legend>Esta conta será usada como</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="accountType"
+                  checked={accountType === "customer"}
+                  onChange={() => setAccountType("customer")}
+                />
+                Cliente — contratar serviços
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="accountType"
+                  checked={accountType === "professional"}
+                  onChange={() => setAccountType("professional")}
+                />
+                Profissional — divulgar e gerenciar serviços
+              </label>
+            </fieldset>
+          </>
         )}
         <label>
           E-mail

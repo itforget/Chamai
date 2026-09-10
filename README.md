@@ -74,6 +74,12 @@ O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de
 e-mail e o login com Google retornam por `/auth/callback`, onde o código PKCE é
 trocado por uma sessão armazenada em cookies.
 
+No cadastro por e-mail, a pessoa escolhe uma conta de **cliente** ou de
+**profissional**. Os tipos de conta são separados: a conta profissional acessa
+o painel administrativo e não realiza agendamentos. O login com Google inicia
+contas de cliente; contas profissionais são criadas por e-mail e senha para que
+o tipo seja definido antes do primeiro acesso.
+
 Para habilitar o Google no projeto hospedado:
 
 1. no **Google Auth Platform → Branding**, defina o nome do aplicativo como
@@ -132,12 +138,13 @@ npx supabase db advisors --local --type all
 ## Escopo desta entrega
 
 O Chamaí funciona como marketplace, agendador e ferramenta de gestão para
-prestadores de serviços domiciliares. O painel do profissional reúne agenda,
-atendimentos, taxa de conclusão, avaliações, cancelamentos e duração média dos
-atendimento.
+prestadores de serviços domiciliares. O painel do profissional reúne perfil,
+áreas atendidas, agenda, bloqueios de data, atendimentos, métricas e um catálogo
+de serviços. Cada serviço pode ter preço, duração e descrição próprios, além de
+ser editado, pausado, reativado ou excluído sem apagar o histórico de agendamentos.
 
 Esta primeira entrega não processa pagamentos online: o valor é informado no
 anúncio e o pagamento é combinado diretamente entre cliente e profissional. Chat,
-verificação de documentos, cálculo de trânsito por rota e painel administrativo
-também ficam fora desta fase. Elétrica e hidráulica são tratadas como visita
-técnica; materiais e execução são combinados após o diagnóstico.
+verificação de documentos e cálculo de trânsito por rota ficam fora desta fase.
+Elétrica e hidráulica são tratadas como visita técnica; materiais e execução são
+combinados após o diagnóstico.

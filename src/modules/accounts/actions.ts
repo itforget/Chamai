@@ -8,6 +8,7 @@ export async function authenticate(input: {
   password: string;
   name: string;
   signup: boolean;
+  accountType: "customer" | "professional";
 }) {
   const parsed = z
     .object({
@@ -15,6 +16,7 @@ export async function authenticate(input: {
       password: z.string().min(8).max(128),
       name: z.string().trim().max(80),
       signup: z.boolean(),
+      accountType: z.enum(["customer", "professional"]),
     })
     .safeParse(input);
   if (!parsed.success)
@@ -39,7 +41,7 @@ export async function authenticate(input: {
       email: input.email,
       password: input.password,
       options: {
-        data: { name: input.name.trim() },
+        data: { name: input.name.trim(), account_type: input.accountType },
         emailRedirectTo: `${siteUrl}/auth/callback`,
       },
     });

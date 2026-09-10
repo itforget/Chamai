@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { bookingInput, professionalInput } from "./validation";
+import {
+  bookingInput,
+  professionalProfileInput,
+  professionalServiceInput,
+} from "./validation";
 import { z } from "zod";
 
 type Result = { ok: boolean; message: string; id?: string };
@@ -19,6 +23,14 @@ function readableError(message: string): string {
     return "O profissional não atende essa região.";
   if (message.includes("OWN_BOOKING"))
     return "Você não pode contratar o próprio serviço.";
+  if (message.includes("CUSTOMER_ACCOUNT_REQUIRED"))
+    return "Agendamentos são feitos somente por uma conta de cliente.";
+  if (message.includes("PROFESSIONAL_ACCOUNT_REQUIRED"))
+    return "Use uma conta profissional para gerenciar serviços.";
+  if (message.includes("SERVICE_NOT_AVAILABLE"))
+    return "Esse serviço está pausado ou não está mais disponível.";
+  if (message.includes("SERVICE_NOT_FOUND"))
+    return "Esse serviço não foi encontrado no seu perfil.";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))
@@ -53,7 +65,7 @@ export async function createBooking(input: unknown): Promise<Result> {
     return { ok: false, message: parsed.error.issues[0].message };
   const b = parsed.data;
   return call("create_booking", {
-    p_professional_id: b.professionalId,
+    p_service_id: b.serviceId,
     p_starts_at: b.start,
     p_neighborhood: b.neighborhood,
     p_address: b.address,
@@ -96,23 +108,51 @@ export async function reviewBooking(
   });
 }
 
-export async function registerProfessional(input: unknown): Promise<Result> {
-  const parsed = professionalInput.safeParse(input);
+export async function saveProfessionalProfile(input: unknown): Promise<Result> {
+  const parsed = professionalProfileInput.safeParse(input);
   if (!parsed.success)
     return {
       ok: false,
-      message: "Confira os campos do seu perfil e as regiões atendidas.",
+      message: "Confira o nome profissional e as regiões atendidas.",
     };
   const p = parsed.data;
-  return call("register_professional", {
+  return call("save_professional_profile", {
     p_name: p.name,
-    p_service_type: p.serviceType,
-    p_title: p.title,
-    p_bio: p.bio,
-    p_price: p.price,
-    p_duration: p.duration,
     p_neighborhoods: p.neighborhoods,
   });
+}
+
+export async function saveProfessionalService(input: unknown): Promise<Result> {
+  const parsed = professionalServiceInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: "Confira os dados do serviço." };
+  const service = parsed.data;
+  return call("save_professional_service", {
+    p_service_id: service.id,
+    p_service_type: service.serviceType,
+    p_title: service.title,
+    p_description: service.bio,
+    p_price: service.price,
+    p_duration: service.duration,
+  });
+}
+
+export async function setProfessionalServiceStatus(
+  id: string,
+  status: "active" | "paused",
+): Promise<Result> {
+  if (!z.uuid().safeParse(id).success)
+    return { ok: false, message: "Serviço inválido." };
+  return call("set_professional_service_status", {
+    p_service_id: id,
+    p_status: status,
+  });
+}
+
+export async function deleteProfessionalService(id: string): Promise<Result> {
+  if (!z.uuid().safeParse(id).success)
+    return { ok: false, message: "Serviço inválido." };
+  return call("delete_professional_service", { p_service_id: id });
 }
 
 export async function setSchedule(weekdays: number[]): Promise<Result> {

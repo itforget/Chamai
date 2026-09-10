@@ -8,6 +8,7 @@ import type { Professional, Schedule } from "@/modules/marketplace/types";
 
 const professional: Professional = {
   id: "pro-1",
+  professionalId: "professional-1",
   name: "Profissional",
   category: "limpeza_organizacao",
   serviceType: "faxineira_diarista",
@@ -17,13 +18,19 @@ const professional: Professional = {
   price: 18000,
   duration: 240,
   buffer: 60,
+  status: "active",
   rating: 5,
   reviewCount: 1,
   initials: "PR",
 };
 
 const mondaySchedule: Schedule[] = [
-  { professionalId: professional.id, weekday: 1, start: 480, end: 1080 },
+  {
+    professionalId: professional.professionalId,
+    weekday: 1,
+    start: 480,
+    end: 1080,
+  },
 ];
 
 describe("motor de disponibilidade", () => {
@@ -61,7 +68,7 @@ describe("motor de disponibilidade", () => {
       [
         {
           id: "busy-1",
-          professionalId: professional.id,
+          professionalId: professional.professionalId,
           start: "2026-09-14T15:00:00.000Z",
           end: "2026-09-14T17:00:00.000Z",
         },

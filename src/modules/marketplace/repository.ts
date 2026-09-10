@@ -29,32 +29,20 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     return emptyMarketplace(
       "Configure a conexão com o Supabase para carregar o Chamaí.",
     );
-
   try {
     const {
       data: { user },
     } = await client.auth.getUser();
-    const viewer = user
-      ? {
-          id: user.id,
-          name: String(
-            user.user_metadata?.name ||
-              user.user_metadata?.full_name ||
-              user.email?.split("@")[0] ||
-              "Minha conta",
-          ),
-          email: user.email || "",
-        }
-      : null;
-
     const [
       categoryRows,
       serviceRows,
       regionRows,
-      pros,
+      professionalServiceRows,
       scheduleRows,
       bookingRows,
       reviews,
+      accountProfile,
+      ownProfessional,
     ] = await Promise.all([
       client
         .from("service_categories")
@@ -73,9 +61,11 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
         .eq("active", true)
         .order("sort_order"),
       client
-        .from("professionals")
-        .select("*,professional_regions(region_name)")
-        .order("display_name")
+        .from("professional_services")
+        .select(
+          "id,professional_id,service_type,title,description,price_cents,duration_minutes,buffer_minutes,status,professionals!inner(id,user_id,display_name,active,professional_regions(region_name))",
+        )
+        .order("title")
         .limit(1000),
       client.from("weekly_schedules").select("*").limit(1000),
       user
@@ -86,20 +76,56 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
             .limit(200)
         : Promise.resolve({ data: [], error: null }),
       client.from("reviews").select("professional_id,rating").limit(1000),
+      user
+        ? client
+            .from("user_profiles")
+            .select("account_type")
+            .eq("id", user.id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      user
+        ? client
+            .from("professionals")
+            .select("id,professional_regions(region_name)")
+            .eq("user_id", user.id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
     ]);
-
     if (
       categoryRows.error ||
       serviceRows.error ||
       regionRows.error ||
-      pros.error ||
+      professionalServiceRows.error ||
       scheduleRows.error ||
       bookingRows.error ||
-      reviews.error
-    ) {
+      reviews.error ||
+      accountProfile.error ||
+      ownProfessional.error
+    )
       throw new Error("database");
-    }
 
+    const viewer = user
+      ? {
+          id: user.id,
+          name: String(
+            user.user_metadata?.name ||
+              user.user_metadata?.full_name ||
+              user.email?.split("@")[0] ||
+              "Minha conta",
+          ),
+          email: user.email || "",
+          accountType:
+            accountProfile.data?.account_type === "professional"
+              ? ("professional" as const)
+              : ("customer" as const),
+          professionalId: ownProfessional.data?.id as string | undefined,
+          professionalRegions: (
+            (ownProfessional.data?.professional_regions || []) as {
+              region_name: string;
+            }[]
+          ).map((region) => region.region_name),
+        }
+      : null;
     const services = (serviceRows.data || []).map((service) => ({
       id: service.id as ServiceType,
       categoryId: service.category_id as string,
@@ -142,43 +168,54 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       if (offset >= 20000) throw new Error("availability capacity");
     }
 
-    const professionals = (pros.data || []).map((professional) => {
-      const ratings = (reviews.data || []).filter(
-        (review) => review.professional_id === professional.id,
-      );
-      const category = categoryByService.get(
-        professional.service_type as ServiceType,
-      );
-      if (!category) throw new Error("unknown service type");
-      return {
-        id: professional.id as string,
-        userId: professional.user_id as string,
-        name: professional.display_name as string,
-        category,
-        serviceType: professional.service_type as ServiceType,
-        title: professional.service_title as string,
-        bio: professional.bio as string,
-        neighborhoods: (professional.professional_regions || []).map(
-          (region: { region_name: string }) => region.region_name,
-        ),
-        price: professional.price_cents as number,
-        duration: professional.duration_minutes as number,
-        buffer: professional.buffer_minutes as number,
-        rating: ratings.length
-          ? ratings.reduce((sum, review) => sum + Number(review.rating), 0) /
-            ratings.length
-          : 0,
-        reviewCount: ratings.length,
-        initials: (professional.display_name as string)
-          .split(" ")
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join(""),
-      };
-    });
+    const professionals = (professionalServiceRows.data || []).map(
+      (service) => {
+        const profile = service.professionals as unknown as {
+          id: string;
+          user_id: string;
+          display_name: string;
+          professional_regions: { region_name: string }[];
+        };
+        const ratings = (reviews.data || []).filter(
+          (review) => review.professional_id === profile.id,
+        );
+        const category = categoryByService.get(
+          service.service_type as ServiceType,
+        );
+        if (!category) throw new Error("unknown service type");
+        return {
+          id: service.id as string,
+          professionalId: profile.id,
+          userId: profile.user_id,
+          name: profile.display_name,
+          category,
+          serviceType: service.service_type as ServiceType,
+          title: service.title as string,
+          bio: service.description as string,
+          neighborhoods: (profile.professional_regions || []).map(
+            (region) => region.region_name,
+          ),
+          price: service.price_cents as number,
+          duration: service.duration_minutes as number,
+          buffer: service.buffer_minutes as number,
+          status: service.status as "active" | "paused",
+          rating: ratings.length
+            ? ratings.reduce((sum, review) => sum + Number(review.rating), 0) /
+              ratings.length
+            : 0,
+          reviewCount: ratings.length,
+          initials: profile.display_name
+            .split(" ")
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join(""),
+        };
+      },
+    );
     const bookings: Booking[] = (bookingRows.data || []).map((booking) => ({
       id: booking.id,
       professionalId: booking.professional_id,
+      professionalServiceId: booking.professional_service_id ?? undefined,
       customerId: booking.customer_id,
       professionalName: booking.professional_name,
       serviceTitle: booking.service_title,
@@ -193,7 +230,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       rating: booking.review_rating ?? undefined,
       review: booking.review_text ?? undefined,
     }));
-
     return {
       categories,
       serviceGroups,

@@ -8,7 +8,7 @@ const serviceType = z
 const neighborhood = z.string().trim().min(2).max(80);
 
 export const bookingInput = z.object({
-  professionalId: z.string().min(1),
+  serviceId: z.uuid(),
   start: z.iso.datetime(),
   neighborhood,
   address: z
@@ -20,12 +20,16 @@ export const bookingInput = z.object({
   requestId: z.uuid(),
 });
 
-export const professionalInput = z.object({
+export const professionalProfileInput = z.object({
   name: z.string().trim().min(3).max(80),
+  neighborhoods: z.array(neighborhood).min(1).max(100),
+});
+
+export const professionalServiceInput = z.object({
+  id: z.uuid().nullable(),
   serviceType,
   title: z.string().trim().min(5).max(100),
   bio: z.string().trim().min(20).max(1200),
   price: z.coerce.number().int().min(1000).max(500000),
   duration: z.coerce.number().int().min(30).max(480).multipleOf(30),
-  neighborhoods: z.array(neighborhood).min(1).max(100),
 });

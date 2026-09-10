@@ -1510,6 +1510,99 @@ h2 {
 .onboarding h2 {
   margin-bottom: 0;
 }
+.admin-section {
+  margin-bottom: 28px;
+  padding: 24px;
+  border: 1px solid #e1e1da;
+  border-radius: 15px;
+  background: var(--paper);
+}
+.admin-section-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.admin-section-heading h2,
+.admin-section-heading h3 {
+  margin: 4px 0 5px;
+}
+.admin-section-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.service-management-list {
+  display: grid;
+  gap: 10px;
+}
+.service-management-card {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #e0e3de;
+  border-radius: 12px;
+  background: #fff;
+}
+.service-management-card.paused {
+  background: #f8f7f3;
+}
+.service-management-card h3 {
+  margin: 9px 0 5px;
+  color: var(--forest);
+  font-size: 0.95rem;
+}
+.service-management-card p {
+  max-width: 620px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 7px;
+}
+.service-actions .button {
+  min-height: 37px;
+  padding: 6px 10px;
+}
+.service-editor {
+  padding: 18px;
+  border: 1px solid #c9dbd0;
+  border-radius: 12px;
+  background: #f7faf6;
+}
+.account-type-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.account-type-options legend {
+  padding: 0 4px;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.account-type-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+}
+.account-type-options input {
+  width: auto;
+  min-height: auto;
+}
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2108,6 +2201,18 @@ legend {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
+  }
+  .admin-section,
+  .service-editor {
+    padding: 18px;
+  }
+  .admin-section-heading,
+  .service-management-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .service-actions {
+    justify-content: start;
   }
   .dialog-heading,
   .dialog-body,
