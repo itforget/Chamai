@@ -1,7 +1,7 @@
-'use server';
-import { createClient } from '@/lib/supabase/server';
-import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
+"use server";
+import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 export async function authenticate(input: {
   email: string;
@@ -20,20 +20,20 @@ export async function authenticate(input: {
   if (!parsed.success)
     return {
       ok: false,
-      message: 'Use um e-mail válido e uma senha com pelo menos 8 caracteres.',
+      message: "Use um e-mail válido e uma senha com pelo menos 8 caracteres.",
     };
   if (input.signup && input.name.trim().length < 3)
-    return { ok: false, message: 'Informe seu nome completo.' };
+    return { ok: false, message: "Informe seu nome completo." };
   const client = await createClient();
   if (!client)
     return {
       ok: false,
-      message: 'Configure a conexão com o Supabase para acessar sua conta.',
+      message: "Configure a conexão com o Supabase para acessar sua conta.",
     };
   if (input.signup) {
-    const siteUrl = (process.env.SITE_URL || 'http://localhost:3000').replace(
+    const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(
       /\/$/,
-      '',
+      "",
     );
     const { data, error } = await client.auth.signUp({
       email: input.email,
@@ -47,14 +47,14 @@ export async function authenticate(input: {
       return {
         ok: false,
         message:
-          'Não foi possível criar a conta. Verifique os dados ou tente entrar.',
+          "Não foi possível criar a conta. Verifique os dados ou tente entrar.",
       };
-    revalidatePath('/');
+    revalidatePath("/");
     return {
       ok: true,
       message: data.session
-        ? 'Conta criada!'
-        : 'Confira seu e-mail para confirmar o cadastro. Depois volte para entrar.',
+        ? "Conta criada!"
+        : "Confira seu e-mail para confirmar o cadastro. Depois volte para entrar.",
       confirmation: !data.session,
     };
   }
@@ -65,14 +65,14 @@ export async function authenticate(input: {
   if (error)
     return {
       ok: false,
-      message: 'E-mail ou senha inválidos, ou e-mail ainda não confirmado.',
+      message: "E-mail ou senha inválidos, ou e-mail ainda não confirmado.",
     };
-  revalidatePath('/');
-  return { ok: true, message: 'Você entrou na sua conta.' };
+  revalidatePath("/");
+  return { ok: true, message: "Você entrou na sua conta." };
 }
 
 export async function signOut() {
   const client = await createClient();
   if (client) await client.auth.signOut();
-  revalidatePath('/');
+  revalidatePath("/");
 }

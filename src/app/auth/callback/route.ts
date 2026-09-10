@@ -5,7 +5,10 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const requestedPath = url.searchParams.get("next") || "/";
-  const next = requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/";
+  const next =
+    requestedPath.startsWith("/") && !requestedPath.startsWith("//")
+      ? requestedPath
+      : "/";
 
   if (code) {
     const client = await createClient();

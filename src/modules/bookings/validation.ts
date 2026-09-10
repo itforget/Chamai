@@ -1,13 +1,21 @@
 import { z } from "zod";
 
-const serviceType = z.string().trim().regex(/^[a-z0-9_]+$/).max(80);
+const serviceType = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9_]+$/)
+  .max(80);
 const neighborhood = z.string().trim().min(2).max(80);
 
 export const bookingInput = z.object({
   professionalId: z.string().min(1),
   start: z.iso.datetime(),
   neighborhood,
-  address: z.string().trim().min(8, "Informe o endereço completo, com número.").max(300),
+  address: z
+    .string()
+    .trim()
+    .min(8, "Informe o endereço completo, com número.")
+    .max(300),
   notes: z.string().trim().max(1000).default(""),
   requestId: z.uuid(),
 });

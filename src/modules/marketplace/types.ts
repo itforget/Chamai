@@ -7,7 +7,8 @@ export type ServiceGroup = {
   description: string;
   services: ServiceOption[];
 };
-export type BookingStatus = "confirmed" | "in_progress" | "completed" | "cancelled";
+export type BookingStatus =
+  "confirmed" | "in_progress" | "completed" | "cancelled";
 export type Professional = {
   id: string;
   userId?: string;
@@ -24,8 +25,18 @@ export type Professional = {
   reviewCount: number;
   initials: string;
 };
-export type Schedule = { professionalId: string; weekday: number; start: number; end: number };
-export type BusyInterval = { id: string; professionalId: string; start: string; end: string };
+export type Schedule = {
+  professionalId: string;
+  weekday: number;
+  start: number;
+  end: number;
+};
+export type BusyInterval = {
+  id: string;
+  professionalId: string;
+  start: string;
+  end: string;
+};
 export type Booking = {
   id: string;
   professionalId: string;

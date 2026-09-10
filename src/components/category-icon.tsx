@@ -1,4 +1,17 @@
-import { Car, CookingPot, Dog, Drill, GraduationCap, Hammer, HeartPulse, House, PartyPopper, Scissors, Sparkles, Trees } from "lucide-react";
+import {
+  Car,
+  CookingPot,
+  Dog,
+  Drill,
+  GraduationCap,
+  Hammer,
+  HeartPulse,
+  House,
+  PartyPopper,
+  Scissors,
+  Sparkles,
+  Trees,
+} from "lucide-react";
 import type { Category } from "@/modules/marketplace/types";
 
 const icons = {
@@ -15,7 +28,13 @@ const icons = {
   transporte_automotivo: Car,
 } as const;
 
-export function CategoryIcon({ category, size = 24 }: { category: Category; size?: number }) {
+export function CategoryIcon({
+  category,
+  size = 24,
+}: {
+  category: Category;
+  size?: number;
+}) {
   const Icon = icons[category as keyof typeof icons] ?? House;
   return <Icon size={size} strokeWidth={1.6} aria-hidden="true" />;
 }

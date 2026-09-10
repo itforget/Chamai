@@ -11,8 +11,13 @@ export async function createClient() {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
-        try { cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); }
-        catch { /* A renovação em Server Components é feita pelo proxy. */ }
+        try {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options),
+          );
+        } catch {
+          /* A renovação em Server Components é feita pelo proxy. */
+        }
       },
     },
   });

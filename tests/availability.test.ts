@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { availableSlots, formatTime, overlaps } from "@/modules/availability/engine";
+import {
+  availableSlots,
+  formatTime,
+  overlaps,
+} from "@/modules/availability/engine";
 import type { Professional, Schedule } from "@/modules/marketplace/types";
 
 const professional: Professional = {
@@ -33,8 +37,19 @@ describe("motor de disponibilidade", () => {
     );
 
     expect(slots.map(formatTime)).toEqual([
-      "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00",
-      "11:30", "12:00", "12:30", "13:00", "13:30", "14:00",
+      "08:00",
+      "08:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30",
+      "12:00",
+      "12:30",
+      "13:00",
+      "13:30",
+      "14:00",
     ]);
   });
 
@@ -43,12 +58,14 @@ describe("motor de disponibilidade", () => {
       { ...professional, duration: 60, buffer: 60 },
       "2026-09-14",
       mondaySchedule,
-      [{
-        id: "busy-1",
-        professionalId: professional.id,
-        start: "2026-09-14T15:00:00.000Z",
-        end: "2026-09-14T17:00:00.000Z",
-      }],
+      [
+        {
+          id: "busy-1",
+          professionalId: professional.id,
+          start: "2026-09-14T15:00:00.000Z",
+          end: "2026-09-14T17:00:00.000Z",
+        },
+      ],
       new Date("2026-09-10T12:00:00-03:00"),
     ).map(formatTime);
 
