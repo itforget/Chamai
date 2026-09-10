@@ -1,0 +1,57 @@
+export type Category = string;
+export type ServiceType = string;
+export type ServiceOption = { id: ServiceType; label: string };
+export type ServiceGroup = {
+  id: Category;
+  label: string;
+  description: string;
+  services: ServiceOption[];
+};
+export type BookingStatus = "confirmed" | "in_progress" | "completed" | "cancelled";
+export type Professional = {
+  id: string;
+  userId?: string;
+  name: string;
+  category: Category;
+  serviceType: ServiceType;
+  title: string;
+  bio: string;
+  neighborhoods: string[];
+  price: number;
+  duration: number;
+  buffer: number;
+  rating: number;
+  reviewCount: number;
+  initials: string;
+};
+export type Schedule = { professionalId: string; weekday: number; start: number; end: number };
+export type BusyInterval = { id: string; professionalId: string; start: string; end: string };
+export type Booking = {
+  id: string;
+  professionalId: string;
+  customerId: string;
+  professionalName: string;
+  serviceTitle: string;
+  start: string;
+  end: string;
+  price: number;
+  neighborhood: string;
+  address: string;
+  notes: string;
+  status: BookingStatus;
+  createdAt: string;
+  rating?: number;
+  review?: string;
+};
+export type Viewer = { id: string; name: string; email: string };
+export type MarketplaceData = {
+  categories: Omit<ServiceGroup, "services">[];
+  serviceGroups: ServiceGroup[];
+  neighborhoods: string[];
+  professionals: Professional[];
+  schedules: Schedule[];
+  busy: BusyInterval[];
+  bookings: Booking[];
+  viewer: Viewer | null;
+  error?: string;
+};

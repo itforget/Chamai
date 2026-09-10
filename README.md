@@ -1,0 +1,143 @@
+# Chamaí
+
+MVP responsivo de um marketplace de serviços domiciliares para Brasília–DF.
+Construído com Next.js 16, React 19, Tailwind CSS 4 e Supabase.
+
+O fluxo principal já funciona:
+
+1. buscar por serviço, região, data e horário;
+2. consultar somente profissionais realmente disponíveis;
+3. escolher um horário e confirmar o endereço;
+4. acompanhar ou cancelar o agendamento;
+5. iniciar e concluir o atendimento na área do profissional;
+6. avaliar um serviço concluído.
+
+## Cobertura e catálogo
+
+O MVP atende as 35 Regiões Administrativas oficiais do Distrito Federal. A busca
+usa a RA do endereço, e cada profissional escolhe uma ou mais áreas de atuação,
+com a opção de selecionar todo o DF. A lista acompanha o
+[catálogo geográfico do IPEDF](https://catalogo.ipe.df.gov.br/layers/geonode_data%3Ageonode%3Aregioes_administrativas).
+
+Os 80 tipos de serviço ficam disponíveis individualmente na busca e no cadastro
+do profissional. Para facilitar a navegação, eles são apresentados em 11 grupos:
+limpeza e organização; cuidados e saúde; alimentação; reparos e construção;
+instalações e tecnologia; jardim e piscina; beleza e bem-estar; aulas particulares;
+cuidados para pets; festas e eventos; transporte e automotivo. Categorias,
+serviços e regiões são carregados das tabelas públicas do Supabase.
+
+## Executar o projeto
+
+```bash
+npm install
+npm run dev
+```
+
+Acesse `http://localhost:3000`. A aplicação exige as variáveis públicas do
+Supabase e mostra somente profissionais, agendas e avaliações persistidos no banco.
+
+## Conectar ao Supabase
+
+O projeto usa o fluxo de migrações imperativas da CLI. Para desenvolvimento local:
+
+```bash
+npx supabase start
+npx supabase db reset
+npx supabase status
+```
+
+Copie `.env.example` para `.env.local` e preencha os valores mostrados pela CLI:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=chave_publicavel_local
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Para um projeto hospedado:
+
+```bash
+npx supabase link --project-ref SEU_PROJECT_REF
+npx supabase db push
+```
+
+Depois, adicione `NEXT_PUBLIC_SUPABASE_URL` e
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
+`service_role` ou secret key em variável `NEXT_PUBLIC_`.
+
+Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
+login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
+
+## Autenticação
+
+O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de
+e-mail e o login com Google retornam por `/auth/callback`, onde o código PKCE é
+trocado por uma sessão armazenada em cookies.
+
+Para habilitar o Google no projeto hospedado:
+
+1. no **Google Auth Platform → Branding**, defina o nome do aplicativo como
+   **Chamaí**, informe o e-mail de suporte, o logotipo e as URLs públicas do site;
+2. verifique e publique o branding. Antes dessa aprovação, o Google mostra o
+   domínio técnico `SEU_PROJECT_REF.supabase.co` no lugar do nome do aplicativo;
+3. em **Clients**, crie um cliente OAuth do tipo **Web application**;
+4. adicione a origem local `http://localhost:3000` e o domínio de produção;
+5. adicione como URI autorizada o callback exibido em **Supabase → Authentication
+   → Providers → Google** (`https://SEU_PROJECT_REF.supabase.co/auth/v1/callback`);
+6. copie o Client ID e o Client Secret para o provedor Google no Supabase e
+   habilite-o;
+7. em **Authentication → URL Configuration**, defina o domínio de produção como
+   Site URL e permita `http://localhost:3000/auth/callback` e
+   `https://SEU_DOMINIO/auth/callback` nas Redirect URLs;
+8. na Vercel, configure `NEXT_PUBLIC_SITE_URL` com o domínio de produção.
+
+Se também for necessário substituir o domínio técnico em todos os redirecionamentos
+de autenticação, configure um domínio personalizado no Supabase, por exemplo
+`auth.chamai.com.br`, e adicione `https://auth.chamai.com.br/auth/v1/callback` ao
+cliente OAuth do Google. Esse recurso é um adicional pago do Supabase.
+
+O Client Secret do Google fica apenas no Supabase e nunca deve ser colocado em
+uma variável `NEXT_PUBLIC_` ou enviado ao navegador.
+
+## Estrutura
+
+```text
+src/app/                 páginas, layout e estilos
+src/components/          experiência do cliente e do profissional
+src/modules/             regras de disponibilidade, agendamento e contas
+src/lib/supabase/        clientes SSR e browser
+supabase/migrations/     esquema, RLS e funções transacionais
+tests/                   motor de agenda e integração PostgreSQL
+```
+
+A criação do agendamento é feita pela função PostgreSQL `create_booking`. Ela
+revalida região, antecedência, jornada e duração dentro de uma transação. Uma
+`EXCLUDE USING gist` em `busy_intervals` impede intervalos sobrepostos para o
+mesmo profissional. O intervalo inclui a margem de deslocamento.
+
+Todas as tabelas expostas têm RLS habilitado. Escritas são feitas por funções
+autenticadas com permissões explícitas e checagem de `auth.uid()`.
+
+## Verificações
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx supabase db lint --local --schema public
+npx supabase db advisors --local --type all
+```
+
+## Escopo desta entrega
+
+O Chamaí funciona como marketplace, agendador e ferramenta de gestão para
+prestadores de serviços domiciliares. O painel do profissional reúne agenda,
+atendimentos, taxa de conclusão, avaliações, cancelamentos e duração média dos
+atendimento.
+
+Esta primeira entrega não processa pagamentos online: o valor é informado no
+anúncio e o pagamento é combinado diretamente entre cliente e profissional. Chat,
+verificação de documentos, cálculo de trânsito por rota e painel administrativo
+também ficam fora desta fase. Elétrica e hidráulica são tratadas como visita
+técnica; materiais e execução são combinados após o diagnóstico.

@@ -1,0 +1,1 @@
+-- Intencionalmente vazio: contas, profissionais e agendamentos devem ser reais.

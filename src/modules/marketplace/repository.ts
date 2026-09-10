@@ -1,0 +1,137 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { addDays, localDate } from "../availability/engine";
+import type { Booking, BookingStatus, MarketplaceData, ServiceGroup, ServiceType } from "./types";
+
+function emptyMarketplace(error: string): MarketplaceData {
+  return {
+    categories: [],
+    serviceGroups: [],
+    neighborhoods: [],
+    professionals: [],
+    schedules: [],
+    busy: [],
+    bookings: [],
+    viewer: null,
+    error,
+  };
+}
+
+export async function loadMarketplace(): Promise<MarketplaceData> {
+  const client = await createClient();
+  if (!client) return emptyMarketplace("Configure a conexão com o Supabase para carregar o Chamaí.");
+
+  try {
+    const { data: { user } } = await client.auth.getUser();
+    const viewer = user ? {
+      id: user.id,
+      name: String(user.user_metadata?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Minha conta"),
+      email: user.email || "",
+    } : null;
+
+    const [categoryRows, serviceRows, regionRows, pros, scheduleRows, bookingRows, reviews] = await Promise.all([
+      client.from("service_categories").select("id,label,description,sort_order").eq("active", true).order("sort_order"),
+      client.from("service_types").select("id,category_id,label,sort_order").eq("active", true).order("category_id").order("sort_order"),
+      client.from("administrative_regions").select("name,sort_order").eq("active", true).order("sort_order"),
+      client.from("professionals").select("*,professional_regions(region_name)").order("display_name").limit(1000),
+      client.from("weekly_schedules").select("*").limit(1000),
+      user ? client.from("bookings").select("*").order("starts_at", { ascending: false }).limit(200) : Promise.resolve({ data: [], error: null }),
+      client.from("reviews").select("professional_id,rating").limit(1000),
+    ]);
+
+    if (categoryRows.error || serviceRows.error || regionRows.error || pros.error || scheduleRows.error || bookingRows.error || reviews.error) {
+      throw new Error("database");
+    }
+
+    const services = (serviceRows.data || []).map((service) => ({
+      id: service.id as ServiceType,
+      categoryId: service.category_id as string,
+      label: service.label as string,
+    }));
+    const categories = (categoryRows.data || []).map((category) => ({
+      id: category.id as string,
+      label: category.label as string,
+      description: category.description as string,
+    }));
+    const serviceGroups: ServiceGroup[] = categories.map((category) => ({
+      ...category,
+      services: services
+        .filter((service) => service.categoryId === category.id)
+        .map(({ id, label }) => ({ id, label })),
+    }));
+    const categoryByService = new Map(services.map((service) => [service.id, service.categoryId]));
+
+    const busy: MarketplaceData["busy"] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const result = await client.from("busy_intervals").select("id,professional_id,starts_at,ends_at")
+        .gte("ends_at", `${localDate()}T00:00:00-03:00`).lte("starts_at", `${addDays(localDate(), 61)}T00:00:00-03:00`)
+        .order("id").range(offset, offset + 999);
+      if (result.error) throw new Error("availability");
+      busy.push(...(result.data || []).map((interval) => ({
+        id: interval.id,
+        professionalId: interval.professional_id,
+        start: interval.starts_at,
+        end: interval.ends_at,
+      })));
+      if ((result.data?.length || 0) < 1000) break;
+      if (offset >= 20000) throw new Error("availability capacity");
+    }
+
+    const professionals = (pros.data || []).map((professional) => {
+      const ratings = (reviews.data || []).filter((review) => review.professional_id === professional.id);
+      const category = categoryByService.get(professional.service_type as ServiceType);
+      if (!category) throw new Error("unknown service type");
+      return {
+        id: professional.id as string,
+        userId: professional.user_id as string,
+        name: professional.display_name as string,
+        category,
+        serviceType: professional.service_type as ServiceType,
+        title: professional.service_title as string,
+        bio: professional.bio as string,
+        neighborhoods: (professional.professional_regions || []).map((region: { region_name: string }) => region.region_name),
+        price: professional.price_cents as number,
+        duration: professional.duration_minutes as number,
+        buffer: professional.buffer_minutes as number,
+        rating: ratings.length ? ratings.reduce((sum, review) => sum + Number(review.rating), 0) / ratings.length : 0,
+        reviewCount: ratings.length,
+        initials: (professional.display_name as string).split(" ").slice(0, 2).map((part) => part[0]).join(""),
+      };
+    });
+    const bookings: Booking[] = (bookingRows.data || []).map((booking) => ({
+      id: booking.id,
+      professionalId: booking.professional_id,
+      customerId: booking.customer_id,
+      professionalName: booking.professional_name,
+      serviceTitle: booking.service_title,
+      start: booking.starts_at,
+      end: booking.ends_at,
+      price: booking.price_cents,
+      neighborhood: booking.neighborhood,
+      address: booking.address,
+      notes: booking.notes,
+      status: booking.status as BookingStatus,
+      createdAt: booking.created_at,
+      rating: booking.review_rating ?? undefined,
+      review: booking.review_text ?? undefined,
+    }));
+
+    return {
+      categories,
+      serviceGroups,
+      neighborhoods: (regionRows.data || []).map((region) => region.name as string),
+      viewer,
+      professionals,
+      schedules: (scheduleRows.data || []).map((schedule) => ({
+        professionalId: schedule.professional_id,
+        weekday: schedule.weekday,
+        start: schedule.start_minute,
+        end: schedule.end_minute,
+      })),
+      busy,
+      bookings,
+    };
+  } catch {
+    return emptyMarketplace("Não foi possível carregar o marketplace. Verifique a conexão e se as migrações do Supabase foram aplicadas.");
+  }
+}

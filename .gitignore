@@ -1,0 +1,34 @@
+node_modules/
+
+# Next.js e builds locais
+.next/
+out/
+.turbo/
+.vercel/
+.swc/
+.cache/
+
+# Configurações locais e segredos
+.env*
+!.env.example
+.envrc
+*.pem
+
+# Testes, relatórios e arquivos temporários
+*.tsbuildinfo
+*.log
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Supabase local
+.supabase/
+supabase/.temp/
+supabase/.branches/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
