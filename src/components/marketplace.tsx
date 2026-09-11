@@ -1040,13 +1040,27 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             </button>
             <p>Cuidado que chega até você.</p>
           </div>
-          <span>Feito com carinho para Brasília–DF.</span>
-          <button
-            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-            onClick={() => setHelp(true)}
-          >
-            Sobre o Chamaí <ArrowRight size={14} />
-          </button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Feito com carinho para Brasília–DF.</span>
+            <a
+              className="font-bold text-forest transition hover:text-coral-dark"
+              href="/privacidade"
+            >
+              Privacidade
+            </a>
+            <a
+              className="font-bold text-forest transition hover:text-coral-dark"
+              href="/termos"
+            >
+              Termos de Uso
+            </a>
+            <button
+              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+              onClick={() => setHelp(true)}
+            >
+              Sobre o Chamaí <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
       </footer>
       <nav
