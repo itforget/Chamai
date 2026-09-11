@@ -16,8 +16,7 @@ export default function AuthErrorPage() {
         </h1>
         <p className="m-0 leading-relaxed text-muted">
           O login com Google não foi concluído. Volte ao Chamaí e tente
-          novamente. Se o problema continuar, verifique se o provedor Google
-          está habilitado no Supabase.
+          novamente. Se o problema continuar, escolha outra forma de acesso.
         </p>
         <Link
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:-translate-y-px hover:bg-coral-dark"

@@ -46,7 +46,9 @@ export function AuthDialog({
       setMessageIsSuccess(false);
       const client = createClient();
       if (!client) {
-        setMessage("Conecte o projeto ao Supabase para entrar com Google.");
+        setMessage(
+          "O acesso com Google está temporariamente indisponível. Tente novamente.",
+        );
         return;
       }
       const { error } = await client.auth.signInWithOAuth({

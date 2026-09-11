@@ -28,7 +28,7 @@ export async function authenticate(input: {
   if (!client)
     return {
       ok: false,
-      message: "Configure a conexão com o Supabase para acessar sua conta.",
+      message: "O acesso está temporariamente indisponível. Tente novamente.",
     };
   if (input.signup) {
     const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(

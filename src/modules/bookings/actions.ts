@@ -41,7 +41,12 @@ async function call(
   args: Record<string, unknown>,
 ): Promise<Result> {
   const client = await createClient();
-  if (!client) return { ok: false, message: "Supabase não configurado." };
+  if (!client)
+    return {
+      ok: false,
+      message:
+        "Este recurso está temporariamente indisponível. Tente novamente.",
+    };
   const {
     data: { user },
   } = await client.auth.getUser();

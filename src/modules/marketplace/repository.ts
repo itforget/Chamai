@@ -26,9 +26,7 @@ function emptyMarketplace(error: string): MarketplaceData {
 export async function loadMarketplace(): Promise<MarketplaceData> {
   const client = await createClient();
   if (!client)
-    return emptyMarketplace(
-      "Configure a conexão com o Supabase para carregar o Chamaí.",
-    );
+    return emptyMarketplace("O Chamaí está temporariamente indisponível.");
   try {
     const {
       data: { user },
@@ -236,7 +234,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     };
   } catch {
     return emptyMarketplace(
-      "Não foi possível carregar o marketplace. Verifique a conexão e se as migrações do Supabase foram aplicadas.",
+      "Não foi possível carregar o Chamaí. Tente novamente em instantes.",
     );
   }
 }

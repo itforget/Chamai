@@ -90,9 +90,7 @@ export function BookingDialog({
         }
         setConfirmed(true);
       } catch {
-        setError(
-          "Não foi possível salvar. Confira sua conexão e o armazenamento do navegador.",
-        );
+        setError("Não foi possível concluir o agendamento. Tente novamente.");
       }
     });
   }

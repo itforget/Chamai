@@ -6,7 +6,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
         Não conseguimos abrir o Chamaí.
       </h1>
       <p className="max-w-xl text-muted">
-        Confira sua conexão e a configuração do projeto, depois tente novamente.
+        Não foi possível carregar esta página. Tente novamente em instantes.
       </p>
       <button
         className="inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:-translate-y-px hover:bg-coral-dark"
