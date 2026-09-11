@@ -245,28 +245,13 @@ export function ProfessionalView({
       <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
         <CalendarDays size={36} />
         <h3>Organize sua agenda e seus serviços.</h3>
-        <p>
-          Entre em uma conta profissional para acessar o painel administrativo.
-        </p>
+        <p>Entre na sua conta para acessar ou criar o painel profissional.</p>
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
           onClick={onAuth}
         >
-          Entrar na conta profissional
+          Entrar na minha conta
         </button>
-      </div>
-    );
-
-  if (viewer.accountType !== "professional")
-    return (
-      <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
-        <CalendarDays size={36} />
-        <h3>Esta é uma conta de cliente.</h3>
-        <p>
-          Contas profissionais são separadas para manter seus atendimentos,
-          métricas e permissões organizados. Crie ou acesse uma conta
-          profissional com outro e-mail.
-        </p>
       </div>
     );
 

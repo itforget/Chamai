@@ -61,7 +61,6 @@ export type Viewer = {
   id: string;
   name: string;
   email: string;
-  accountType: "customer" | "professional";
   professionalId?: string;
   professionalRegions?: string[];
 };

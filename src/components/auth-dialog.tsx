@@ -36,9 +36,6 @@ export function AuthDialog({
   onSuccess: () => void;
 }) {
   const [signup, setSignup] = useState(false);
-  const [accountType, setAccountType] = useState<"customer" | "professional">(
-    "customer",
-  );
   const [message, setMessage] = useState("");
   const [messageIsSuccess, setMessageIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -47,12 +44,6 @@ export function AuthDialog({
     startTransition(async () => {
       setMessage("");
       setMessageIsSuccess(false);
-      if (signup && accountType === "professional") {
-        setMessage(
-          "Crie a conta profissional com e-mail e senha para definir o tipo de conta antes do primeiro acesso.",
-        );
-        return;
-      }
       const client = createClient();
       if (!client) {
         setMessage("Conecte o projeto ao Supabase para entrar com Google.");
@@ -92,7 +83,6 @@ export function AuthDialog({
                 email: String(form.get("email")),
                 password: String(form.get("password")),
                 signup,
-                accountType,
               });
               setMessage(result.message);
               setMessageIsSuccess(result.ok);
@@ -114,51 +104,24 @@ export function AuthDialog({
           onClick={signInWithGoogle}
         >
           <GoogleIcon />
-          {signup && accountType === "professional"
-            ? "Google disponível para conta de cliente"
-            : "Continuar com Google"}
+          Continuar com Google
         </button>
         <div className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
           <span>ou use seu e-mail</span>
         </div>
         {signup && (
-          <>
-            <label className="grid gap-1.5 text-sm font-bold text-forest">
-              Seu nome
-              <input
-                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                name="name"
-                autoComplete="name"
-                required
-                minLength={3}
-                maxLength={80}
-                placeholder="Como podemos chamar você?"
-              />
-            </label>
-            <fieldset className="grid gap-2 rounded-xl border border-line p-4">
-              <legend>Esta conta será usada como</legend>
-              <label className="flex items-center gap-2 text-sm font-bold text-forest">
-                <input
-                  className="size-4 accent-coral"
-                  type="radio"
-                  name="accountType"
-                  checked={accountType === "customer"}
-                  onChange={() => setAccountType("customer")}
-                />
-                Cliente — contratar serviços
-              </label>
-              <label className="flex items-center gap-2 text-sm font-bold text-forest">
-                <input
-                  className="size-4 accent-coral"
-                  type="radio"
-                  name="accountType"
-                  checked={accountType === "professional"}
-                  onChange={() => setAccountType("professional")}
-                />
-                Profissional — divulgar e gerenciar serviços
-              </label>
-            </fieldset>
-          </>
+          <label className="grid gap-1.5 text-sm font-bold text-forest">
+            Seu nome
+            <input
+              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+              name="name"
+              autoComplete="name"
+              required
+              minLength={3}
+              maxLength={80}
+              placeholder="Como podemos chamar você?"
+            />
+          </label>
         )}
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           E-mail

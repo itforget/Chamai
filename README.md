@@ -74,11 +74,10 @@ O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de
 e-mail e o login com Google retornam por `/auth/callback`, onde o código PKCE é
 trocado por uma sessão armazenada em cookies.
 
-No cadastro por e-mail, a pessoa escolhe uma conta de **cliente** ou de
-**profissional**. Os tipos de conta são separados: a conta profissional acessa
-o painel administrativo e não realiza agendamentos. O login com Google inicia
-contas de cliente; contas profissionais são criadas por e-mail e senha para que
-o tipo seja definido antes do primeiro acesso.
+Cada e-mail representa uma única conta. Toda pessoa pode contratar serviços e,
+quando quiser oferecer seus próprios serviços, cria um perfil profissional no
+mesmo login. O perfil profissional libera o painel administrativo sem remover a
+área de agendamentos do cliente. O mesmo fluxo vale para e-mail/senha e Google.
 
 Para habilitar o Google no projeto hospedado:
 

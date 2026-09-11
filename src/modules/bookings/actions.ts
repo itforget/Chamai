@@ -23,10 +23,8 @@ function readableError(message: string): string {
     return "O profissional não atende essa região.";
   if (message.includes("OWN_BOOKING"))
     return "Você não pode contratar o próprio serviço.";
-  if (message.includes("CUSTOMER_ACCOUNT_REQUIRED"))
-    return "Agendamentos são feitos somente por uma conta de cliente.";
   if (message.includes("PROFESSIONAL_ACCOUNT_REQUIRED"))
-    return "Use uma conta profissional para gerenciar serviços.";
+    return "Crie seu perfil profissional antes de gerenciar serviços.";
   if (message.includes("SERVICE_NOT_AVAILABLE"))
     return "Esse serviço está pausado ou não está mais disponível.";
   if (message.includes("SERVICE_NOT_FOUND"))

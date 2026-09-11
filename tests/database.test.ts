@@ -47,10 +47,6 @@ beforeAll(async () => {
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
     professionalUser,
   ]);
-  await db.query(
-    "update public.user_profiles set account_type = 'professional' where id = $1",
-    [professionalUser],
-  );
   const registered = await db.query<{ save_professional_profile: string }>(`
     select public.save_professional_profile(
       'Ana de Teste', array['Plano Piloto', 'Água Quente']::text[]
@@ -72,7 +68,7 @@ afterAll(async () => {
 });
 
 describe("agenda no PostgreSQL", () => {
-  it("separa contas, registra perfil e serviço inicial", async () => {
+  it("transforma uma conta comum em profissional no mesmo login", async () => {
     const result = await db.query<{ total: number }>(
       "select count(*)::integer total from public.weekly_schedules where professional_id = $1",
       [professionalId],
@@ -104,13 +100,21 @@ describe("agenda no PostgreSQL", () => {
     expect(regions.rows).toHaveLength(2);
 
     await db.query(
-      `insert into auth.users (id, raw_user_meta_data)
-       values ('33333333-3333-4333-8333-333333333333', '{"account_type":"professional"}')`,
+      `insert into auth.users (id)
+       values ('33333333-3333-4333-8333-333333333333')`,
     );
-    const account = await db.query<{ account_type: string }>(
-      "select account_type from public.user_profiles where id = '33333333-3333-4333-8333-333333333333'",
+    const account = await db.query<{ id: string }>(
+      "select id from public.user_profiles where id = '33333333-3333-4333-8333-333333333333'",
     );
-    expect(account.rows[0].account_type).toBe("professional");
+    expect(account.rows[0].id).toBe("33333333-3333-4333-8333-333333333333");
+
+    const profileColumns = await db.query<{ column_name: string }>(`
+      select column_name from information_schema.columns
+      where table_schema = 'public' and table_name = 'user_profiles'
+    `);
+    expect(
+      profileColumns.rows.map((column) => column.column_name),
+    ).not.toContain("account_type");
   });
 
   it("carrega catálogos reais sem duplicar categoria no perfil", async () => {
@@ -175,6 +179,60 @@ describe("agenda no PostgreSQL", () => {
     expect(count.rows[0].total).toBe(1);
   });
 
+  it("permite que um profissional também contrate outro profissional", async () => {
+    const startsAt = nextMondayAtTen();
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      customerUser,
+    ]);
+    const profile = await db.query<{ save_professional_profile: string }>(`
+      select public.save_professional_profile(
+        'Bruno de Teste', array['Plano Piloto']::text[]
+      )
+    `);
+    const secondProfessionalId = profile.rows[0].save_professional_profile;
+    const service = await db.query<{ save_professional_service: string }>(`
+      select public.save_professional_service(
+        null, 'eletricista', 'Instalação elétrica residencial',
+        'Instalação elétrica residencial para validar o atendimento entre profissionais.',
+        15000, 60
+      )
+    `);
+
+    await expect(
+      db.query(
+        "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 102, bloco C, 303', '', $3)",
+        [
+          service.rows[0].save_professional_service,
+          startsAt,
+          "55555555-5555-4555-8555-555555555555",
+        ],
+      ),
+    ).rejects.toThrow("OWN_BOOKING");
+
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      professionalUser,
+    ]);
+    await db.query(
+      "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 103, bloco D, 404', '', $3)",
+      [
+        service.rows[0].save_professional_service,
+        startsAt,
+        "66666666-6666-4666-8666-666666666666",
+      ],
+    );
+    const booking = await db.query<{
+      customer_id: string;
+      professional_id: string;
+    }>(
+      "select customer_id, professional_id from public.bookings where customer_id = $1",
+      [professionalUser],
+    );
+    expect(booking.rows[0]).toEqual({
+      customer_id: professionalUser,
+      professional_id: secondProfessionalId,
+    });
+  });
+
   it("permite pausar e excluir um serviço sem apagar o histórico", async () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
       professionalUser,
@@ -193,7 +251,8 @@ describe("agenda no PostgreSQL", () => {
       serviceId,
     ]);
     const booking = await db.query<{ professional_service_id: string | null }>(
-      "select professional_service_id from public.bookings",
+      "select professional_service_id from public.bookings where professional_id = $1",
+      [professionalId],
     );
     expect(booking.rows[0].professional_service_id).toBeNull();
   });

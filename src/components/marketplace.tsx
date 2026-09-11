@@ -103,7 +103,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const ownServices = professionals.filter(
     (professional) => professional.userId === initial.viewer?.id,
   );
-  const isProfessionalAccount = initial.viewer?.accountType === "professional";
+  const hasProfessionalProfile = Boolean(initial.viewer?.professionalId);
   const maximumPrice = Math.max(
     10,
     Math.ceil(
@@ -249,14 +249,12 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             >
               Encontrar serviços
             </button>
-            {!isProfessionalAccount && (
-              <button
-                className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "bookings" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
-                onClick={() => setView("bookings")}
-              >
-                Meus agendamentos
-              </button>
-            )}
+            <button
+              className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "bookings" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
+              onClick={() => setView("bookings")}
+            >
+              Meus agendamentos
+            </button>
             <button
               className="border-b-2 border-transparent px-1 py-3 text-sm font-bold text-forest transition hover:text-coral-dark"
               onClick={() => setHelp(true)}
@@ -265,7 +263,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             </button>
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {!isProfessionalAccount && (
+            {!hasProfessionalProfile && (
               <>
                 <button
                   className={`inline-flex items-center gap-1 border-0 bg-transparent text-[.72rem] font-bold whitespace-nowrap text-forest transition hover:text-coral-dark sm:gap-1.5 sm:text-sm ${view === "professional" ? "text-coral-dark" : ""}`}
@@ -301,30 +299,30 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       <strong>{initial.viewer.name}</strong>
                       <span>{initial.viewer.email}</span>
                     </div>
-                    {!isProfessionalAccount && (
-                      <button
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
-                        role="menuitem"
-                        onClick={() => {
-                          setView("bookings");
-                          setAccountOpen(false);
-                        }}
-                      >
-                        <CalendarCheck2 size={16} />
-                        Meus agendamentos
-                      </button>
-                    )}
                     <button
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
                       role="menuitem"
                       onClick={() => {
-                        setView("professional");
+                        setView("bookings");
                         setAccountOpen(false);
                       }}
                     >
-                      <Sparkles size={16} />
-                      Painel profissional
+                      <CalendarCheck2 size={16} />
+                      Meus agendamentos
                     </button>
+                    {hasProfessionalProfile && (
+                      <button
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                        role="menuitem"
+                        onClick={() => {
+                          setView("professional");
+                          setAccountOpen(false);
+                        }}
+                      >
+                        <Sparkles size={16} />
+                        Painel profissional
+                      </button>
+                    )}
                     <span className="my-1 h-px bg-line" />
                     <button
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
@@ -1037,15 +1035,13 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           <Search size={21} />
           Explorar
         </button>
-        {!isProfessionalAccount && (
-          <button
-            className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "bookings" ? "text-coral-dark" : "text-muted"}`}
-            onClick={() => setView("bookings")}
-          >
-            <CalendarDays size={21} />
-            Agenda
-          </button>
-        )}
+        <button
+          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "bookings" ? "text-coral-dark" : "text-muted"}`}
+          onClick={() => setView("bookings")}
+        >
+          <CalendarDays size={21} />
+          Agenda
+        </button>
         <button
           className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "professional" ? "text-coral-dark" : "text-muted"}`}
           onClick={() => setView("professional")}

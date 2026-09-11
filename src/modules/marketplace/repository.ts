@@ -41,7 +41,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       scheduleRows,
       bookingRows,
       reviews,
-      accountProfile,
       ownProfessional,
     ] = await Promise.all([
       client
@@ -78,13 +77,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       client.from("reviews").select("professional_id,rating").limit(1000),
       user
         ? client
-            .from("user_profiles")
-            .select("account_type")
-            .eq("id", user.id)
-            .maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-      user
-        ? client
             .from("professionals")
             .select("id,professional_regions(region_name)")
             .eq("user_id", user.id)
@@ -99,7 +91,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       scheduleRows.error ||
       bookingRows.error ||
       reviews.error ||
-      accountProfile.error ||
       ownProfessional.error
     )
       throw new Error("database");
@@ -114,10 +105,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
               "Minha conta",
           ),
           email: user.email || "",
-          accountType:
-            accountProfile.data?.account_type === "professional"
-              ? ("professional" as const)
-              : ("customer" as const),
           professionalId: ownProfessional.data?.id as string | undefined,
           professionalRegions: (
             (ownProfessional.data?.professional_regions || []) as {
