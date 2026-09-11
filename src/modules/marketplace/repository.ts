@@ -40,6 +40,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       bookingRows,
       reviews,
       ownProfessional,
+      ownProfile,
     ] = await Promise.all([
       client
         .from("service_categories")
@@ -80,6 +81,13 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
             .eq("user_id", user.id)
             .maybeSingle()
         : Promise.resolve({ data: null, error: null }),
+      user
+        ? client
+            .from("user_profiles")
+            .select("first_name,last_name,cpf,birth_date,phone")
+            .eq("id", user.id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
     ]);
     if (
       categoryRows.error ||
@@ -89,7 +97,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       scheduleRows.error ||
       bookingRows.error ||
       reviews.error ||
-      ownProfessional.error
+      ownProfessional.error ||
+      ownProfile.error
     )
       throw new Error("database");
 
@@ -97,7 +106,10 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       ? {
           id: user.id,
           name: String(
-            user.user_metadata?.name ||
+            [ownProfile.data?.first_name, ownProfile.data?.last_name]
+              .filter(Boolean)
+              .join(" ") ||
+              user.user_metadata?.name ||
               user.user_metadata?.full_name ||
               user.email?.split("@")[0] ||
               "Minha conta",
@@ -109,6 +121,11 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
               region_name: string;
             }[]
           ).map((region) => region.region_name),
+          firstName: ownProfile.data?.first_name || undefined,
+          lastName: ownProfile.data?.last_name || undefined,
+          cpf: ownProfile.data?.cpf || undefined,
+          birthDate: ownProfile.data?.birth_date || undefined,
+          phone: ownProfile.data?.phone || undefined,
         }
       : null;
     const services = (serviceRows.data || []).map((service) => ({

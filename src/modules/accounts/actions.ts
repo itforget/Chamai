@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { normalizeCpf, professionalRegistrationInput } from "./validation";
 
 export async function authenticate(input: {
   email: string;
@@ -75,4 +76,83 @@ export async function signOut() {
   const client = await createClient();
   if (client) await client.auth.signOut();
   revalidatePath("/");
+}
+
+export async function registerProfessional(input: unknown) {
+  const parsed = professionalRegistrationInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: parsed.error.issues[0].message };
+
+  const client = await createClient();
+  if (!client)
+    return {
+      ok: false,
+      message: "O cadastro está temporariamente indisponível. Tente novamente.",
+    };
+
+  const details = parsed.data;
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+
+  if (user) {
+    const { error } = await client.rpc("complete_professional_registration", {
+      p_first_name: details.firstName,
+      p_last_name: details.lastName,
+      p_cpf: normalizeCpf(details.cpf),
+      p_birth_date: details.birthDate,
+      p_phone: details.phone,
+      p_display_name: details.professionalName,
+      p_neighborhoods: details.neighborhoods,
+    });
+    if (error)
+      return {
+        ok: false,
+        message: error.message.includes("CPF_ALREADY_REGISTERED")
+          ? "Este CPF já está vinculado a outra conta."
+          : "Não foi possível concluir o cadastro. Confira os dados informados.",
+      };
+    revalidatePath("/");
+    return { ok: true, message: "Perfil profissional criado!" };
+  }
+
+  if (!details.email || !details.password)
+    return { ok: false, message: "Informe seu e-mail e uma senha." };
+
+  const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  );
+  const { data, error } = await client.auth.signUp({
+    email: details.email,
+    password: details.password,
+    options: {
+      data: {
+        name: `${details.firstName} ${details.lastName}`,
+        first_name: details.firstName,
+        last_name: details.lastName,
+        cpf: normalizeCpf(details.cpf),
+        birth_date: details.birthDate,
+        phone: details.phone,
+        professional_signup: true,
+        professional_name: details.professionalName,
+        neighborhoods: details.neighborhoods,
+      },
+      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/?professional=1")}`,
+    },
+  });
+  if (error)
+    return {
+      ok: false,
+      message:
+        "Não foi possível criar a conta. Confira os dados ou tente entrar.",
+    };
+  revalidatePath("/");
+  return {
+    ok: true,
+    message: data.session
+      ? "Conta profissional criada!"
+      : "Confira seu e-mail para confirmar o cadastro.",
+    confirmation: !data.session,
+  };
 }

@@ -45,6 +45,7 @@ import { BookingsView } from "./bookings-view";
 import { ProfessionalView } from "./professional-view";
 import { Dialog } from "./dialog";
 import { ServiceSelect } from "./service-select";
+import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
 
 type SearchFilters = {
   category: Category | "all";
@@ -75,6 +76,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     slot?: string;
   } | null>(null);
   const [auth, setAuth] = useState(false);
+  const [authForProfessional, setAuthForProfessional] = useState(false);
+  const [professionalRegistration, setProfessionalRegistration] =
+    useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
@@ -104,6 +108,16 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     (professional) => professional.userId === initial.viewer?.id,
   );
   const hasProfessionalProfile = Boolean(initial.viewer?.professionalId);
+
+  function openProfessional() {
+    if (hasProfessionalProfile) setView("professional");
+    else setProfessionalRegistration(true);
+  }
+
+  function openAuth() {
+    setAuthForProfessional(false);
+    setAuth(true);
+  }
   const maximumPrice = Math.max(
     10,
     Math.ceil(
@@ -169,6 +183,17 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       window.removeEventListener("focus", refresh);
     };
   }, [router]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("professional") !== "1" || !initial.viewer) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    const timeout = window.setTimeout(() => {
+      if (hasProfessionalProfile) setView("professional");
+      else setProfessionalRegistration(true);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [hasProfessionalProfile, initial.viewer]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -267,7 +292,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               <>
                 <button
                   className={`inline-flex items-center gap-1 border-0 bg-transparent text-[.72rem] font-bold whitespace-nowrap text-forest transition hover:text-coral-dark sm:gap-1.5 sm:text-sm ${view === "professional" ? "text-coral-dark" : ""}`}
-                  onClick={() => setView("professional")}
+                  onClick={openProfessional}
                 >
                   <span>Sou profissional</span>
                   <ArrowRight className="shrink-0" size={15} />
@@ -343,7 +368,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               <button
                 className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-2 text-sm font-bold transition hover:border-forest-3 sm:gap-2 sm:px-3"
                 aria-label="Entrar na conta"
-                onClick={() => setAuth(true)}
+                onClick={openAuth}
               >
                 <UserRound size={17} />
                 <span>Entrar</span>
@@ -931,7 +956,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </div>
                 <button
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
-                  onClick={() => setView("professional")}
+                  onClick={openProfessional}
                 >
                   Quero ser profissional <ArrowRight size={17} />
                 </button>
@@ -965,7 +990,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   <p>Entre na sua conta para ver seus agendamentos.</p>
                   <button
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-                    onClick={() => setAuth(true)}
+                    onClick={openAuth}
                   >
                     Entrar na minha conta
                   </button>
@@ -990,7 +1015,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 neighborhoods={initial.neighborhoods}
                 serviceGroups={initial.serviceGroups}
                 viewer={initial.viewer}
-                onAuth={() => setAuth(true)}
+                onAuth={openProfessional}
                 onRefresh={refresh}
               />
             )}
@@ -1044,7 +1069,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         </button>
         <button
           className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "professional" ? "text-coral-dark" : "text-muted"}`}
-          onClick={() => setView("professional")}
+          onClick={openProfessional}
         >
           <UserRound size={21} />
           Profissional
@@ -1061,7 +1086,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           busy={busy}
           viewer={initial.viewer}
           onClose={() => setSelected(null)}
-          onAuth={() => setAuth(true)}
+          onAuth={openAuth}
           onBooked={() => {
             setSelected(null);
             setView("bookings");
@@ -1071,9 +1096,32 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       )}
       {auth && (
         <AuthDialog
-          onClose={() => setAuth(false)}
+          professionalIntent={authForProfessional}
+          onClose={() => {
+            setAuth(false);
+            setAuthForProfessional(false);
+          }}
           onSuccess={() => {
             setAuth(false);
+            if (authForProfessional) setProfessionalRegistration(true);
+            setAuthForProfessional(false);
+            router.refresh();
+          }}
+        />
+      )}
+      {professionalRegistration && (
+        <ProfessionalRegistrationDialog
+          viewer={initial.viewer}
+          neighborhoods={initial.neighborhoods}
+          onClose={() => setProfessionalRegistration(false)}
+          onLogin={() => {
+            setProfessionalRegistration(false);
+            setAuthForProfessional(true);
+            setAuth(true);
+          }}
+          onSuccess={() => {
+            setProfessionalRegistration(false);
+            setView("professional");
             router.refresh();
           }}
         />

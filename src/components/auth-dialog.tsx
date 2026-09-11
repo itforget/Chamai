@@ -5,7 +5,7 @@ import { authenticate } from "@/modules/accounts/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Dialog } from "./dialog";
 
-function GoogleIcon() {
+export function GoogleIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
       <path
@@ -31,9 +31,11 @@ function GoogleIcon() {
 export function AuthDialog({
   onClose,
   onSuccess,
+  professionalIntent = false,
 }: {
   onClose: () => void;
   onSuccess: () => void;
+  professionalIntent?: boolean;
 }) {
   const [signup, setSignup] = useState(false);
   const [message, setMessage] = useState("");
@@ -54,7 +56,7 @@ export function AuthDialog({
       const { error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(professionalIntent ? "/?professional=1" : "/")}`,
         },
       });
       if (error)

@@ -257,104 +257,22 @@ export function ProfessionalView({
 
   if (!professionalId)
     return (
-      <form
-        className="rounded-2xl border border-line bg-paper p-6 shadow-card grid gap-4.5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          run(
-            () =>
-              saveProfessionalProfile({
-                name: form.get("name"),
-                neighborhoods: form.getAll("neighborhoods"),
-              }),
-            "Perfil profissional criado. Agora adicione seu primeiro serviço.",
-          );
-        }}
-      >
+      <div className="grid justify-items-center gap-4 rounded-2xl border border-line bg-paper p-8 text-center shadow-card">
         <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
           COMECE SEU PERFIL
         </span>
-        <h2>Onde e como você atende?</h2>
-        <p className="text-muted">
-          Primeiro configuramos seu perfil e sua cobertura. Depois, você
-          cadastra cada serviço com preço e duração próprios.
+        <h2>Transforme sua conta em profissional</h2>
+        <p className="max-w-xl text-muted">
+          Complete seus dados pessoais e escolha as regiões onde você atende.
+          Depois, cadastre seus serviços, preços e horários.
         </p>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
-          Nome profissional
-          <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-            name="name"
-            defaultValue={viewer.name}
-            required
-            minLength={3}
-            maxLength={80}
-          />
-        </label>
-        <fieldset>
-          <legend>Regiões Administrativas atendidas</legend>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {selectedRegions.length} de {neighborhoods.length} selecionadas
-            </span>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-              onClick={() =>
-                setSelectedRegions(
-                  selectedRegions.length === neighborhoods.length
-                    ? []
-                    : [...neighborhoods],
-                )
-              }
-            >
-              {selectedRegions.length === neighborhoods.length
-                ? "Limpar seleção"
-                : "Selecionar todas"}
-            </button>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
-            {neighborhoods.map((neighborhood) => (
-              <label
-                className="flex items-center gap-2 text-sm font-bold text-forest"
-                key={neighborhood}
-              >
-                <input
-                  className="size-4 accent-coral"
-                  name="neighborhoods"
-                  type="checkbox"
-                  value={neighborhood}
-                  checked={selectedRegions.includes(neighborhood)}
-                  onChange={(event) =>
-                    setSelectedRegions(
-                      event.target.checked
-                        ? [...selectedRegions, neighborhood]
-                        : selectedRegions.filter(
-                            (region) => region !== neighborhood,
-                          ),
-                    )
-                  }
-                />
-                {neighborhood}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {message && (
-          <p
-            role="status"
-            className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
-          >
-            {message}
-          </p>
-        )}
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-          disabled={pending}
+          onClick={onAuth}
         >
-          Criar meu perfil <Plus size={18} />
+          Completar cadastro <Plus size={18} />
         </button>
-      </form>
+      </div>
     );
 
   function toggleWeekday(weekday: number) {

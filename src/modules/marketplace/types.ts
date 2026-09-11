@@ -63,6 +63,11 @@ export type Viewer = {
   email: string;
   professionalId?: string;
   professionalRegions?: string[];
+  firstName?: string;
+  lastName?: string;
+  cpf?: string;
+  birthDate?: string;
+  phone?: string;
 };
 export type MarketplaceData = {
   categories: Omit<ServiceGroup, "services">[];

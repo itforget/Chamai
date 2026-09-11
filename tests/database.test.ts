@@ -146,6 +146,47 @@ describe("agenda no PostgreSQL", () => {
     );
   });
 
+  it("cria a conta profissional completa a partir do cadastro", async () => {
+    const signupUser = "77777777-7777-4777-8777-777777777777";
+    await db.query(
+      `insert into auth.users (id, raw_user_meta_data)
+       values ($1, $2::jsonb)`,
+      [
+        signupUser,
+        JSON.stringify({
+          professional_signup: true,
+          first_name: "Carla",
+          last_name: "Oliveira",
+          cpf: "52998224725",
+          birth_date: "1992-06-15",
+          phone: "61999998888",
+          professional_name: "Carla Oliveira",
+          neighborhoods: ["Plano Piloto", "Taguatinga"],
+        }),
+      ],
+    );
+    const result = await db.query<{
+      first_name: string;
+      cpf: string;
+      display_name: string;
+      regions: number;
+    }>(
+      `select profile.first_name, profile.cpf, professional.display_name,
+         (select count(*)::integer from public.professional_regions region
+          where region.professional_id = professional.id) regions
+       from public.user_profiles profile
+       join public.professionals professional on professional.user_id = profile.id
+       where profile.id = $1`,
+      [signupUser],
+    );
+    expect(result.rows[0]).toEqual({
+      first_name: "Carla",
+      cpf: "52998224725",
+      display_name: "Carla Oliveira",
+      regions: 2,
+    });
+  });
+
   it("torna a criação idempotente e rejeita horários sobrepostos", async () => {
     const startsAt = nextMondayAtTen();
     const requestId = "33333333-3333-4333-8333-333333333333";
@@ -184,12 +225,16 @@ describe("agenda no PostgreSQL", () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
       customerUser,
     ]);
-    const profile = await db.query<{ save_professional_profile: string }>(`
-      select public.save_professional_profile(
+    const profile = await db.query<{
+      complete_professional_registration: string;
+    }>(`
+      select public.complete_professional_registration(
+        'Bruno', 'de Teste', '16899535009', '1990-05-20', '61988887777',
         'Bruno de Teste', array['Plano Piloto']::text[]
       )
     `);
-    const secondProfessionalId = profile.rows[0].save_professional_profile;
+    const secondProfessionalId =
+      profile.rows[0].complete_professional_registration;
     const service = await db.query<{ save_professional_service: string }>(`
       select public.save_professional_service(
         null, 'eletricista', 'Instalação elétrica residencial',
