@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
@@ -11,7 +12,6 @@ import {
   ChevronDown,
   Clock3,
   Heart,
-  House,
   LogOut,
   MapPin,
   Search,
@@ -226,15 +226,18 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
         <div className="mx-auto flex h-18.5 w-[min(1180px,calc(100%-40px))] items-center justify-between gap-5">
           <button
-            className="inline-flex items-center gap-1 border-0 bg-transparent font-display text-[1.55rem] font-extrabold tracking-[-.08em] text-forest"
+            className="inline-flex items-center border-0 bg-transparent"
             aria-label="Chamaí, página inicial"
             onClick={explore}
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-coral text-white">
-              <House size={24} strokeWidth={2.5} />
-            </span>
-            chama<span>í</span>
-            <i />
+            <Image
+              src="/chamai_logo_color_vectorized.svg"
+              alt="Chamaí"
+              width={2172}
+              height={724}
+              priority
+              className="h-9 w-auto"
+            />
           </button>
           <nav
             className="hidden items-center gap-7 lg:flex"
@@ -911,11 +914,13 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </div>
               </section>
               <section className="mb-17.5 grid min-h-27.5 items-center gap-[22px] rounded-2xl border border-[#e0d8c6] bg-[#f4ecdc] px-[31px] py-[22px] md:grid-cols-[auto_1fr_auto]">
-                <div className="relative grid size-[55px] place-items-center rounded-full bg-[#d7e4da] text-forest-2">
-                  <House size={28} />
-                  <Sparkles
-                    className="absolute -right-0.5 -top-0.5 text-coral"
-                    size={16}
+                <div className="grid size-[55px] place-items-center rounded-full bg-[#d7e4da]">
+                  <Image
+                    src="/chamai_icon_color_vectorized.svg"
+                    alt=""
+                    width={1254}
+                    height={1254}
+                    className="size-9 object-contain"
                   />
                 </div>
                 <div>
@@ -997,14 +1002,17 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         <div className="mx-auto w-[min(1180px,calc(100%-40px))] flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
           <div>
             <button
-              className="inline-flex items-center gap-1 border-0 bg-transparent font-display text-[1.55rem] font-extrabold tracking-[-.08em] text-forest mb-2"
+              className="mb-2 inline-flex items-center border-0 bg-transparent"
+              aria-label="Chamaí, página inicial"
               onClick={explore}
             >
-              <span className="grid size-9 place-items-center rounded-xl bg-coral text-white">
-                <House size={19} />
-              </span>
-              chama<span>í</span>
-              <i />
+              <Image
+                src="/chamai_logo_color_vectorized.svg"
+                alt="Chamaí"
+                width={2172}
+                height={724}
+                className="h-8 w-auto"
+              />
             </button>
             <p>Cuidado que chega até você.</p>
           </div>
