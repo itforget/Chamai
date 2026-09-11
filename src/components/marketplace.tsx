@@ -803,12 +803,37 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                                 : "no Chamaí"}
                             </span>
                           </span>
-                          <span>
-                            <MapPin size={13} />
-                            {filters.neighborhood === "all"
-                              ? pro.neighborhoods.join(", ")
-                              : filters.neighborhood}
-                          </span>
+                          <details className="group relative max-w-full">
+                            <summary className="flex cursor-pointer list-none items-center gap-1 text-left [&::-webkit-details-marker]:hidden">
+                              <MapPin className="shrink-0" size={13} />
+                              {filters.neighborhood !== "all" ? (
+                                <span>Atende em {filters.neighborhood}</span>
+                              ) : pro.neighborhoods.length ===
+                                initial.neighborhoods.length ? (
+                                <span>Atende em todo o DF</span>
+                              ) : (
+                                <span className="truncate">
+                                  {pro.neighborhoods.slice(0, 2).join(" · ")}
+                                  {pro.neighborhoods.length > 2 &&
+                                    ` +${pro.neighborhoods.length - 2} RAs`}
+                                </span>
+                              )}
+                            </summary>
+                            {filters.neighborhood === "all" &&
+                              pro.neighborhoods.length > 1 && (
+                                <div className="absolute left-0 top-[calc(100%+6px)] z-10 grid w-64 gap-2 rounded-lg border border-line bg-paper p-3 text-xs text-forest shadow-soft">
+                                  <strong>
+                                    {pro.neighborhoods.length ===
+                                    initial.neighborhoods.length
+                                      ? "Cobertura em todo o DF"
+                                      : `${pro.neighborhoods.length} RAs atendidas`}
+                                  </strong>
+                                  <span className="leading-relaxed">
+                                    {pro.neighborhoods.join(" · ")}
+                                  </span>
+                                </div>
+                              )}
+                          </details>
                         </div>
                         <div className="my-4 h-px bg-line" />
                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
