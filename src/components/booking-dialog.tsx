@@ -123,11 +123,11 @@ export function BookingDialog({
             {pro.name} · {pro.title}
           </p>
           <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
-            <span>
+            <span className="inline-flex items-center gap-2">
               <CalendarDays size={18} />
               {formatDay(slot)}, às {formatTime(slot)}
             </span>
-            <span>
+            <span className="inline-flex items-center gap-2">
               <MapPin size={18} />
               {neighborhood}, Brasília–DF
             </span>
@@ -164,11 +164,11 @@ export function BookingDialog({
               <>
                 <p className="text-muted">{pro.bio}</p>
                 <div className="flex flex-wrap items-center gap-3 rounded-xl bg-cream p-4 text-sm">
-                  <span>
+                  <span className="inline-flex items-center gap-2">
                     <Clock3 size={17} />
                     {durationLabel(pro.duration)} de serviço
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-2">
                     <MapPin size={17} />
                     {neighborhood}
                   </span>
@@ -241,11 +241,11 @@ export function BookingDialog({
             ) : (
               <form className="grid gap-4.5" onSubmit={submit}>
                 <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
-                  <span>
+                  <span className="inline-flex items-center gap-2">
                     <CalendarDays size={18} />
                     {formatDay(slot)}, às {formatTime(slot)}
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-2">
                     <Clock3 size={18} />
                     {durationLabel(pro.duration)} · término às{" "}
                     {formatTime(
@@ -254,7 +254,7 @@ export function BookingDialog({
                       ).toISOString(),
                     )}
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-2">
                     <MapPin size={18} />
                     {neighborhood}, Brasília–DF
                   </span>
@@ -282,7 +282,7 @@ export function BookingDialog({
                     placeholder="Ex.: tenho um cachorro em casa, acesso pela portaria…"
                   />
                 </label>
-                <div className="flex items-center justify-between gap-4 rounded-xl bg-forest p-4 text-white">
+                <div className="flex flex-col gap-2 rounded-xl bg-forest p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <strong>Valor informado pelo profissional</strong>
                     <p>

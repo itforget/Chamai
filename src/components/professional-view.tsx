@@ -81,7 +81,7 @@ function ServiceEditor({
         onSave(new FormData(event.currentTarget));
       }}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
           <h3>{service ? "Editar serviço" : "Novo serviço"}</h3>
           <p>Defina uma oferta clara para o cliente encontrar e agendar.</p>
@@ -151,7 +151,11 @@ function ServiceEditor({
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Duração estimada
-          <select name="duration" defaultValue={service?.duration || 60}>
+          <select
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            name="duration"
+            defaultValue={service?.duration || 60}
+          >
             {Array.from({ length: 16 }, (_, index) => (index + 1) * 30).map(
               (duration) => (
                 <option key={duration} value={duration}>
@@ -327,7 +331,7 @@ export function ProfessionalView({
           <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
             {neighborhoods.map((neighborhood) => (
               <label
-                className="grid gap-1.5 text-sm font-bold text-forest"
+                className="flex items-center gap-2 text-sm font-bold text-forest"
                 key={neighborhood}
               >
                 <input
@@ -411,7 +415,7 @@ export function ProfessionalView({
             <p>Conta profissional</p>
           </div>
         </div>
-        <div className="rounded-lg bg-cream p-3 text-sm">
+        <div className="grid gap-1.5 rounded-lg bg-cream p-3 text-sm">
           <strong>
             {services.filter((service) => service.status === "active").length}{" "}
             serviços ativos
@@ -429,7 +433,7 @@ export function ProfessionalView({
           </button>
         </div>
         <div>
-          <h3>
+          <h3 className="flex items-center gap-2">
             <Clock3 size={17} /> Sua semana de trabalho
           </h3>
           <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
@@ -451,7 +455,7 @@ export function ProfessionalView({
           </div>
         </div>
         <div className="grid gap-4.5">
-          <h3>
+          <h3 className="flex items-center gap-2">
             <CalendarDays size={17} /> Bloquear um dia
           </h3>
           <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
@@ -492,7 +496,7 @@ export function ProfessionalView({
       </aside>
       <div className="min-w-0">
         <section className="mb-8" aria-labelledby="metrics-title">
-          <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
             <div>
               <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                 ÚLTIMOS 30 DIAS
@@ -504,7 +508,7 @@ export function ProfessionalView({
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
                 <CircleCheckBig size={19} />
               </span>
@@ -513,7 +517,7 @@ export function ProfessionalView({
                 <span>atendimentos concluídos</span>
               </div>
             </article>
-            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
                 <BarChart3 size={19} />
               </span>
@@ -526,7 +530,7 @@ export function ProfessionalView({
                 <span>taxa de conclusão</span>
               </div>
             </article>
-            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
                 <Star size={19} />
               </span>
@@ -541,7 +545,7 @@ export function ProfessionalView({
                 </span>
               </div>
             </article>
-            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
                 <Timer size={19} />
               </span>
@@ -553,12 +557,12 @@ export function ProfessionalView({
               </div>
             </article>
           </div>
-          <div className="mt-4 rounded-xl bg-cream p-4 text-sm text-muted">
-            <span>
+          <div className="mt-4 flex flex-col gap-2 rounded-xl bg-cream p-4 text-sm text-muted sm:flex-row sm:gap-4">
+            <span className="inline-flex items-center gap-2">
               <CalendarDays size={16} />
               <strong>{metrics.upcomingNext7Days}</strong> nos próximos 7 dias
             </span>
-            <span>
+            <span className="inline-flex items-center gap-2">
               <XCircle size={16} />
               <strong>{metrics.cancellationsLast30Days}</strong> cancelados no
               período
@@ -582,7 +586,7 @@ export function ProfessionalView({
               );
             }}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div>
                 <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                   SEU PERFIL
@@ -637,7 +641,7 @@ export function ProfessionalView({
               <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
                 {neighborhoods.map((neighborhood) => (
                   <label
-                    className="grid gap-1.5 text-sm font-bold text-forest"
+                    className="flex items-center gap-2 text-sm font-bold text-forest"
                     key={neighborhood}
                   >
                     <input
@@ -670,7 +674,7 @@ export function ProfessionalView({
           </form>
         )}
         <section className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div>
               <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                 SEUS SERVIÇOS
@@ -683,7 +687,7 @@ export function ProfessionalView({
             </div>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark sm:w-auto"
               onClick={() => {
                 setEditingService(null);
                 setAddingService(true);
@@ -716,10 +720,10 @@ export function ProfessionalView({
             {services.length ? (
               services.map((service) => (
                 <article
-                  className={`flex items-start justify-between gap-4 rounded-xl border border-line p-4 ${service.status === "paused" ? "bg-cream-2 opacity-80" : ""}`}
+                  className={`flex flex-col gap-4 rounded-xl border border-line p-4 md:flex-row md:items-start md:justify-between ${service.status === "paused" ? "bg-cream-2 opacity-80" : ""}`}
                   key={service.id}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <span
                       className={`rounded-full px-2 py-1 text-xs font-bold ${service.status === "active" ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
                     >
@@ -728,14 +732,14 @@ export function ProfessionalView({
                     <h3>{service.title}</h3>
                     <p>{service.bio}</p>
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
-                      <span>
+                      <span className="inline-flex items-center gap-1.5">
                         <Clock3 size={14} />
                         {service.duration} min
                       </span>
                       <strong>{money(service.price)}</strong>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex w-full flex-wrap gap-2 md:w-auto">
                     <button
                       type="button"
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"

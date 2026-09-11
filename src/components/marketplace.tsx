@@ -224,7 +224,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex h-18.5 w-[min(1180px,calc(100%-40px))] items-center justify-between gap-5">
+        <div className="mx-auto flex h-18.5 w-[min(1180px,calc(100%-40px))] items-center justify-between gap-2 sm:gap-5">
           <button
             className="inline-flex items-center border-0 bg-transparent"
             aria-label="Chamaí, página inicial"
@@ -236,7 +236,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               width={2172}
               height={724}
               priority
-              className="h-9 w-auto"
+              className="h-7 w-auto sm:h-9"
             />
           </button>
           <nav
@@ -264,17 +264,17 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               Como funciona
             </button>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             {!isProfessionalAccount && (
               <>
                 <button
-                  className={`inline-flex items-center gap-1.5 border-0 bg-transparent text-sm font-bold text-forest transition hover:text-coral-dark ${view === "professional" ? "text-coral-dark" : ""}`}
+                  className={`inline-flex items-center gap-1 border-0 bg-transparent text-[.72rem] font-bold whitespace-nowrap text-forest transition hover:text-coral-dark sm:gap-1.5 sm:text-sm ${view === "professional" ? "text-coral-dark" : ""}`}
                   onClick={() => setView("professional")}
                 >
                   <span>Sou profissional</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight className="shrink-0" size={15} />
                 </button>
-                <span className="h-6 w-px bg-line" />
+                <span className="h-5 w-px bg-line sm:h-6" />
               </>
             )}
             {initial.viewer ? (
@@ -341,7 +341,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               </div>
             ) : (
               <button
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-2 text-sm font-bold transition hover:border-forest-3 sm:gap-2 sm:px-3"
                 aria-label="Entrar na conta"
                 onClick={() => setAuth(true)}
               >
@@ -449,7 +449,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </div>
               </div>
               <form
-                className="relative z-20 mx-auto -mb-10 grid w-[min(1180px,calc(100%-40px))] grid-cols-1 rounded-2xl border border-line bg-paper p-2 shadow-card md:grid-cols-2 lg:grid-cols-5"
+                className="relative z-50 mx-auto -mb-10 grid w-[min(1180px,calc(100%-40px))] grid-cols-1 rounded-2xl border border-line bg-paper p-2 shadow-card md:z-20 md:grid-cols-2 lg:grid-cols-5"
                 onSubmit={(e) => {
                   e.preventDefault();
                   setFilters(draft);
@@ -569,7 +569,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </p>
                   </div>
                   <button
-                    className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                    className="inline-flex shrink-0 items-center gap-1 border-0 bg-transparent p-0 font-bold whitespace-nowrap text-forest transition hover:text-coral-dark"
                     onClick={() => {
                       setFilters({
                         ...filters,
@@ -621,7 +621,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </div>
               </section>
               <section className="pb-16" id="results">
-                <div className="mb-6 flex items-end justify-between gap-4">
+                <div className="mb-6 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
                     <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark mb-2">
                       <MapPin size={13} /> BRASÍLIA, DF
@@ -637,9 +637,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       {filters.time !== "any" && ` às ${filters.time}`}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
                     <button
-                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint relative ${filterPanel ? "border-coral text-coral-dark" : ""}`}
+                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint relative sm:px-5 ${filterPanel ? "border-coral text-coral-dark" : ""}`}
                       onClick={() => setFilterPanel(!filterPanel)}
                       aria-expanded={filterPanel}
                     >
@@ -651,10 +651,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <span className="absolute right-2 top-2 size-2 rounded-full bg-coral" />
                       )}
                     </button>
-                    <label className="relative">
+                    <label className="min-w-0 flex-1 sm:flex-none">
                       <span className="sr-only">Ordenar profissionais</span>
                       <select
-                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 sm:w-45"
                         value={sort}
                         onChange={(e) => setSort(e.target.value)}
                       >
@@ -662,7 +662,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <option value="price">Menor preço</option>
                         <option value="earliest">Primeiro horário</option>
                       </select>
-                      <ChevronDown size={14} />
                     </label>
                   </div>
                 </div>
@@ -998,7 +997,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           </div>
         )}
       </main>
-      <footer className="border-t border-line bg-paper py-8">
+      <footer className="border-t border-line bg-paper px-0 pb-24 pt-8 md:py-8">
         <div className="mx-auto w-[min(1180px,calc(100%-40px))] flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
           <div>
             <button

@@ -160,11 +160,11 @@ export function BookingsView({
                 </div>
                 <p>{booking.professionalName}</p>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
-                  <span>
+                  <span className="inline-flex items-center gap-1.5">
                     <Clock3 size={15} />
                     {formatTime(booking.start)} – {formatTime(booking.end)}
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-1.5">
                     <MapPin size={15} />
                     {booking.neighborhood}
                   </span>

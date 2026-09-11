@@ -137,7 +137,7 @@ export function AuthDialog({
             </label>
             <fieldset className="grid gap-2 rounded-xl border border-line p-4">
               <legend>Esta conta será usada como</legend>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
+              <label className="flex items-center gap-2 text-sm font-bold text-forest">
                 <input
                   className="size-4 accent-coral"
                   type="radio"
@@ -147,7 +147,7 @@ export function AuthDialog({
                 />
                 Cliente — contratar serviços
               </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
+              <label className="flex items-center gap-2 text-sm font-bold text-forest">
                 <input
                   className="size-4 accent-coral"
                   type="radio"
