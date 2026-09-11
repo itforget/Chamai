@@ -303,6 +303,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </div>
                     {!isProfessionalAccount && (
                       <button
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
                         role="menuitem"
                         onClick={() => {
                           setView("bookings");
@@ -314,6 +315,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       </button>
                     )}
                     <button
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
                       role="menuitem"
                       onClick={() => {
                         setView("professional");
@@ -325,7 +327,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </button>
                     <span className="my-1 h-px bg-line" />
                     <button
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark hover:bg-[#f9e5df]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
                       role="menuitem"
                       onClick={async () => {
                         setAccountOpen(false);
