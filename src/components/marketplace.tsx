@@ -265,10 +265,11 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             {!isProfessionalAccount && (
               <>
                 <button
-                  className={`border-0 bg-transparent text-sm font-bold text-forest transition hover:text-coral-dark ${view === "professional" ? "text-coral-dark" : ""}`}
+                  className={`inline-flex items-center gap-1.5 border-0 bg-transparent text-sm font-bold text-forest transition hover:text-coral-dark ${view === "professional" ? "text-coral-dark" : ""}`}
                   onClick={() => setView("professional")}
                 >
-                  Sou profissional <ArrowRight size={15} />
+                  <span>Sou profissional</span>
+                  <ArrowRight size={15} />
                 </button>
                 <span className="h-6 w-px bg-line" />
               </>
@@ -384,60 +385,64 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     complicar a sua vida.
                   </p>
                   <div className="mt-7 flex flex-wrap gap-4 text-sm text-white/80">
-                    <span>
-                      <CalendarCheck2 size={17} />
+                    <span className="inline-flex items-center gap-2 text-[.82rem] font-bold text-white/80">
+                      <CalendarCheck2 className="text-coral" size={17} />
                       Horários disponíveis
                     </span>
-                    <span>
-                      <ShieldCheck size={17} />
+                    <span className="inline-flex items-center gap-2 text-[.82rem] font-bold text-white/80">
+                      <ShieldCheck className="text-coral" size={17} />
                       Preço antes de agendar
                     </span>
                   </div>
                 </div>
                 <div
-                  className="relative hidden min-h-82.5 lg:block"
+                  className="relative hidden min-h-90 lg:block"
                   aria-hidden="true"
                 >
-                  <div className="absolute rounded-full border border-mint/30 right-6 top-4 size-64" />
-                  <div className="absolute rounded-full border border-mint/30 bottom-3 left-4 size-44" />
-                  <div className="absolute rounded-full bg-mint/50 right-1/4 top-12 size-8" />
-                  <div className="absolute rounded-full bg-mint/50 bottom-10 right-10 size-5" />
-                  <div className="absolute bottom-0 left-1/2 h-64 w-64 -translate-x-1/2">
-                    <div className="absolute left-7 top-0 h-0 w-0 border-x-100 border-b-80 border-x-transparent border-b-coral" />
-                    <div className="absolute bottom-0 left-10 h-48 w-48 rounded-t-xl bg-paper">
-                      <div className="absolute left-8 top-9 grid size-14 grid-cols-2 gap-1 bg-forest p-1">
-                        <span />
-                        <span />
-                        <span />
-                        <span />
+                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25" />
+                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25" />
+                  <div className="absolute bottom-3 right-6 h-40 w-[105px] rotate-[26deg] rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="absolute left-4 top-[46px] h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="absolute bottom-[43px] left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
+                    <div className="mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
+                    <div className="relative h-[178px] w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
+                      <div className="absolute left-[35px] top-[34px] grid h-[65px] w-[58px] grid-cols-2 gap-[3px] rounded-[5px] border-6 border-[#d8a95a] bg-[#b9d5ce]">
+                        <span className="bg-[#dceae4]" />
+                        <span className="bg-[#dceae4]" />
+                        <span className="bg-[#dceae4]" />
+                        <span className="bg-[#dceae4]" />
                       </div>
-                      <div className="absolute bottom-0 left-18.5 h-24 w-12 rounded-t-lg bg-forest" />
-                      <div className="absolute bottom-0 left-0">
-                        <i />
-                        <i />
-                        <i />
-                        <b />
+                      <div className="absolute bottom-0 right-[35px] h-[104px] w-[61px] rounded-t-[30px] border-6 border-b-0 border-[#c65e41] bg-[#e57b58]">
+                        <span className="absolute left-3 top-13 size-1.5 rounded-full bg-[#f7d68a]" />
+                      </div>
+                      <div className="absolute -bottom-2 -left-7 h-17.5 w-14.5">
+                        <i className="absolute left-0.5 top-0 h-[39px] w-[25px] origin-bottom-right rotate-5 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="absolute left-5.5 top-2.25 h-[39px] w-[25px] origin-bottom-right rotate-60 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="absolute left-2 top-6.25 h-[39px] w-[25px] origin-bottom-right -rotate-42 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <b className="absolute bottom-0 left-3 h-[29px] w-9 bg-[#c56a4c] [clip-path:polygon(0_0,100%_0,86%_100%,14%_100%)]" />
                       </div>
                     </div>
                   </div>
-                  <div className="absolute rounded-xl bg-paper p-3 text-forest shadow-card left-0 top-8">
-                    <span>
+                  <div className="absolute bottom-[43px] left-[13px] z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-[15px] py-[11px] text-[.73rem] text-forest shadow-soft">
+                    <span className="grid size-8 place-items-center rounded-full bg-forest-2 text-white">
                       <Check size={19} />
                     </span>
-                    <div>
+                    <div className="grid">
                       <strong>Tá na agenda!</strong>
-                      <small>Mais tranquilidade para você</small>
+                      <small className="text-muted">
+                        Mais tranquilidade para você
+                      </small>
                     </div>
                   </div>
-                  <div className="absolute rounded-xl bg-paper p-3 text-forest shadow-card bottom-5 right-0">
-                    <Star size={18} fill="currentColor" />
+                  <div className="absolute right-0 top-11 z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-[15px] py-[11px] text-[.73rem] text-forest shadow-soft">
+                    <Star className="text-sun" size={18} fill="currentColor" />
                     <strong>Cuidado em cada detalhe</strong>
                   </div>
                   <Sparkles
-                    className="absolute right-8 top-8 text-sun"
+                    className="absolute left-[21%] top-1.5 text-coral"
                     size={30}
                   />
-                  <div className="absolute bottom-6 right-1/3 size-3 rounded-full bg-coral" />
+                  <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun" />
                 </div>
               </div>
               <form
@@ -846,45 +851,72 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </div>
                 )}
               </section>
-              <section className="grid gap-6 rounded-2xl bg-forest p-8 text-white md:grid-cols-3">
-                <div className="md:col-span-3">
-                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+              <section className="mb-7 grid min-h-37 items-center gap-5 rounded-[17px] bg-forest px-8 py-7 text-white lg:grid-cols-[1.1fr_1fr_auto_1fr_auto_1.2fr]">
+                <div>
+                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-[#efad91]">
                     SIMPLES ASSIM
                   </span>
-                  <h2>
+                  <h2 className="mt-2 text-[1.7rem] leading-[1.1]">
                     Precisou?
                     <br />
                     Chamaí.
                   </h2>
                 </div>
-                <div className="flex gap-3">
-                  <span>01</span>
+                <div className="flex items-start gap-3">
+                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                    01
+                  </span>
                   <div>
-                    <h3>Encontre seu profissional</h3>
-                    <p>Escolha o serviço e a região.</p>
+                    <h3 className="mb-1 text-[.78rem] font-bold">
+                      Encontre seu profissional
+                    </h3>
+                    <p className="text-[.68rem] text-[#aabdb6]">
+                      Escolha o serviço e a região.
+                    </p>
                   </div>
                 </div>
-                <ArrowRight className="hidden lg:block" size={19} />
-                <div className="flex gap-3">
-                  <span>02</span>
+                <ArrowRight
+                  className="hidden text-[#6b8c82] lg:block"
+                  size={19}
+                />
+                <div className="flex items-start gap-3">
+                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                    02
+                  </span>
                   <div>
-                    <h3>Reserve seu horário</h3>
-                    <p>Veja a agenda e confirme.</p>
+                    <h3 className="mb-1 text-[.78rem] font-bold">
+                      Reserve seu horário
+                    </h3>
+                    <p className="text-[.68rem] text-[#aabdb6]">
+                      Veja a agenda e confirme.
+                    </p>
                   </div>
                 </div>
-                <ArrowRight className="hidden lg:block" size={19} />
-                <div className="flex gap-3">
-                  <span>03</span>
+                <ArrowRight
+                  className="hidden text-[#6b8c82] lg:block"
+                  size={19}
+                />
+                <div className="flex items-start gap-3">
+                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                    03
+                  </span>
                   <div>
-                    <h3>Deixe o cuidado com a gente</h3>
-                    <p>Acompanhe e depois avalie.</p>
+                    <h3 className="mb-1 text-[.78rem] font-bold">
+                      Deixe o cuidado com a gente
+                    </h3>
+                    <p className="text-[.68rem] text-[#aabdb6]">
+                      Acompanhe e depois avalie.
+                    </p>
                   </div>
                 </div>
               </section>
-              <section className="my-12 grid items-center gap-5 rounded-2xl bg-mint p-7 md:grid-cols-[auto_1fr_auto]">
-                <div className="grid size-14 place-items-center rounded-2xl bg-forest text-white">
+              <section className="mb-17.5 grid min-h-27.5 items-center gap-[22px] rounded-2xl border border-[#e0d8c6] bg-[#f4ecdc] px-[31px] py-[22px] md:grid-cols-[auto_1fr_auto]">
+                <div className="relative grid size-[55px] place-items-center rounded-full bg-[#d7e4da] text-forest-2">
                   <House size={28} />
-                  <Sparkles size={16} />
+                  <Sparkles
+                    className="absolute -right-0.5 -top-0.5 text-coral"
+                    size={16}
+                  />
                 </div>
                 <div>
                   <h2>Seu talento merece uma agenda cheia.</h2>
