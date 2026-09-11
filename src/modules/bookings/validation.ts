@@ -11,6 +11,7 @@ export const bookingInput = z.object({
   serviceId: z.uuid(),
   start: z.iso.datetime(),
   neighborhood,
+  customerName: z.string().trim().min(3, "Informe seu nome completo.").max(120),
   address: z
     .string()
     .trim()

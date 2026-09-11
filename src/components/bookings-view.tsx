@@ -9,11 +9,16 @@ import {
   Star,
 } from "lucide-react";
 import { formatDay, formatTime, money } from "@/modules/availability/engine";
-import { changeBookingStatus, reviewBooking } from "@/modules/bookings/actions";
+import {
+  changeBookingStatus,
+  confirmBooking,
+  reviewBooking,
+} from "@/modules/bookings/actions";
 import type { Booking, BookingStatus } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 
 const statusLabels: Record<BookingStatus, string> = {
+  pending: "Aguardando confirmação",
   confirmed: "Confirmado",
   in_progress: "Em andamento",
   completed: "Concluído",
@@ -40,7 +45,7 @@ export function BookingsView({
   const shown = bookings
     .filter((b) =>
       tab === "upcoming"
-        ? ["confirmed", "in_progress"].includes(b.status)
+        ? ["pending", "confirmed", "in_progress"].includes(b.status)
         : ["completed", "cancelled"].includes(b.status),
     )
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
@@ -80,7 +85,7 @@ export function BookingsView({
           <span>
             {
               bookings.filter((b) =>
-                ["confirmed", "in_progress"].includes(b.status),
+                ["pending", "confirmed", "in_progress"].includes(b.status),
               ).length
             }
           </span>
@@ -153,7 +158,7 @@ export function BookingsView({
                 <div className="flex items-start justify-between gap-3">
                   <h3>{booking.serviceTitle}</h3>
                   <span
-                    className={`rounded-full px-2 py-1 text-xs font-bold ${booking.status === "confirmed" ? "bg-[#e6f0e9] text-[#3e6559]" : booking.status === "in_progress" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "completed" ? "bg-[#e7effa] text-[#315987]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
+                    className={`rounded-full px-2 py-1 text-xs font-bold ${booking.status === "pending" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "confirmed" ? "bg-[#e6f0e9] text-[#3e6559]" : booking.status === "in_progress" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "completed" ? "bg-[#e7effa] text-[#315987]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
                   >
                     {statusLabels[booking.status]}
                   </span>
@@ -187,17 +192,39 @@ export function BookingsView({
                 )}
               </div>
               <div className="flex items-center gap-2 md:flex-col">
-                {booking.status === "confirmed" && !professional && (
+                {["pending", "confirmed"].includes(booking.status) &&
+                  !professional && (
+                    <button
+                      className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
+                      disabled={pending}
+                      onClick={() => {
+                        setTarget(booking);
+                        setIntent("cancel");
+                        setMessage("");
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                {professional && booking.status === "pending" && (
                   <button
-                    className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
+                    className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-coral px-3 py-1.5 text-sm font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
                     disabled={pending}
                     onClick={() => {
-                      setTarget(booking);
-                      setIntent("cancel");
-                      setMessage("");
+                      startTransition(async () => {
+                        try {
+                          const result = await confirmBooking(booking.id);
+                          setMessage(result.message);
+                          if (result.ok) onRefresh();
+                        } catch {
+                          setMessage(
+                            "Não foi possível confirmar. Tente novamente.",
+                          );
+                        }
+                      });
                     }}
                   >
-                    Cancelar
+                    Confirmar
                   </button>
                 )}
                 {professional && booking.status === "confirmed" && (

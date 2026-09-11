@@ -34,6 +34,7 @@ export function BookingDialog({
   initialDay,
   initialSlot,
   neighborhood,
+  neighborhoods,
   schedules,
   busy,
   viewer,
@@ -45,6 +46,7 @@ export function BookingDialog({
   initialDay: string;
   initialSlot?: string;
   neighborhood: string;
+  neighborhoods: string[];
   schedules: Schedule[];
   busy: BusyInterval[];
   viewer: Viewer | null;
@@ -59,6 +61,9 @@ export function BookingDialog({
   const [pending, startTransition] = useTransition();
   const [requestId] = useState(() => crypto.randomUUID());
   const [confirmed, setConfirmed] = useState(false);
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState(
+    neighborhood === "all" ? "" : neighborhood,
+  );
   const slots = availableSlots(pro, day, schedules, busy);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -71,7 +76,8 @@ export function BookingDialog({
     const parsed = bookingInput.safeParse({
       serviceId: pro.id,
       start: slot,
-      neighborhood,
+      neighborhood: selectedNeighborhood,
+      customerName: form.get("customerName"),
       address: form.get("address"),
       notes: form.get("notes"),
       requestId,
@@ -99,7 +105,7 @@ export function BookingDialog({
     <Dialog
       title={
         confirmed
-          ? "Seu cuidado está agendado!"
+          ? "Solicitação enviada!"
           : step === 1
             ? "Encontre seu melhor horário"
             : "Só falta confirmar"
@@ -112,7 +118,7 @@ export function BookingDialog({
           <div className="grid size-17 place-items-center rounded-full bg-mint text-forest">
             <Check size={32} />
           </div>
-          <h3>Tudo combinado.</h3>
+          <h3>Aguardando a confirmação.</h3>
           <p>
             {pro.name} · {pro.title}
           </p>
@@ -123,11 +129,12 @@ export function BookingDialog({
             </span>
             <span className="inline-flex items-center gap-2">
               <MapPin size={18} />
-              {neighborhood}, Brasília–DF
+              {selectedNeighborhood}, Brasília–DF
             </span>
           </div>
           <p className="text-muted">
-            O atendimento já aparece na sua agenda e na agenda do profissional.
+            O horário já está reservado. Você receberá um e-mail quando o
+            profissional confirmar.
           </p>
           <button
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
@@ -164,7 +171,7 @@ export function BookingDialog({
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <MapPin size={17} />
-                    {neighborhood}
+                    {neighborhood === "all" ? "RA a confirmar" : neighborhood}
                   </span>
                   <strong>{money(pro.price)}</strong>
                 </div>
@@ -206,8 +213,8 @@ export function BookingDialog({
                   )}
                 </div>
                 <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-                  <ShieldCheck size={14} /> O horário é confirmado ao finalizar
-                  o agendamento.
+                  <ShieldCheck size={14} /> O horário fica reservado e aguarda a
+                  confirmação do profissional.
                 </p>
                 {error && (
                   <p
@@ -246,9 +253,22 @@ export function BookingDialog({
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <MapPin size={18} />
-                    {neighborhood}, Brasília–DF
+                    {selectedNeighborhood || "RA a confirmar"}, Brasília–DF
                   </span>
                 </div>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                  Seu nome completo
+                  <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    name="customerName"
+                    required
+                    minLength={3}
+                    maxLength={120}
+                    defaultValue={viewer?.name || ""}
+                    autoComplete="name"
+                    placeholder="Como o profissional deve chamar você"
+                  />
+                </label>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Endereço do atendimento
                   <input
@@ -259,7 +279,44 @@ export function BookingDialog({
                     maxLength={300}
                     placeholder="Quadra, bloco, número e complemento"
                     autoComplete="street-address"
+                    onChange={(event) => {
+                      const normalized = event.target.value
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLocaleLowerCase("pt-BR");
+                      const match = neighborhoods.find((region) =>
+                        normalized.includes(
+                          region
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
+                            .toLocaleLowerCase("pt-BR"),
+                        ),
+                      );
+                      if (match) setSelectedNeighborhood(match);
+                    }}
                   />
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                  Região Administrativa
+                  <select
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    value={selectedNeighborhood}
+                    required
+                    onChange={(event) =>
+                      setSelectedNeighborhood(event.target.value)
+                    }
+                  >
+                    <option value="">Confirme a RA do endereço</option>
+                    {pro.neighborhoods.map((region) => (
+                      <option key={region} value={region}>
+                        {region}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs font-normal text-muted">
+                    Ao incluir a RA no endereço, este campo é preenchido
+                    automaticamente. Confirme antes de enviar.
+                  </span>
                 </label>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Algo que o profissional precisa saber?{" "}
@@ -283,8 +340,8 @@ export function BookingDialog({
                   <strong>{money(pro.price)}</strong>
                 </div>
                 <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-                  Sem cobrança online nesta versão. Você pode cancelar pelo
-                  aplicativo antes do início do serviço.
+                  Sem cobrança online nesta versão. Você pode cancelar o pedido
+                  antes do início do serviço.
                 </p>
                 {error && (
                   <p

@@ -219,6 +219,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       professionalId: booking.professional_id,
       professionalServiceId: booking.professional_service_id ?? undefined,
       customerId: booking.customer_id,
+      customerName: booking.customer_name || "Cliente",
       professionalName: booking.professional_name,
       serviceTitle: booking.service_title,
       start: booking.starts_at,

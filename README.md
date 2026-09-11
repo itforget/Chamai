@@ -7,8 +7,8 @@ O fluxo principal já funciona:
 
 1. buscar por serviço, região, data e horário;
 2. consultar somente profissionais realmente disponíveis;
-3. escolher um horário e confirmar o endereço;
-4. acompanhar ou cancelar o agendamento;
+3. escolher um horário, informar nome e confirmar endereço e RA;
+4. aguardar a confirmação do profissional ou cancelar o pedido;
 5. iniciar e concluir o atendimento na área do profissional;
 6. avaliar um serviço concluído.
 
@@ -65,6 +65,22 @@ Depois, adicione `NEXT_PUBLIC_SUPABASE_URL` e
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
 `service_role` ou secret key em variável ``.
 
+## E-mails de confirmação
+
+Quando o profissional confirma um pedido pendente, o Chamaí envia o aviso ao
+cliente pelo [Resend](https://resend.com). Crie e verifique o domínio remetente
+no Resend e configure estas variáveis somente no servidor:
+
+```dotenv
+RESEND_API_KEY=re_sua_chave_privada
+RESEND_FROM_EMAIL=Chamaí <agendamentos@chamaibr.com.br>
+```
+
+Em produção, adicione as duas variáveis em **Vercel → Settings → Environment
+Variables** para os ambientes desejados. A chave nunca deve começar com
+`NEXT_PUBLIC_` e o valor de `RESEND_FROM_EMAIL` deve usar um domínio verificado
+na sua conta Resend.
+
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
 
@@ -118,7 +134,9 @@ tests/                   motor de agenda e integração PostgreSQL
 A criação do agendamento é feita pela função PostgreSQL `create_booking`. Ela
 revalida região, antecedência, jornada e duração dentro de uma transação. Uma
 `EXCLUDE USING gist` em `busy_intervals` impede intervalos sobrepostos para o
-mesmo profissional. O intervalo inclui a margem de deslocamento.
+mesmo profissional, inclusive enquanto o pedido aguarda confirmação. O
+profissional é a única pessoa que pode confirmar; o cliente pode cancelar até o
+início do atendimento. O intervalo inclui a margem de deslocamento.
 
 Todas as tabelas expostas têm RLS habilitado. Escritas são feitas por funções
 autenticadas com permissões explícitas e checagem de `auth.uid()`.

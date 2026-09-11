@@ -26,9 +26,12 @@ beforeAll(async () => {
     create schema extensions;
     create table auth.users (
       id uuid primary key,
+      email text,
       raw_user_meta_data jsonb not null default '{}'::jsonb
     );
-    insert into auth.users values ('${professionalUser}'), ('${customerUser}');
+    insert into auth.users (id, email) values
+      ('${professionalUser}', 'ana@example.com'),
+      ('${customerUser}', 'cliente@example.com');
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   `);
@@ -194,18 +197,18 @@ describe("agenda no PostgreSQL", () => {
       customerUser,
     ]);
     const first = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 100, bloco A, 101', '', $3)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3)",
       [serviceId, startsAt, requestId],
     );
     const retried = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 100, bloco A, 101', '', $3)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3)",
       [serviceId, startsAt, requestId],
     );
     expect(retried.rows[0].create_booking).toBe(first.rows[0].create_booking);
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 101, bloco B, 202', '', $3)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 101, bloco B, 202', '', $3)",
         [
           serviceId,
           new Date(Date.parse(startsAt) + 30 * 60_000).toISOString(),
@@ -214,10 +217,32 @@ describe("agenda no PostgreSQL", () => {
       ),
     ).rejects.toThrow("SLOT_UNAVAILABLE");
 
-    const count = await db.query<{ total: number }>(
-      "select count(*)::integer total from public.bookings",
+    const count = await db.query<{
+      total: number;
+      status: string;
+      customer_name: string;
+      customer_email: string;
+    }>(
+      "select count(*)::integer total, min(status) status, min(customer_name) customer_name, min(customer_email) customer_email from public.bookings",
     );
     expect(count.rows[0].total).toBe(1);
+    expect(count.rows[0]).toMatchObject({
+      status: "pending",
+      customer_name: "Cliente Teste",
+      customer_email: "cliente@example.com",
+    });
+
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      professionalUser,
+    ]);
+    await expect(
+      db.query(
+        "select public.change_booking_status((select id from public.bookings limit 1), 'cancelled')",
+      ),
+    ).rejects.toThrow("INVALID_TRANSITION");
+    await db.query(
+      "select public.change_booking_status((select id from public.bookings limit 1), 'confirmed')",
+    );
   });
 
   it("permite que um profissional também contrate outro profissional", async () => {
@@ -245,7 +270,7 @@ describe("agenda no PostgreSQL", () => {
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 102, bloco C, 303', '', $3)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 102, bloco C, 303', '', $3)",
         [
           service.rows[0].save_professional_service,
           startsAt,
@@ -258,7 +283,7 @@ describe("agenda no PostgreSQL", () => {
       professionalUser,
     ]);
     await db.query(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'SQN 103, bloco D, 404', '', $3)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Ana de Teste', 'SQN 103, bloco D, 404', '', $3)",
       [
         service.rows[0].save_professional_service,
         startsAt,

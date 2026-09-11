@@ -73,6 +73,10 @@ function ServiceEditor({
   const [serviceType, setServiceType] = useState<ServiceType>(
     service?.serviceType || serviceGroups[0]?.services[0]?.id || "",
   );
+  const [durationMode, setDurationMode] = useState<"day" | "hours">(
+    service?.duration === 480 ? "day" : "hours",
+  );
+  const [hours, setHours] = useState(String((service?.duration || 60) / 60));
   return (
     <form
       className="rounded-xl border border-line bg-cream p-5 grid gap-4.5"
@@ -149,24 +153,51 @@ function ServiceEditor({
             defaultValue={service ? service.price / 100 : ""}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
-          Duração estimada
-          <select
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+        <fieldset className="grid gap-1.5 text-sm font-bold text-forest">
+          <legend>Duração estimada</legend>
+          <div className="flex gap-2">
+            <button
+              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "day" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+              type="button"
+              onClick={() => setDurationMode("day")}
+            >
+              Por dia
+            </button>
+            <button
+              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "hours" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+              type="button"
+              onClick={() => setDurationMode("hours")}
+            >
+              Por horas
+            </button>
+          </div>
+          {durationMode === "day" ? (
+            <p className="text-sm font-normal text-muted">
+              Um dia corresponde a até 8 horas de atendimento.
+            </p>
+          ) : (
+            <label className="grid gap-1 text-sm font-normal text-muted">
+              Quantas horas?
+              <input
+                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                type="number"
+                min="0.5"
+                max="8"
+                step="0.5"
+                value={hours}
+                required
+                onChange={(event) => setHours(event.target.value)}
+              />
+            </label>
+          )}
+          <input
             name="duration"
-            defaultValue={service?.duration || 60}
-          >
-            {Array.from({ length: 16 }, (_, index) => (index + 1) * 30).map(
-              (duration) => (
-                <option key={duration} value={duration}>
-                  {duration < 60
-                    ? `${duration} minutos`
-                    : `${duration / 60}h${duration % 60 ? ` ${duration % 60} min` : ""}`}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
+            type="hidden"
+            value={
+              durationMode === "day" ? 480 : Math.round(Number(hours || 0) * 60)
+            }
+          />
+        </fieldset>
       </div>
       <button
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"

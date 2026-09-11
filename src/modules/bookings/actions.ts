@@ -8,6 +8,7 @@ import {
   professionalServiceInput,
 } from "./validation";
 import { z } from "zod";
+import { sendBookingConfirmationEmail } from "@/lib/email/resend";
 
 type Result = { ok: boolean; message: string; id?: string };
 
@@ -21,6 +22,8 @@ function readableError(message: string): string {
     return "O horário está fora da agenda ou da antecedência mínima de 2 horas.";
   if (message.includes("AREA_NOT_SERVED"))
     return "O profissional não atende essa região.";
+  if (message.includes("CUSTOMER_EMAIL_REQUIRED"))
+    return "Sua conta precisa ter um e-mail válido para receber a confirmação.";
   if (message.includes("OWN_BOOKING"))
     return "Você não pode contratar o próprio serviço.";
   if (message.includes("PROFESSIONAL_ACCOUNT_REQUIRED"))
@@ -71,6 +74,7 @@ export async function createBooking(input: unknown): Promise<Result> {
     p_service_id: b.serviceId,
     p_starts_at: b.start,
     p_neighborhood: b.neighborhood,
+    p_customer_name: b.customerName,
     p_address: b.address,
     p_notes: b.notes,
     p_request_id: b.requestId,
@@ -87,6 +91,58 @@ export async function changeBookingStatus(
   )
     return { ok: false, message: "Alteração inválida." };
   return call("change_booking_status", { p_booking_id: id, p_status: status });
+}
+
+export async function confirmBooking(id: string): Promise<Result> {
+  if (!z.uuid().safeParse(id).success)
+    return { ok: false, message: "Agendamento inválido." };
+  const client = await createClient();
+  if (!client)
+    return {
+      ok: false,
+      message: "Este recurso está temporariamente indisponível.",
+    };
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user)
+    return { ok: false, message: "Entre na sua conta para continuar." };
+
+  const { error } = await client.rpc("change_booking_status", {
+    p_booking_id: id,
+    p_status: "confirmed",
+  });
+  if (error) return { ok: false, message: readableError(error.message) };
+
+  const { data: booking, error: bookingError } = await client
+    .from("bookings")
+    .select(
+      "id,customer_name,customer_email,professional_name,service_title,starts_at,neighborhood,address",
+    )
+    .eq("id", id)
+    .single();
+  if (bookingError || !booking) {
+    revalidatePath("/");
+    return { ok: true, message: "Agendamento confirmado." };
+  }
+
+  const email = await sendBookingConfirmationEmail({
+    id: booking.id,
+    customerName: booking.customer_name,
+    customerEmail: booking.customer_email,
+    professionalName: booking.professional_name,
+    serviceTitle: booking.service_title,
+    startsAt: booking.starts_at,
+    neighborhood: booking.neighborhood,
+    address: booking.address,
+  });
+  revalidatePath("/");
+  return {
+    ok: true,
+    message: email.sent
+      ? "Agendamento confirmado e cliente avisado por e-mail."
+      : "Agendamento confirmado. O aviso por e-mail será enviado quando o Resend estiver configurado.",
+  };
 }
 
 export async function reviewBooking(

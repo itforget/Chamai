@@ -64,7 +64,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const [filters, setFilters] = useState<SearchFilters>(() => ({
     category: "all",
     serviceType: "all",
-    neighborhood: initial.neighborhoods[0] || "",
+    neighborhood: "all",
     day: addDays(localDate(), 1),
     time: "any",
     query: "",
@@ -135,7 +135,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           professionals
             .filter(
               (professional) =>
-                professional.neighborhoods.includes(draft.neighborhood) &&
+                (draft.neighborhood === "all" ||
+                  professional.neighborhoods.includes(draft.neighborhood)) &&
                 (draft.serviceType === "all" ||
                   professional.serviceType === draft.serviceType),
             )
@@ -216,7 +217,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     .filter(
       (p) =>
         p.status === "active" &&
-        p.neighborhoods.includes(filters.neighborhood) &&
+        (filters.neighborhood === "all" ||
+          p.neighborhoods.includes(filters.neighborhood)) &&
         (filters.category === "all" || p.category === filters.category) &&
         (filters.serviceType === "all" ||
           p.serviceType === filters.serviceType) &&
@@ -526,6 +528,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         })
                       }
                     >
+                      <option value="all">Todas as RAs</option>
                       {initial.neighborhoods.map((neighborhood) => (
                         <option key={neighborhood}>{neighborhood}</option>
                       ))}
@@ -657,8 +660,13 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       {results.length === 1
                         ? "profissional disponível"
                         : "profissionais disponíveis"}{" "}
-                      em <strong>{filters.neighborhood}</strong> ·{" "}
-                      {formatDay(filters.day)}
+                      em{" "}
+                      <strong>
+                        {filters.neighborhood === "all"
+                          ? "todas as RAs"
+                          : filters.neighborhood}
+                      </strong>{" "}
+                      · {formatDay(filters.day)}
                       {filters.time !== "any" && ` às ${filters.time}`}
                     </p>
                   </div>
@@ -797,7 +805,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                           </span>
                           <span>
                             <MapPin size={13} />
-                            {filters.neighborhood}
+                            {filters.neighborhood === "all"
+                              ? pro.neighborhoods.join(", ")
+                              : filters.neighborhood}
                           </span>
                         </div>
                         <div className="my-4 h-px bg-line" />
@@ -1096,6 +1106,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           initialDay={filters.day}
           initialSlot={selected.slot}
           neighborhood={filters.neighborhood}
+          neighborhoods={initial.neighborhoods}
           schedules={schedules}
           busy={busy}
           viewer={initial.viewer}

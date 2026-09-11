@@ -8,7 +8,7 @@ export type ServiceGroup = {
   services: ServiceOption[];
 };
 export type BookingStatus =
-  "confirmed" | "in_progress" | "completed" | "cancelled";
+  "pending" | "confirmed" | "in_progress" | "completed" | "cancelled";
 export type Professional = {
   id: string;
   professionalId: string;
@@ -44,6 +44,7 @@ export type Booking = {
   professionalId: string;
   professionalServiceId?: string;
   customerId: string;
+  customerName?: string;
   professionalName: string;
   serviceTitle: string;
   start: string;
