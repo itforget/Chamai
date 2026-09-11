@@ -81,6 +81,13 @@ Variables** para os ambientes desejados. A chave nunca deve começar com
 `NEXT_PUBLIC_` e o valor de `RESEND_FROM_EMAIL` deve usar um domínio verificado
 na sua conta Resend.
 
+## Mapa e endereço
+
+O formulário usa MapLibre com os tiles gratuitos do OpenFreeMap, sem Google Maps
+e sem chave de API. O cliente pode marcar o local como referência visual, informa
+o endereço completo no campo e confirma a Região Administrativa atendida pelo
+profissional. O endereço e a RA são validados no agendamento.
+
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,6 +28,7 @@ import type {
   Viewer,
 } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
+import { AddressMap } from "./address-map";
 
 export function BookingDialog({
   professional: pro,
@@ -64,7 +65,28 @@ export function BookingDialog({
   const [selectedNeighborhood, setSelectedNeighborhood] = useState(
     neighborhood === "all" ? "" : neighborhood,
   );
+  const [address, setAddress] = useState("");
   const slots = availableSlots(pro, day, schedules, busy);
+
+  const handleAddressChange = useCallback(
+    (nextAddress: string) => {
+      setAddress(nextAddress);
+      const normalized = nextAddress
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("pt-BR");
+      const match = neighborhoods.find((region) =>
+        normalized.includes(
+          region
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLocaleLowerCase("pt-BR"),
+        ),
+      );
+      if (match) setSelectedNeighborhood(match);
+    },
+    [neighborhoods],
+  );
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,7 +100,7 @@ export function BookingDialog({
       start: slot,
       neighborhood: selectedNeighborhood,
       customerName: form.get("customerName"),
-      address: form.get("address"),
+      address,
       notes: form.get("notes"),
       requestId,
     });
@@ -271,29 +293,9 @@ export function BookingDialog({
                 </label>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Endereço do atendimento
-                  <input
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                    name="address"
-                    required
-                    minLength={8}
-                    maxLength={300}
-                    placeholder="Quadra, bloco, número e complemento"
-                    autoComplete="street-address"
-                    onChange={(event) => {
-                      const normalized = event.target.value
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
-                        .toLocaleLowerCase("pt-BR");
-                      const match = neighborhoods.find((region) =>
-                        normalized.includes(
-                          region
-                            .normalize("NFD")
-                            .replace(/[\u0300-\u036f]/g, "")
-                            .toLocaleLowerCase("pt-BR"),
-                        ),
-                      );
-                      if (match) setSelectedNeighborhood(match);
-                    }}
+                  <AddressMap
+                    address={address}
+                    onAddressChange={handleAddressChange}
                   />
                 </label>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
