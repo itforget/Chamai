@@ -67,10 +67,13 @@ export function BookingsView({
   }
 
   return (
-    <div className="bookings-view">
-      <div className="tabs" aria-label="Filtrar agendamentos">
+    <div className="">
+      <div
+        className="mb-6 flex gap-5 border-b border-line"
+        aria-label="Filtrar agendamentos"
+      >
         <button
-          className={tab === "upcoming" ? "active" : ""}
+          className={`border-b-2 px-1 py-3 text-sm font-bold ${tab === "upcoming" ? "border-coral text-coral-dark" : "border-transparent text-muted"}`}
           onClick={() => setTab("upcoming")}
         >
           Próximos atendimentos{" "}
@@ -83,20 +86,23 @@ export function BookingsView({
           </span>
         </button>
         <button
-          className={tab === "history" ? "active" : ""}
+          className={`border-b-2 px-1 py-3 text-sm font-bold ${tab === "history" ? "border-coral text-coral-dark" : "border-transparent text-muted"}`}
           onClick={() => setTab("history")}
         >
           Histórico
         </button>
       </div>
       {message && (
-        <p role="status" className="notice">
+        <p
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559]"
+        >
           {message}
         </p>
       )}
       {!shown.length ? (
-        <div className="empty-state">
-          <div className="empty-icon">
+        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
+          <div className="grid size-14 place-items-center rounded-full bg-mint text-forest">
             <CalendarDays size={34} />
           </div>
           <h3>
@@ -112,16 +118,22 @@ export function BookingsView({
                 : "Seus atendimentos concluídos e cancelados aparecerão aqui."}
           </p>
           {!professional && (
-            <button className="button primary" onClick={onExplore}>
+            <button
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+              onClick={onExplore}
+            >
               Encontrar um profissional <ArrowRight size={17} />
             </button>
           )}
         </div>
       ) : (
-        <div className="booking-list">
+        <div className="grid gap-4">
           {shown.map((booking) => (
-            <article className="booking-card" key={booking.id}>
-              <div className="booking-date">
+            <article
+              className="grid gap-4 rounded-xl border border-line bg-paper p-5 shadow-soft md:grid-cols-[64px_1fr_auto]"
+              key={booking.id}
+            >
+              <div className="grid size-16 place-content-center rounded-xl bg-mint text-center text-forest">
                 <strong>
                   {new Date(booking.start).toLocaleDateString("pt-BR", {
                     day: "2-digit",
@@ -137,15 +149,17 @@ export function BookingsView({
                     .replace(".", "")}
                 </span>
               </div>
-              <div className="booking-content">
-                <div className="booking-title">
+              <div className="min-w-0">
+                <div className="flex items-start justify-between gap-3">
                   <h3>{booking.serviceTitle}</h3>
-                  <span className={`status ${booking.status}`}>
+                  <span
+                    className={`rounded-full px-2 py-1 text-xs font-bold ${booking.status === "confirmed" ? "bg-[#e6f0e9] text-[#3e6559]" : booking.status === "in_progress" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "completed" ? "bg-[#e7effa] text-[#315987]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
+                  >
                     {statusLabels[booking.status]}
                   </span>
                 </div>
                 <p>{booking.professionalName}</p>
-                <div className="booking-details">
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
                   <span>
                     <Clock3 size={15} />
                     {formatTime(booking.start)} – {formatTime(booking.end)}
@@ -160,22 +174,22 @@ export function BookingsView({
                   <summary>Detalhes do atendimento</summary>
                   <p>{booking.address}</p>
                   {booking.notes && <p>{booking.notes}</p>}
-                  <p className="small muted">
+                  <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                     Pagamento direto com o profissional. Código:{" "}
                     {booking.id.slice(0, 8)}
                   </p>
                 </details>
                 {booking.rating && (
-                  <p className="rating">
+                  <p className="inline-flex items-center gap-1 text-[#b68117]">
                     <Star size={14} fill="currentColor" /> Sua avaliação:{" "}
                     {booking.rating}/5 {booking.review && `· ${booking.review}`}
                   </p>
                 )}
               </div>
-              <div className="booking-actions">
+              <div className="flex items-center gap-2 md:flex-col">
                 {booking.status === "confirmed" && !professional && (
                   <button
-                    className="text-button danger"
+                    className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
                     disabled={pending}
                     onClick={() => {
                       setTarget(booking);
@@ -188,7 +202,7 @@ export function BookingsView({
                 )}
                 {professional && booking.status === "confirmed" && (
                   <button
-                    className="button primary small-button"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark min-h-9 px-3 py-1.5 text-sm"
                     disabled={pending}
                     onClick={() => change(booking, "in_progress")}
                   >
@@ -197,7 +211,7 @@ export function BookingsView({
                 )}
                 {professional && booking.status === "in_progress" && (
                   <button
-                    className="button primary small-button"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark min-h-9 px-3 py-1.5 text-sm"
                     disabled={pending}
                     onClick={() => change(booking, "completed")}
                   >
@@ -208,7 +222,7 @@ export function BookingsView({
                   booking.status === "completed" &&
                   !booking.rating && (
                     <button
-                      className="button outline small-button"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint min-h-9 px-3 py-1.5 text-sm"
                       onClick={() => {
                         setTarget(booking);
                         setIntent("review");
@@ -232,31 +246,34 @@ export function BookingsView({
           }
           onClose={() => setTarget(null)}
         >
-          <div className="dialog-body stack">
+          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
             <p>
               {target.professionalName} · {formatDay(target.start)}, às{" "}
               {formatTime(target.start)}
             </p>
             {intent === "cancel" ? (
               <>
-                <p className="muted">
+                <p className="text-muted">
                   O horário será liberado para outras pessoas. Você poderá fazer
                   um novo agendamento quando quiser.
                 </p>
                 <button
-                  className="button destructive"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral-dark text-white hover:bg-[#b64d34]"
                   disabled={pending}
                   onClick={() => change(target, "cancelled")}
                 >
                   {pending ? "Cancelando…" : "Sim, cancelar agendamento"}
                 </button>
-                <button className="text-button" onClick={() => setTarget(null)}>
+                <button
+                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                  onClick={() => setTarget(null)}
+                >
                   Manter agendamento
                 </button>
               </>
             ) : (
               <form
-                className="stack"
+                className="grid gap-4.5"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const review = String(
@@ -283,7 +300,7 @@ export function BookingsView({
                 }}
               >
                 <div
-                  className="review-stars"
+                  className="flex gap-1"
                   role="group"
                   aria-label="Nota do atendimento"
                 >
@@ -302,23 +319,30 @@ export function BookingsView({
                     </button>
                   ))}
                 </div>
-                <label>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Conte sua experiência{" "}
-                  <span className="muted">(opcional)</span>
+                  <span className="text-muted">(opcional)</span>
                   <textarea
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                     name="review"
                     maxLength={1000}
                     rows={3}
                     placeholder="O que você achou do serviço?"
                   />
                 </label>
-                <button className="button primary" disabled={pending}>
+                <button
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                  disabled={pending}
+                >
                   Enviar avaliação <Check size={18} />
                 </button>
               </form>
             )}
             {message && (
-              <p role="alert" className="form-message">
+              <p
+                role="alert"
+                className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
+              >
                 {message}
               </p>
             )}

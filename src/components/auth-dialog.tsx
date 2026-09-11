@@ -1,9 +1,9 @@
-"use client";
-import { useState, useTransition } from "react";
-import { ArrowRight } from "lucide-react";
-import { authenticate } from "@/modules/accounts/actions";
-import { createClient } from "@/lib/supabase/client";
-import { Dialog } from "./dialog";
+'use client';
+import { useState, useTransition } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { authenticate } from '@/modules/accounts/actions';
+import { createClient } from '@/lib/supabase/client';
+import { Dialog } from './dialog';
 
 function GoogleIcon() {
   return (
@@ -36,35 +36,37 @@ export function AuthDialog({
   onSuccess: () => void;
 }) {
   const [signup, setSignup] = useState(false);
-  const [accountType, setAccountType] = useState<"customer" | "professional">(
-    "customer",
+  const [accountType, setAccountType] = useState<'customer' | 'professional'>(
+    'customer',
   );
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
+  const [messageIsSuccess, setMessageIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function signInWithGoogle() {
     startTransition(async () => {
-      setMessage("");
-      if (signup && accountType === "professional") {
+      setMessage('');
+      setMessageIsSuccess(false);
+      if (signup && accountType === 'professional') {
         setMessage(
-          "Crie a conta profissional com e-mail e senha para definir o tipo de conta antes do primeiro acesso.",
+          'Crie a conta profissional com e-mail e senha para definir o tipo de conta antes do primeiro acesso.',
         );
         return;
       }
       const client = createClient();
       if (!client) {
-        setMessage("Conecte o projeto ao Supabase para entrar com Google.");
+        setMessage('Conecte o projeto ao Supabase para entrar com Google.');
         return;
       }
       const { error } = await client.auth.signInWithOAuth({
-        provider: "google",
+        provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=/`,
         },
       });
       if (error)
         setMessage(
-          "Não foi possível iniciar o login com Google. Tente novamente.",
+          'Não foi possível iniciar o login com Google. Tente novamente.',
         );
     });
   }
@@ -73,55 +75,58 @@ export function AuthDialog({
     <Dialog
       title={
         signup
-          ? "Seu próximo cuidado começa aqui."
-          : "Que bom ter você por aqui."
+          ? 'Seu próximo cuidado começa aqui.'
+          : 'Que bom ter você por aqui.'
       }
       onClose={onClose}
     >
       <form
-        className="dialog-body stack"
+        className="grid gap-4.5 p-5 md:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
           startTransition(async () => {
             try {
               const result = await authenticate({
-                name: String(form.get("name") || ""),
-                email: String(form.get("email")),
-                password: String(form.get("password")),
+                name: String(form.get('name') || ''),
+                email: String(form.get('email')),
+                password: String(form.get('password')),
                 signup,
                 accountType,
               });
               setMessage(result.message);
+              setMessageIsSuccess(result.ok);
               if (result.ok && !result.confirmation) onSuccess();
             } catch {
-              setMessage("Não foi possível conectar. Tente novamente.");
+              setMessage('Não foi possível conectar. Tente novamente.');
+              setMessageIsSuccess(false);
             }
           });
         }}
       >
-        <p className="muted">
+        <p className="text-muted">
           Entre para agendar e acompanhar seus serviços em Brasília.
         </p>
         <button
           type="button"
-          className="button oauth-button"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 w-full border border-line bg-paper text-forest hover:bg-cream"
           disabled={pending}
           onClick={signInWithGoogle}
         >
           <GoogleIcon />
-          {signup && accountType === "professional"
-            ? "Google disponível para conta de cliente"
-            : "Continuar com Google"}
+          {signup && accountType === 'professional'
+            ? 'Google disponível para conta de cliente'
+            : 'Continuar com Google'}
         </button>
-        <div className="auth-divider">
+        <div className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
           <span>ou use seu e-mail</span>
         </div>
         {signup && (
           <>
-            <label>
+            <label className="grid gap-1.5 text-sm font-bold text-forest">
               Seu nome
               <input
+                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                 name="name"
                 autoComplete="name"
                 required
@@ -130,32 +135,35 @@ export function AuthDialog({
                 placeholder="Como podemos chamar você?"
               />
             </label>
-            <fieldset className="account-type-options">
+            <fieldset className="grid gap-2 rounded-xl border border-line p-4">
               <legend>Esta conta será usada como</legend>
-              <label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
                 <input
+                  className="size-4 accent-coral"
                   type="radio"
                   name="accountType"
-                  checked={accountType === "customer"}
-                  onChange={() => setAccountType("customer")}
+                  checked={accountType === 'customer'}
+                  onChange={() => setAccountType('customer')}
                 />
                 Cliente — contratar serviços
               </label>
-              <label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
                 <input
+                  className="size-4 accent-coral"
                   type="radio"
                   name="accountType"
-                  checked={accountType === "professional"}
-                  onChange={() => setAccountType("professional")}
+                  checked={accountType === 'professional'}
+                  onChange={() => setAccountType('professional')}
                 />
                 Profissional — divulgar e gerenciar serviços
               </label>
             </fieldset>
           </>
         )}
-        <label>
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           E-mail
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             name="email"
             type="email"
             autoComplete="email"
@@ -163,12 +171,13 @@ export function AuthDialog({
             placeholder="voce@exemplo.com"
           />
         </label>
-        <label>
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Senha
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             name="password"
             type="password"
-            autoComplete={signup ? "new-password" : "current-password"}
+            autoComplete={signup ? 'new-password' : 'current-password'}
             minLength={8}
             maxLength={128}
             required
@@ -176,25 +185,32 @@ export function AuthDialog({
           />
         </label>
         {message && (
-          <p className="form-message" role="status">
+          <p
+            className={`rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32] ${messageIsSuccess ? 'bg-[#e6f0e9] text-[#3e6559]' : ''}`}
+            role="status"
+          >
             {message}
           </p>
         )}
-        <button className="button primary" disabled={pending}>
-          {pending ? "Aguarde…" : signup ? "Criar minha conta" : "Entrar"}
+        <button
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+          disabled={pending}
+        >
+          {pending ? 'Aguarde…' : signup ? 'Criar minha conta' : 'Entrar'}
           <ArrowRight size={18} />
         </button>
         <button
           type="button"
-          className="text-button"
+          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
           onClick={() => {
             setSignup(!signup);
-            setMessage("");
+            setMessage('');
+            setMessageIsSuccess(false);
           }}
         >
           {signup
-            ? "Já tenho conta. Entrar"
-            : "Ainda não tenho conta. Cadastrar"}
+            ? 'Já tenho conta. Entrar'
+            : 'Ainda não tenho conta. Cadastrar'}
         </button>
       </form>
     </Dialog>

@@ -1,7 +1,7 @@
 "use client";
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <main className="mx-auto my-6 flex min-h-[310px] w-[min(1180px,calc(100%-40px))] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
+    <main className="mx-auto my-6 flex min-h-77.5 w-[min(1180px,calc(100%-40px))] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
       <h1 className="font-display text-2xl font-bold">
         Não conseguimos abrir o Chamaí.
       </h1>

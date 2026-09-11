@@ -223,52 +223,60 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
 
   return (
     <>
-      <header className="header">
-        <div className="header-inner">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex h-18.5 w-[min(1180px,calc(100%-40px))] items-center justify-between gap-5">
           <button
-            className="brand"
+            className="inline-flex items-center gap-1 border-0 bg-transparent font-display text-[1.55rem] font-extrabold tracking-[-.08em] text-forest"
             aria-label="Chamaí, página inicial"
             onClick={explore}
           >
-            <span className="brand-icon">
+            <span className="grid size-9 place-items-center rounded-xl bg-coral text-white">
               <House size={24} strokeWidth={2.5} />
             </span>
             chama<span>í</span>
             <i />
           </button>
-          <nav className="desktop-nav" aria-label="Navegação principal">
+          <nav
+            className="hidden items-center gap-7 lg:flex"
+            aria-label="Navegação principal"
+          >
             <button
-              className={view === "explore" ? "active" : ""}
+              className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "explore" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
               onClick={explore}
             >
               Encontrar serviços
             </button>
             {!isProfessionalAccount && (
               <button
-                className={view === "bookings" ? "active" : ""}
+                className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "bookings" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
                 onClick={() => setView("bookings")}
               >
                 Meus agendamentos
               </button>
             )}
-            <button onClick={() => setHelp(true)}>Como funciona</button>
+            <button
+              className="border-b-2 border-transparent px-1 py-3 text-sm font-bold text-forest transition hover:text-coral-dark"
+              onClick={() => setHelp(true)}
+            >
+              Como funciona
+            </button>
           </nav>
-          <div className="header-actions">
+          <div className="flex items-center gap-3">
             {!isProfessionalAccount && (
               <>
                 <button
-                  className={`pro-link ${view === "professional" ? "active" : ""}`}
+                  className={`border-0 bg-transparent text-sm font-bold text-forest transition hover:text-coral-dark ${view === "professional" ? "text-coral-dark" : ""}`}
                   onClick={() => setView("professional")}
                 >
                   Sou profissional <ArrowRight size={15} />
                 </button>
-                <span className="header-divider" />
+                <span className="h-6 w-px bg-line" />
               </>
             )}
             {initial.viewer ? (
-              <div className="account-menu-wrap" ref={accountMenuRef}>
+              <div className="relative" ref={accountMenuRef}>
                 <button
-                  className="account-button"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3"
                   aria-label={`Abrir menu da conta de ${initial.viewer.name}`}
                   aria-controls="account-menu-popover"
                   aria-haspopup="menu"
@@ -277,15 +285,15 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 >
                   <UserRound size={17} />
                   <span>{initial.viewer.name.split(" ")[0]}</span>
-                  <ChevronDown className="account-chevron" size={14} />
+                  <ChevronDown className="transition" size={14} />
                 </button>
                 {accountOpen && (
                   <div
-                    className="account-popover"
+                    className="absolute right-0 top-[calc(100%+10px)] z-50 grid min-w-60 gap-1 rounded-xl border border-line bg-paper p-2 shadow-card"
                     id="account-menu-popover"
                     role="menu"
                   >
-                    <div className="account-summary">
+                    <div className="grid gap-0.5 px-3 py-2 text-sm">
                       <strong>{initial.viewer.name}</strong>
                       <span>{initial.viewer.email}</span>
                     </div>
@@ -311,9 +319,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       <Sparkles size={16} />
                       Painel profissional
                     </button>
-                    <span className="account-menu-divider" />
+                    <span className="my-1 h-px bg-line" />
                     <button
-                      className="account-signout"
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark hover:bg-[#f9e5df]"
                       role="menuitem"
                       onClick={async () => {
                         setAccountOpen(false);
@@ -329,7 +337,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               </div>
             ) : (
               <button
-                className="account-button"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3"
                 aria-label="Entrar na conta"
                 onClick={() => setAuth(true)}
               >
@@ -342,10 +350,16 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       </header>
       <main id="main-content">
         {initial.error && (
-          <div className="page-shell">
-            <div className="notice error-notice" role="alert">
+          <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
+            <div
+              className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559] justify-between bg-[#f9e5df] text-[#7d3e32]"
+              role="alert"
+            >
               {initial.error}
-              <button className="text-button" onClick={refresh}>
+              <button
+                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                onClick={refresh}
+              >
                 Tentar novamente
               </button>
             </div>
@@ -353,10 +367,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         )}
         {view === "explore" ? (
           <>
-            <section className="hero">
-              <div className="hero-inner">
-                <div className="hero-copy">
-                  <span className="eyebrow">
+            <section className="relative overflow-hidden bg-forest py-16 text-white md:py-20">
+              <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] items-center gap-10 lg:grid-cols-2">
+                <div className="relative z-10 max-w-2xl">
+                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                     <span /> MAIS TEMPO PARA O QUE IMPORTA
                   </span>
                   <h1>
@@ -366,10 +380,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </h1>
                   <p>
                     Encontre o profissional certo, no horário que você precisa.
-                    <br className="desktop-break" /> Serviços em casa, sem
+                    <br className="hidden md:block" /> Serviços em casa, sem
                     complicar a sua vida.
                   </p>
-                  <div className="hero-benefits">
+                  <div className="mt-7 flex flex-wrap gap-4 text-sm text-white/80">
                     <span>
                       <CalendarCheck2 size={17} />
                       Horários disponíveis
@@ -380,22 +394,25 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </span>
                   </div>
                 </div>
-                <div className="hero-art" aria-hidden="true">
-                  <div className="art-orbit orbit-one" />
-                  <div className="art-orbit orbit-two" />
-                  <div className="art-leaf leaf-one" />
-                  <div className="art-leaf leaf-two" />
-                  <div className="house-art">
-                    <div className="house-roof" />
-                    <div className="house-body">
-                      <div className="house-window">
+                <div
+                  className="relative hidden min-h-82.5 lg:block"
+                  aria-hidden="true"
+                >
+                  <div className="absolute rounded-full border border-mint/30 right-6 top-4 size-64" />
+                  <div className="absolute rounded-full border border-mint/30 bottom-3 left-4 size-44" />
+                  <div className="absolute rounded-full bg-mint/50 right-1/4 top-12 size-8" />
+                  <div className="absolute rounded-full bg-mint/50 bottom-10 right-10 size-5" />
+                  <div className="absolute bottom-0 left-1/2 h-64 w-64 -translate-x-1/2">
+                    <div className="absolute left-7 top-0 h-0 w-0 border-x-100 border-b-80 border-x-transparent border-b-coral" />
+                    <div className="absolute bottom-0 left-10 h-48 w-48 rounded-t-xl bg-paper">
+                      <div className="absolute left-8 top-9 grid size-14 grid-cols-2 gap-1 bg-forest p-1">
                         <span />
                         <span />
                         <span />
                         <span />
                       </div>
-                      <div className="house-door" />
-                      <div className="plant">
+                      <div className="absolute bottom-0 left-18.5 h-24 w-12 rounded-t-lg bg-forest" />
+                      <div className="absolute bottom-0 left-0">
                         <i />
                         <i />
                         <i />
@@ -403,7 +420,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       </div>
                     </div>
                   </div>
-                  <div className="floating-card card-check">
+                  <div className="absolute rounded-xl bg-paper p-3 text-forest shadow-card left-0 top-8">
                     <span>
                       <Check size={19} />
                     </span>
@@ -412,16 +429,19 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       <small>Mais tranquilidade para você</small>
                     </div>
                   </div>
-                  <div className="floating-card card-star">
+                  <div className="absolute rounded-xl bg-paper p-3 text-forest shadow-card bottom-5 right-0">
                     <Star size={18} fill="currentColor" />
                     <strong>Cuidado em cada detalhe</strong>
                   </div>
-                  <Sparkles className="art-sparkle" size={30} />
-                  <div className="art-dot" />
+                  <Sparkles
+                    className="absolute right-8 top-8 text-sun"
+                    size={30}
+                  />
+                  <div className="absolute bottom-6 right-1/3 size-3 rounded-full bg-coral" />
                 </div>
               </div>
               <form
-                className="search-bar"
+                className="relative z-20 mx-auto -mb-10 grid w-[min(1180px,calc(100%-40px))] grid-cols-1 rounded-2xl border border-line bg-paper p-2 shadow-card md:grid-cols-2 lg:grid-cols-5"
                 onSubmit={(e) => {
                   e.preventDefault();
                   setFilters(draft);
@@ -433,10 +453,12 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
-                <label className="search-field service-field">
+                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r lg:col-span-2">
                   <Search size={20} />
                   <span>
-                    <span className="field-caption">DO QUE VOCÊ PRECISA?</span>
+                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
+                      DO QUE VOCÊ PRECISA?
+                    </span>
                     <ServiceSelect
                       aria-label="Tipo de serviço"
                       includeAll
@@ -453,11 +475,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     />
                   </span>
                 </label>
-                <label className="search-field">
+                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
                   <MapPin size={20} />
                   <span>
-                    <span className="field-caption">ONDE?</span>
+                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
+                      ONDE?
+                    </span>
                     <select
+                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                       aria-label="Região Administrativa do atendimento"
                       value={draft.neighborhood}
                       onChange={(e) =>
@@ -474,11 +499,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </select>
                   </span>
                 </label>
-                <label className="search-field">
+                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
                   <CalendarDays size={20} />
                   <span>
-                    <span className="field-caption">QUAL DIA?</span>
+                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
+                      QUAL DIA?
+                    </span>
                     <input
+                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                       aria-label="Data do atendimento"
                       type="date"
                       value={draft.day}
@@ -491,11 +519,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     />
                   </span>
                 </label>
-                <label className="search-field time-field">
+                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r ">
                   <Clock3 size={20} />
                   <span>
-                    <span className="field-caption">HORÁRIO</span>
+                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
+                      HORÁRIO
+                    </span>
                     <select
+                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                       aria-label="Horário desejado"
                       value={draft.time}
                       onChange={(e) =>
@@ -510,7 +541,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </span>
                 </label>
                 <button
-                  className="button primary search-submit"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark m-1 justify-center"
                   disabled={searching}
                 >
                   <Search size={19} />
@@ -518,22 +549,19 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </button>
               </form>
             </section>
-            <div className="page-shell">
-              <section
-                className="category-section"
-                aria-label="Categorias de serviços"
-              >
-                <div className="section-heading">
+            <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
+              <section className="py-20" aria-label="Categorias de serviços">
+                <div className="mb-7 flex items-end justify-between gap-4">
                   <div>
                     <h2>Um cuidado para cada necessidade</h2>
-                    <p className="section-note">
+                    <p className="max-w-lg text-muted">
                       {serviceCount} serviços em todas as{" "}
                       {initial.neighborhoods.length} Regiões Administrativas do
                       DF
                     </p>
                   </div>
                   <button
-                    className="text-button"
+                    className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
                     onClick={() => {
                       setFilters({
                         ...filters,
@@ -550,10 +578,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     Ver todos <ArrowRight size={16} />
                   </button>
                 </div>
-                <div className="category-grid">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                   {initial.categories.map((category) => (
                     <button
-                      className={`category-tile ${filters.category === category.id ? "selected" : ""}`}
+                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-paper p-4 text-left shadow-soft transition hover:-translate-y-1 hover:border-coral hover:shadow-card ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
                       aria-pressed={filters.category === category.id}
                       key={category.id}
                       onClick={() => {
@@ -573,7 +601,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         });
                       }}
                     >
-                      <span className={`category-illustration ${category.id}`}>
+                      <span
+                        className={`grid size-12 place-items-center rounded-xl bg-mint text-forest`}
+                      >
                         <CategoryIcon category={category.id} size={29} />
                       </span>
                       <strong>{category.label}</strong>
@@ -582,10 +612,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   ))}
                 </div>
               </section>
-              <section className="results-section" id="results">
-                <div className="results-heading">
+              <section className="pb-16" id="results">
+                <div className="mb-6 flex items-end justify-between gap-4">
                   <div>
-                    <span className="eyebrow location-eyebrow">
+                    <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark mb-2">
                       <MapPin size={13} /> BRASÍLIA, DF
                     </span>
                     <h2>Gente boa, perto de você.</h2>
@@ -599,9 +629,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       {filters.time !== "any" && ` às ${filters.time}`}
                     </p>
                   </div>
-                  <div className="result-controls">
+                  <div className="flex items-center gap-2">
                     <button
-                      className={`button outline filter-button ${filterPanel ? "active" : ""}`}
+                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint relative ${filterPanel ? "border-coral text-coral-dark" : ""}`}
                       onClick={() => setFilterPanel(!filterPanel)}
                       aria-expanded={filterPanel}
                     >
@@ -609,11 +639,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       Filtros
                       {(maxPrice !== null ||
                         onlyFavorites ||
-                        filters.query) && <span className="filter-dot" />}
+                        filters.query) && (
+                        <span className="absolute right-2 top-2 size-2 rounded-full bg-coral" />
+                      )}
                     </button>
-                    <label className="sort-control">
+                    <label className="relative">
                       <span className="sr-only">Ordenar profissionais</span>
                       <select
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                         value={sort}
                         onChange={(e) => setSort(e.target.value)}
                       >
@@ -626,10 +659,11 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </div>
                 </div>
                 {filterPanel && (
-                  <div className="filter-panel">
-                    <label>
+                  <div className="mb-6 grid gap-4 rounded-xl border border-line bg-paper p-4 md:grid-cols-3">
+                    <label className="grid gap-1.5 text-sm font-bold text-forest">
                       Buscar pelo nome ou serviço
                       <input
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                         placeholder="Nome ou tipo de serviço"
                         value={filters.query}
                         onChange={(e) => {
@@ -638,9 +672,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         }}
                       />
                     </label>
-                    <label>
+                    <label className="grid gap-1.5 text-sm font-bold text-forest">
                       Até {money(priceLimit * 100)} por serviço
                       <input
+                        className="w-full accent-coral"
                         type="range"
                         min={10}
                         max={maximumPrice}
@@ -649,8 +684,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         onChange={(e) => setMaxPrice(Number(e.target.value))}
                       />
                     </label>
-                    <label className="check-label">
+                    <label className="flex items-center gap-2">
                       <input
+                        className="size-4 accent-coral"
                         type="checkbox"
                         checked={onlyFavorites}
                         onChange={(e) => setOnlyFavorites(e.target.checked)}
@@ -658,7 +694,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       Somente favoritos desta visita
                     </label>
                     <button
-                      className="text-button"
+                      className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
                       onClick={() => {
                         setMaxPrice(null);
                         setOnlyFavorites(false);
@@ -671,22 +707,25 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </div>
                 )}
                 {results.length ? (
-                  <div className="professional-grid">
+                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {results.map(({ pro, slots }) => (
-                      <article className="professional-card" key={pro.id}>
-                        <div className="card-top">
-                          <div className="avatar large">
+                      <article
+                        className="rounded-2xl border border-line bg-paper p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-card"
+                        key={pro.id}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest size-14">
                             {pro.initials}
-                            <span className="avatar-symbol">
+                            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-coral text-white">
                               <CategoryIcon category={pro.category} size={13} />
                             </span>
                           </div>
-                          <span className="available-badge">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f0e9] px-2 py-1 text-xs font-bold text-[#3e6559]">
                             <span />
                             Disponível
                           </span>
                           <button
-                            className={`favorite-button ${favorites.includes(pro.id) ? "saved" : ""}`}
+                            className={`grid size-9 place-items-center rounded-full border border-line bg-paper text-muted hover:text-coral-dark ${favorites.includes(pro.id) ? "border-coral text-coral" : ""}`}
                             aria-label={`${favorites.includes(pro.id) ? "Remover" : "Adicionar"} ${pro.name} ${favorites.includes(pro.id) ? "dos" : "aos"} favoritos`}
                             aria-pressed={favorites.includes(pro.id)}
                             onClick={() =>
@@ -708,17 +747,17 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                           </button>
                         </div>
                         <h3>{pro.name}</h3>
-                        <p className="service-kind">
+                        <p className="mt-1 text-sm font-bold text-coral-dark">
                           {serviceNames.get(pro.serviceType)}
                         </p>
-                        <p className="professional-title">
+                        <p className="mt-1 text-sm text-muted">
                           {pro.title.split(" · ")[0]}
                         </p>
-                        <div className="pro-meta">
-                          <span className="rating">
+                        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                          <span className="inline-flex items-center gap-1 text-[#b68117]">
                             <Star size={14} fill="currentColor" />
                             {pro.reviewCount ? pro.rating.toFixed(1) : "Novo"}
-                            <span className="muted">
+                            <span className="text-muted">
                               {pro.reviewCount
                                 ? `(${pro.reviewCount} avaliações)`
                                 : "no Chamaí"}
@@ -729,8 +768,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                             {filters.neighborhood}
                           </span>
                         </div>
-                        <div className="card-divider" />
-                        <div className="availability-label">
+                        <div className="my-4 h-px bg-line" />
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
                           <Clock3 size={14} />
                           <span>
                             Horários em{" "}
@@ -742,10 +781,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                             })}
                           </span>
                         </div>
-                        <div className="slots">
+                        <div className="mt-3 flex flex-wrap gap-2">
                           {slots.slice(0, 3).map((s) => (
                             <button
-                              className="slot"
+                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint"
                               key={s}
                               onClick={() => setSelected({ pro, slot: s })}
                             >
@@ -754,20 +793,20 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                           ))}
                           {slots.length > 3 && (
                             <button
-                              className="slot more-slots"
+                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint border-dashed text-muted"
                               onClick={() => setSelected({ pro })}
                             >
                               +{slots.length - 3}
                             </button>
                           )}
                         </div>
-                        <div className="card-bottom">
+                        <div className="mt-5 flex items-center justify-between gap-3">
                           <div>
                             <strong>{money(pro.price)}</strong>
                             <span> / {durationLabel(pro.duration)}</span>
                           </div>
                           <button
-                            className="book-button"
+                            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-coral-dark hover:text-coral"
                             onClick={() => setSelected({ pro })}
                           >
                             Ver e agendar <ArrowRight size={15} />
@@ -777,7 +816,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-state">
+                  <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
                     <Search size={36} />
                     <h3>Nenhum horário por aqui, ainda.</h3>
                     <p>
@@ -786,7 +825,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       crescer.
                     </p>
                     <button
-                      className="button outline"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
                       onClick={() => {
                         const next = {
                           ...filters,
@@ -807,32 +846,34 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </div>
                 )}
               </section>
-              <section className="how-strip">
-                <div className="how-intro">
-                  <span className="eyebrow">SIMPLES ASSIM</span>
+              <section className="grid gap-6 rounded-2xl bg-forest p-8 text-white md:grid-cols-3">
+                <div className="md:col-span-3">
+                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+                    SIMPLES ASSIM
+                  </span>
                   <h2>
                     Precisou?
                     <br />
                     Chamaí.
                   </h2>
                 </div>
-                <div className="how-step">
+                <div className="flex gap-3">
                   <span>01</span>
                   <div>
                     <h3>Encontre seu profissional</h3>
                     <p>Escolha o serviço e a região.</p>
                   </div>
                 </div>
-                <ArrowRight className="step-arrow" size={19} />
-                <div className="how-step">
+                <ArrowRight className="hidden lg:block" size={19} />
+                <div className="flex gap-3">
                   <span>02</span>
                   <div>
                     <h3>Reserve seu horário</h3>
                     <p>Veja a agenda e confirme.</p>
                   </div>
                 </div>
-                <ArrowRight className="step-arrow" size={19} />
-                <div className="how-step">
+                <ArrowRight className="hidden lg:block" size={19} />
+                <div className="flex gap-3">
                   <span>03</span>
                   <div>
                     <h3>Deixe o cuidado com a gente</h3>
@@ -840,8 +881,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </div>
                 </div>
               </section>
-              <section className="professional-cta">
-                <div className="cta-icon">
+              <section className="my-12 grid items-center gap-5 rounded-2xl bg-mint p-7 md:grid-cols-[auto_1fr_auto]">
+                <div className="grid size-14 place-items-center rounded-2xl bg-forest text-white">
                   <House size={28} />
                   <Sparkles size={16} />
                 </div>
@@ -853,7 +894,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   </p>
                 </div>
                 <button
-                  className="button outline"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
                   onClick={() => setView("professional")}
                 >
                   Quero ser profissional <ArrowRight size={17} />
@@ -862,9 +903,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             </div>
           </>
         ) : (
-          <div className="page-shell inner-page">
-            <div className="page-title">
-              <span className="eyebrow">
+          <div className="mx-auto w-[min(1180px,calc(100%-40px))] py-12">
+            <div className="mb-8 max-w-2xl">
+              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                 {view === "bookings"
                   ? "TUDO NO SEU TEMPO"
                   : "SEU TRABALHO, SUA AGENDA"}
@@ -882,12 +923,12 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             </div>
             {view === "bookings" ? (
               !initial.viewer ? (
-                <div className="empty-state">
+                <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
                   <UserRound size={36} />
                   <h3>Seus cuidados em um só lugar.</h3>
                   <p>Entre na sua conta para ver seus agendamentos.</p>
                   <button
-                    className="button primary"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
                     onClick={() => setAuth(true)}
                   >
                     Entrar na minha conta
@@ -920,11 +961,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           </div>
         )}
       </main>
-      <footer className="footer">
-        <div className="page-shell footer-inner">
+      <footer className="border-t border-line bg-paper py-8">
+        <div className="mx-auto w-[min(1180px,calc(100%-40px))] flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
           <div>
-            <button className="brand footer-brand" onClick={explore}>
-              <span className="brand-icon">
+            <button
+              className="inline-flex items-center gap-1 border-0 bg-transparent font-display text-[1.55rem] font-extrabold tracking-[-.08em] text-forest mb-2"
+              onClick={explore}
+            >
+              <span className="grid size-9 place-items-center rounded-xl bg-coral text-white">
                 <House size={19} />
               </span>
               chama<span>í</span>
@@ -933,14 +977,20 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             <p>Cuidado que chega até você.</p>
           </div>
           <span>Feito com carinho para Brasília–DF.</span>
-          <button className="text-button" onClick={() => setHelp(true)}>
+          <button
+            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+            onClick={() => setHelp(true)}
+          >
             Sobre o Chamaí <ArrowRight size={14} />
           </button>
         </div>
       </footer>
-      <nav className="mobile-nav" aria-label="Navegação no celular">
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-line bg-paper/95 backdrop-blur md:hidden"
+        aria-label="Navegação no celular"
+      >
         <button
-          className={view === "explore" ? "active" : ""}
+          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "explore" ? "text-coral-dark" : "text-muted"}`}
           onClick={explore}
         >
           <Search size={21} />
@@ -948,7 +998,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         </button>
         {!isProfessionalAccount && (
           <button
-            className={view === "bookings" ? "active" : ""}
+            className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "bookings" ? "text-coral-dark" : "text-muted"}`}
             onClick={() => setView("bookings")}
           >
             <CalendarDays size={21} />
@@ -956,7 +1006,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           </button>
         )}
         <button
-          className={view === "professional" ? "active" : ""}
+          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "professional" ? "text-coral-dark" : "text-muted"}`}
           onClick={() => setView("professional")}
         >
           <UserRound size={21} />
@@ -996,12 +1046,12 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           title="Precisou de uma mão? Chamaí."
           onClose={() => setHelp(false)}
         >
-          <div className="dialog-body stack">
+          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
             <p>
               O Chamaí conecta moradores de Brasília a profissionais que atendem
               em casa.
             </p>
-            <ol className="help-list">
+            <ol className="grid list-decimal gap-2 pl-5">
               <li>
                 <strong>Busque</strong> pelo serviço, região, dia e horário.
               </li>
@@ -1017,20 +1067,20 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 a conclusão.
               </li>
             </ol>
-            <div className="notice">
+            <div className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559]">
               <ShieldCheck size={22} />
               <p>
                 O preço mostrado é do serviço descrito. Nesta versão, o
                 pagamento é combinado diretamente com o profissional.
               </p>
             </div>
-            <p className="muted">
+            <p className="text-muted">
               Os profissionais cadastram seus próprios serviços e agendas. O
               Chamaí ainda não oferece verificação de documentos nem pagamento
               online.
             </p>
             <button
-              className="button primary"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
               onClick={() => {
                 setHelp(false);
                 explore();

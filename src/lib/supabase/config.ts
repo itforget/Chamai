@@ -3,6 +3,6 @@ export function supabaseConfig() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url && !key) return null;
   if (!url || !key)
-    throw new Error('Configure as duas variáveis públicas do Supabase.');
+    throw new Error("Configure as duas variáveis públicas do Supabase.");
   return { url, key };
 }

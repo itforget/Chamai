@@ -26,7 +26,7 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${dmSans.variable} ${manrope.variable}`}>
       <body className="min-w-80 bg-cream pb-16 font-sans leading-6 text-ink md:pb-0">
         <a
-          className="fixed -top-20 left-3 z-[1000] rounded-lg bg-forest px-4 py-2.5 text-white focus:top-3"
+          className="fixed -top-20 left-3 z-1000 rounded-lg bg-forest px-4 py-2.5 text-white focus:top-3"
           href="#main-content"
         >
           Pular para o conteúdo

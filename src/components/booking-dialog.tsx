@@ -114,15 +114,15 @@ export function BookingDialog({
       wide
     >
       {confirmed ? (
-        <div className="dialog-body success-state">
-          <div className="success-check">
+        <div className="grid gap-4.5 p-5 md:p-6 justify-items-center text-center">
+          <div className="grid size-17 place-items-center rounded-full bg-mint text-forest">
             <Check size={32} />
           </div>
           <h3>Tudo combinado.</h3>
           <p>
             {pro.name} · {pro.title}
           </p>
-          <div className="summary-box">
+          <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
             <span>
               <CalendarDays size={18} />
               {formatDay(slot)}, às {formatTime(slot)}
@@ -132,21 +132,26 @@ export function BookingDialog({
               {neighborhood}, Brasília–DF
             </span>
           </div>
-          <p className="muted">
+          <p className="text-muted">
             O atendimento já aparece na sua agenda e na agenda do profissional.
           </p>
-          <button className="button primary" onClick={onBooked}>
+          <button
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+            onClick={onBooked}
+          >
             Ver meus agendamentos <ArrowRight size={18} />
           </button>
         </div>
       ) : (
         <>
-          <div className="booking-pro">
-            <div className="avatar">{pro.initials}</div>
+          <div className="flex items-center gap-3 border-b border-line px-5 py-4 md:px-6">
+            <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest">
+              {pro.initials}
+            </div>
             <div>
               <h3>{pro.name}</h3>
               <p>{pro.title}</p>
-              <span className="rating">
+              <span className="inline-flex items-center gap-1 text-[#b68117]">
                 <Star size={13} fill="currentColor" />
                 {pro.reviewCount
                   ? `${pro.rating.toFixed(1)} · ${pro.reviewCount} avaliações`
@@ -154,11 +159,11 @@ export function BookingDialog({
               </span>
             </div>
           </div>
-          <div className="dialog-body stack">
+          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
             {step === 1 ? (
               <>
-                <p className="muted">{pro.bio}</p>
-                <div className="service-facts">
+                <p className="text-muted">{pro.bio}</p>
+                <div className="flex flex-wrap items-center gap-3 rounded-xl bg-cream p-4 text-sm">
                   <span>
                     <Clock3 size={17} />
                     {durationLabel(pro.duration)} de serviço
@@ -169,9 +174,10 @@ export function BookingDialog({
                   </span>
                   <strong>{money(pro.price)}</strong>
                 </div>
-                <label>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Escolha o dia
                   <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                     type="date"
                     value={day}
                     min={localDate()}
@@ -183,12 +189,12 @@ export function BookingDialog({
                   />
                 </label>
                 <div>
-                  <p className="field-label">Horários disponíveis</p>
-                  <div className="slots modal-slots">
+                  <p className="mb-2 text-sm font-bold">Horários disponíveis</p>
+                  <div className="mt-3 flex flex-wrap gap-2 ">
                     {slots.map((s) => (
                       <button
                         key={s}
-                        className={`slot ${slot === s ? "selected" : ""}`}
+                        className={`rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint ${slot === s ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
                         aria-pressed={slot === s}
                         onClick={() => {
                           setSlot(s);
@@ -200,22 +206,25 @@ export function BookingDialog({
                     ))}
                   </div>
                   {!slots.length && (
-                    <p className="empty-inline">
+                    <p className="rounded-lg bg-cream-2 p-3 text-sm text-muted">
                       Sem horários neste dia. Experimente outra data.
                     </p>
                   )}
                 </div>
-                <p className="small muted">
+                <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                   <ShieldCheck size={14} /> O horário é confirmado ao finalizar
                   o agendamento.
                 </p>
                 {error && (
-                  <p role="alert" className="form-message">
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
+                  >
                     {error}
                   </p>
                 )}
                 <button
-                  className="button primary"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
                   disabled={!slot || !slots.includes(slot)}
                   onClick={() => {
                     if (!viewer) onAuth();
@@ -230,8 +239,8 @@ export function BookingDialog({
                 </button>
               </>
             ) : (
-              <form className="stack" onSubmit={submit}>
-                <div className="summary-box">
+              <form className="grid gap-4.5" onSubmit={submit}>
+                <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
                   <span>
                     <CalendarDays size={18} />
                     {formatDay(slot)}, às {formatTime(slot)}
@@ -250,9 +259,10 @@ export function BookingDialog({
                     {neighborhood}, Brasília–DF
                   </span>
                 </div>
-                <label>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Endereço do atendimento
                   <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                     name="address"
                     required
                     minLength={8}
@@ -261,17 +271,18 @@ export function BookingDialog({
                     autoComplete="street-address"
                   />
                 </label>
-                <label>
+                <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Algo que o profissional precisa saber?{" "}
-                  <span className="muted">(opcional)</span>
+                  <span className="text-muted">(opcional)</span>
                   <textarea
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                     name="notes"
                     rows={3}
                     maxLength={1000}
                     placeholder="Ex.: tenho um cachorro em casa, acesso pela portaria…"
                   />
                 </label>
-                <div className="price-summary">
+                <div className="flex items-center justify-between gap-4 rounded-xl bg-forest p-4 text-white">
                   <div>
                     <strong>Valor informado pelo profissional</strong>
                     <p>
@@ -281,21 +292,27 @@ export function BookingDialog({
                   </div>
                   <strong>{money(pro.price)}</strong>
                 </div>
-                <p className="small muted">
+                <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                   Sem cobrança online nesta versão. Você pode cancelar pelo
                   aplicativo antes do início do serviço.
                 </p>
                 {error && (
-                  <p role="alert" className="form-message">
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
+                  >
                     {error}
                   </p>
                 )}
-                <button className="button primary" disabled={pending}>
+                <button
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                  disabled={pending}
+                >
                   {pending ? "Confirmando…" : "Confirmar agendamento"}
                   <Check size={18} />
                 </button>
                 <button
-                  className="text-button"
+                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
                   type="button"
                   disabled={pending}
                   onClick={() => setStep(1)}

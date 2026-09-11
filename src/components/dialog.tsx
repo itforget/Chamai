@@ -45,7 +45,7 @@ export function Dialog({
         }
       }}
     >
-      <div className="sticky top-0 z-5 flex items-center justify-between gap-4 border-b border-[#ecebe5] bg-paper/95 px-[18px] py-5 md:px-6">
+      <div className="sticky top-0 z-5 flex items-center justify-between gap-4 border-b border-[#ecebe5] bg-paper/95 px-4.5 py-5 md:px-6">
         <h2 className="m-0 font-display text-xl" id="dialog-title">
           {title}
         </h2>

@@ -75,25 +75,29 @@ function ServiceEditor({
   );
   return (
     <form
-      className="service-editor stack"
+      className="rounded-xl border border-line bg-cream p-5 grid gap-4.5"
       onSubmit={(event) => {
         event.preventDefault();
         onSave(new FormData(event.currentTarget));
       }}
     >
-      <div className="admin-section-heading">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <h3>{service ? "Editar serviço" : "Novo serviço"}</h3>
           <p>Defina uma oferta clara para o cliente encontrar e agendar.</p>
         </div>
         {service && (
-          <button type="button" className="text-button" onClick={onCancel}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+            onClick={onCancel}
+          >
             Cancelar
           </button>
         )}
       </div>
-      <div className="form-grid">
-        <label>
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Tipo de serviço
           <ServiceSelect
             name="serviceType"
@@ -105,9 +109,10 @@ function ServiceEditor({
             }}
           />
         </label>
-        <label>
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Nome que o cliente verá
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             name="title"
             required
             minLength={5}
@@ -117,9 +122,10 @@ function ServiceEditor({
           />
         </label>
       </div>
-      <label>
+      <label className="grid gap-1.5 text-sm font-bold text-forest">
         Descrição do serviço
         <textarea
+          className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
           name="bio"
           required
           minLength={20}
@@ -129,10 +135,11 @@ function ServiceEditor({
           placeholder="Explique o que está incluso, o que o cliente precisa preparar e os limites do atendimento."
         />
       </label>
-      <div className="form-grid">
-        <label>
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Valor do serviço (R$)
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             type="number"
             name="price"
             required
@@ -142,7 +149,7 @@ function ServiceEditor({
             defaultValue={service ? service.price / 100 : ""}
           />
         </label>
-        <label>
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Duração estimada
           <select name="duration" defaultValue={service?.duration || 60}>
             {Array.from({ length: 16 }, (_, index) => (index + 1) * 30).map(
@@ -157,7 +164,10 @@ function ServiceEditor({
           </select>
         </label>
       </div>
-      <button className="button primary" disabled={pending}>
+      <button
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+        disabled={pending}
+      >
         <Check size={18} />
         {pending
           ? "Salvando…"
@@ -228,13 +238,16 @@ export function ProfessionalView({
 
   if (!viewer)
     return (
-      <div className="empty-state">
+      <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
         <CalendarDays size={36} />
         <h3>Organize sua agenda e seus serviços.</h3>
         <p>
           Entre em uma conta profissional para acessar o painel administrativo.
         </p>
-        <button className="button primary" onClick={onAuth}>
+        <button
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+          onClick={onAuth}
+        >
           Entrar na conta profissional
         </button>
       </div>
@@ -242,7 +255,7 @@ export function ProfessionalView({
 
   if (viewer.accountType !== "professional")
     return (
-      <div className="empty-state">
+      <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
         <CalendarDays size={36} />
         <h3>Esta é uma conta de cliente.</h3>
         <p>
@@ -256,7 +269,7 @@ export function ProfessionalView({
   if (!professionalId)
     return (
       <form
-        className="onboarding stack"
+        className="rounded-2xl border border-line bg-paper p-6 shadow-card grid gap-4.5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -270,15 +283,18 @@ export function ProfessionalView({
           );
         }}
       >
-        <span className="eyebrow">COMECE SEU PERFIL</span>
+        <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+          COMECE SEU PERFIL
+        </span>
         <h2>Onde e como você atende?</h2>
-        <p className="muted">
+        <p className="text-muted">
           Primeiro configuramos seu perfil e sua cobertura. Depois, você
           cadastra cada serviço com preço e duração próprios.
         </p>
-        <label>
+        <label className="grid gap-1.5 text-sm font-bold text-forest">
           Nome profissional
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             name="name"
             defaultValue={viewer.name}
             required
@@ -288,13 +304,13 @@ export function ProfessionalView({
         </label>
         <fieldset>
           <legend>Regiões Administrativas atendidas</legend>
-          <div className="region-actions">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
               {selectedRegions.length} de {neighborhoods.length} selecionadas
             </span>
             <button
               type="button"
-              className="text-button"
+              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
               onClick={() =>
                 setSelectedRegions(
                   selectedRegions.length === neighborhoods.length
@@ -308,10 +324,14 @@ export function ProfessionalView({
                 : "Selecionar todas"}
             </button>
           </div>
-          <div className="checkbox-grid region-grid">
+          <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
             {neighborhoods.map((neighborhood) => (
-              <label key={neighborhood}>
+              <label
+                className="grid gap-1.5 text-sm font-bold text-forest"
+                key={neighborhood}
+              >
                 <input
+                  className="size-4 accent-coral"
                   name="neighborhoods"
                   type="checkbox"
                   value={neighborhood}
@@ -332,11 +352,17 @@ export function ProfessionalView({
           </div>
         </fieldset>
         {message && (
-          <p role="status" className="form-message">
+          <p
+            role="status"
+            className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
+          >
             {message}
           </p>
         )}
-        <button className="button primary" disabled={pending}>
+        <button
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+          disabled={pending}
+        >
           Criar meu perfil <Plus size={18} />
         </button>
       </form>
@@ -370,10 +396,10 @@ export function ProfessionalView({
   }
 
   return (
-    <div className="professional-layout">
-      <aside className="schedule-panel stack">
-        <div className="pro-panel-heading">
-          <div className="avatar">
+    <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+      <aside className="h-fit rounded-2xl border border-line bg-paper p-5 shadow-soft grid gap-4.5">
+        <div className="flex items-center gap-3">
+          <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest">
             {professionalName
               .split(" ")
               .slice(0, 2)
@@ -385,7 +411,7 @@ export function ProfessionalView({
             <p>Conta profissional</p>
           </div>
         </div>
-        <div className="pro-service">
+        <div className="rounded-lg bg-cream p-3 text-sm">
           <strong>
             {services.filter((service) => service.status === "active").length}{" "}
             serviços ativos
@@ -393,7 +419,7 @@ export function ProfessionalView({
           <span>{regions.length} Regiões Administrativas atendidas</span>
           <button
             type="button"
-            className="text-button"
+            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
             onClick={() => {
               setSelectedRegions([...regions]);
               setEditingProfile(true);
@@ -406,17 +432,17 @@ export function ProfessionalView({
           <h3>
             <Clock3 size={17} /> Sua semana de trabalho
           </h3>
-          <p className="small muted">
+          <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
             A agenda se aplica a todos os seus serviços.
           </p>
-          <div className="weekdays">
+          <div className="grid grid-cols-7 gap-1">
             {days.map((label, index) => (
               <button
                 key={label}
                 type="button"
                 disabled={pending}
                 aria-pressed={workdays.includes(index)}
-                className={workdays.includes(index) ? "active" : ""}
+                className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${workdays.includes(index) ? "bg-forest text-white" : "bg-cream text-forest"}`}
                 onClick={() => toggleWeekday(index)}
               >
                 {label}
@@ -424,14 +450,15 @@ export function ProfessionalView({
             ))}
           </div>
         </div>
-        <div className="stack">
+        <div className="grid gap-4.5">
           <h3>
             <CalendarDays size={17} /> Bloquear um dia
           </h3>
-          <p className="small muted">
+          <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
             Reserve dias para folgas ou atendimentos fora do Chamaí.
           </p>
           <input
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
             aria-label="Dia para bloquear"
             type="date"
             value={day}
@@ -441,7 +468,7 @@ export function ProfessionalView({
           />
           <button
             type="button"
-            className="button outline"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
             disabled={pending || !day}
             onClick={() =>
               run(
@@ -455,25 +482,30 @@ export function ProfessionalView({
           </button>
         </div>
         {message && (
-          <p role="status" className="form-message">
+          <p
+            role="status"
+            className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
+          >
             {message}
           </p>
         )}
       </aside>
-      <div className="professional-main">
-        <section className="metrics-section" aria-labelledby="metrics-title">
-          <div className="metrics-heading">
+      <div className="min-w-0">
+        <section className="mb-8" aria-labelledby="metrics-title">
+          <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <span className="eyebrow">ÚLTIMOS 30 DIAS</span>
+              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+                ÚLTIMOS 30 DIAS
+              </span>
               <h2 id="metrics-title">Visão geral</h2>
             </div>
-            <span className="metrics-live">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#3e6559]">
               <BarChart3 size={15} /> Atualizado pela agenda
             </span>
           </div>
-          <div className="metrics-grid">
-            <article className="metric-card">
-              <span className="metric-icon green">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+              <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
                 <CircleCheckBig size={19} />
               </span>
               <div>
@@ -481,8 +513,8 @@ export function ProfessionalView({
                 <span>atendimentos concluídos</span>
               </div>
             </article>
-            <article className="metric-card">
-              <span className="metric-icon coral">
+            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+              <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
                 <BarChart3 size={19} />
               </span>
               <div>
@@ -494,8 +526,8 @@ export function ProfessionalView({
                 <span>taxa de conclusão</span>
               </div>
             </article>
-            <article className="metric-card">
-              <span className="metric-icon yellow">
+            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+              <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
                 <Star size={19} />
               </span>
               <div>
@@ -509,8 +541,8 @@ export function ProfessionalView({
                 </span>
               </div>
             </article>
-            <article className="metric-card">
-              <span className="metric-icon blue">
+            <article className="rounded-xl border border-line bg-paper p-4 shadow-soft">
+              <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
                 <Timer size={19} />
               </span>
               <div>
@@ -521,7 +553,7 @@ export function ProfessionalView({
               </div>
             </article>
           </div>
-          <div className="metric-notes">
+          <div className="mt-4 rounded-xl bg-cream p-4 text-sm text-muted">
             <span>
               <CalendarDays size={16} />
               <strong>{metrics.upcomingNext7Days}</strong> nos próximos 7 dias
@@ -535,7 +567,7 @@ export function ProfessionalView({
         </section>
         {editingProfile && (
           <form
-            className="admin-section stack"
+            className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5"
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
@@ -550,9 +582,11 @@ export function ProfessionalView({
               );
             }}
           >
-            <div className="admin-section-heading">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="eyebrow">SEU PERFIL</span>
+                <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+                  SEU PERFIL
+                </span>
                 <h2>Dados e cobertura</h2>
                 <p>
                   As regiões escolhidas valem para todos os serviços ativos.
@@ -560,15 +594,16 @@ export function ProfessionalView({
               </div>
               <button
                 type="button"
-                className="text-button"
+                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
                 onClick={() => setEditingProfile(false)}
               >
                 Cancelar
               </button>
             </div>
-            <label>
+            <label className="grid gap-1.5 text-sm font-bold text-forest">
               Nome profissional
               <input
+                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                 name="name"
                 defaultValue={professionalName}
                 required
@@ -578,14 +613,14 @@ export function ProfessionalView({
             </label>
             <fieldset>
               <legend>Regiões Administrativas atendidas</legend>
-              <div className="region-actions">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {selectedRegions.length} de {neighborhoods.length}{" "}
                   selecionadas
                 </span>
                 <button
                   type="button"
-                  className="text-button"
+                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
                   onClick={() =>
                     setSelectedRegions(
                       selectedRegions.length === neighborhoods.length
@@ -599,10 +634,14 @@ export function ProfessionalView({
                     : "Selecionar todas"}
                 </button>
               </div>
-              <div className="checkbox-grid region-grid">
+              <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
                 {neighborhoods.map((neighborhood) => (
-                  <label key={neighborhood}>
+                  <label
+                    className="grid gap-1.5 text-sm font-bold text-forest"
+                    key={neighborhood}
+                  >
                     <input
+                      className="size-4 accent-coral"
                       name="neighborhoods"
                       type="checkbox"
                       value={neighborhood}
@@ -622,15 +661,20 @@ export function ProfessionalView({
                 ))}
               </div>
             </fieldset>
-            <button className="button primary" disabled={pending}>
+            <button
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+              disabled={pending}
+            >
               Salvar perfil <Check size={17} />
             </button>
           </form>
         )}
-        <section className="admin-section stack">
-          <div className="admin-section-heading">
+        <section className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="eyebrow">SEUS SERVIÇOS</span>
+              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+                SEUS SERVIÇOS
+              </span>
               <h2>Catálogo de atendimentos</h2>
               <p>
                 Pause temporariamente, edite os detalhes ou exclua um serviço
@@ -639,7 +683,7 @@ export function ProfessionalView({
             </div>
             <button
               type="button"
-              className="button primary"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
               onClick={() => {
                 setEditingService(null);
                 setAddingService(true);
@@ -668,22 +712,22 @@ export function ProfessionalView({
               onSave={handleServiceSave}
             />
           )}
-          <div className="service-management-list">
+          <div className="grid gap-3">
             {services.length ? (
               services.map((service) => (
                 <article
-                  className={`service-management-card ${service.status}`}
+                  className={`flex items-start justify-between gap-4 rounded-xl border border-line p-4 ${service.status === "paused" ? "bg-cream-2 opacity-80" : ""}`}
                   key={service.id}
                 >
                   <div>
                     <span
-                      className={`status ${service.status === "active" ? "confirmed" : "cancelled"}`}
+                      className={`rounded-full px-2 py-1 text-xs font-bold ${service.status === "active" ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
                     >
                       {service.status === "active" ? "Ativo" : "Pausado"}
                     </span>
                     <h3>{service.title}</h3>
                     <p>{service.bio}</p>
-                    <div className="booking-details">
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
                       <span>
                         <Clock3 size={14} />
                         {service.duration} min
@@ -691,10 +735,10 @@ export function ProfessionalView({
                       <strong>{money(service.price)}</strong>
                     </div>
                   </div>
-                  <div className="service-actions">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      className="button outline"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
                       disabled={pending}
                       onClick={() => {
                         setAddingService(false);
@@ -706,7 +750,7 @@ export function ProfessionalView({
                     </button>
                     <button
                       type="button"
-                      className="button outline"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
                       disabled={pending}
                       onClick={() =>
                         run(
@@ -735,7 +779,7 @@ export function ProfessionalView({
                     </button>
                     <button
                       type="button"
-                      className="text-button danger"
+                      className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
                       disabled={pending}
                       onClick={() => {
                         if (
@@ -756,7 +800,7 @@ export function ProfessionalView({
                 </article>
               ))
             ) : (
-              <div className="empty-inline">
+              <div className="rounded-lg bg-cream-2 p-3 text-sm text-muted">
                 Você ainda não cadastrou nenhum serviço.
               </div>
             )}

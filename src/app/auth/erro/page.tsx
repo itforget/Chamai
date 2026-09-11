@@ -4,7 +4,7 @@ import { CircleAlert, House } from "lucide-react";
 export default function AuthErrorPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-cream p-6">
-      <div className="grid w-full max-w-[470px] justify-items-center gap-4 rounded-[18px] border border-line bg-paper p-10 text-center shadow-card">
+      <div className="grid w-full max-w-117.5 justify-items-center gap-4 rounded-[18px] border border-line bg-paper p-10 text-center shadow-card">
         <span className="grid size-16 place-items-center rounded-full bg-[#f8e4de] text-coral-dark">
           <CircleAlert size={30} />
         </span>
