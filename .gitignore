@@ -7,6 +7,7 @@ out/
 .vercel/
 .swc/
 .cache/
+public/maplibre/
 
 # Configurações locais e segredos
 .env*

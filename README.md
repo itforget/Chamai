@@ -7,7 +7,7 @@ O fluxo principal já funciona:
 
 1. buscar por serviço, região, data e horário;
 2. consultar somente profissionais realmente disponíveis;
-3. escolher um horário, informar nome e confirmar endereço e RA;
+3. escolher um horário, marcar a residência no mapa e confirmar o pedido;
 4. aguardar a confirmação do profissional ou cancelar o pedido;
 5. iniciar e concluir o atendimento na área do profissional;
 6. avaliar um serviço concluído.
@@ -83,13 +83,26 @@ na sua conta Resend.
 
 ## Mapa e endereço
 
-O formulário usa MapLibre com o estilo `bright` do OpenFreeMap, sem Google Maps e
-sem chave de API. O CSS técnico oficial do MapLibre posiciona o canvas, os
-controles e o marcador; os componentes visuais do Chamaí continuam em Tailwind.
-Ao abrir, o navegador solicita a localização do cliente, centraliza o mapa e
-posiciona o pin. O cliente pode ajustar o pin tocando no mapa, informa o endereço
-completo no campo e confirma a Região Administrativa atendida pelo profissional.
-O endereço e a RA são validados no agendamento.
+O formulário usa MapLibre com o estilo `bright` do OpenFreeMap, sem chave ou
+faturamento. A geocodificação reversa usa dados do OpenStreetMap por uma rota
+interna, com cache e consultas serializadas por instância. Os endpoints podem ser
+trocados sem alterar o código:
+
+```dotenv
+NEXT_PUBLIC_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/bright
+GEOCODING_BASE_URL=https://nominatim.openstreetmap.org
+```
+
+Ao abrir o formulário, o mapa tenta usar a localização do dispositivo. O cliente
+move o mapa até deixar o pin sobre a residência; os dados disponíveis para aquele
+ponto, como logradouro, número, bairro, cidade, CEP e Região Administrativa, são
+preenchidos automaticamente. Pontos fora do Distrito Federal são rejeitados. O
+pedido só pode ser enviado quando a RA identificada está entre as áreas atendidas
+pelo profissional. O único campo manual do endereço é o ponto de referência.
+
+A instância pública de geocodificação é indicada apenas para um MVP de baixo
+volume. Antes de escalar, use uma instância própria ou outro provedor compatível
+com OpenStreetMap. O mapa e o formulário exibem a atribuição exigida pelos dados.
 
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.

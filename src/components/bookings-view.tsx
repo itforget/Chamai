@@ -178,7 +178,11 @@ export function BookingsView({
                 <details>
                   <summary>Detalhes do atendimento</summary>
                   <p>{booking.address}</p>
-                  {booking.notes && <p>{booking.notes}</p>}
+                  {booking.notes && (
+                    <p>
+                      <strong>Ponto de referência:</strong> {booking.notes}
+                    </p>
+                  )}
                   <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                     Pagamento direto com o profissional. Código:{" "}
                     {booking.id.slice(0, 8)}

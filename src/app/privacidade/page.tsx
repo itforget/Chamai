@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           Política de Privacidade
         </h1>
         <p className="mt-3 text-muted">
-          Última atualização: 11 de setembro de 2026.
+          Última atualização: 14 de setembro de 2026.
         </p>
 
         <div className="mt-8 grid gap-7 text-[0.97rem] leading-7 text-ink">
@@ -58,6 +58,11 @@ export default function PrivacyPage() {
                 data, horário, endereço, região administrativa e observações
                 informadas em um agendamento;
               </li>
+              <li>
+                localização aproximada ou precisa do dispositivo, somente quando
+                você autoriza o navegador, para posicionar o mapa e identificar
+                o endereço escolhido;
+              </li>
               <li>avaliações, cancelamentos e histórico de atendimentos;</li>
               <li>
                 para profissionais: nome, sobrenome, CPF, data de nascimento,
@@ -79,8 +84,13 @@ export default function PrivacyPage() {
               Usamos os dados para criar e proteger contas, mostrar
               profissionais disponíveis, confirmar e acompanhar agendamentos,
               permitir avaliações, prevenir fraudes, atender solicitações e
-              melhorar a plataforma. O CPF, a data de nascimento e o celular do
-              profissional são dados privados e não aparecem para clientes.
+              melhorar a plataforma. A localização é usada para preencher o
+              endereço e a Região Administrativa do atendimento. O Chamaí
+              armazena o endereço selecionado no pedido, mas não grava as
+              coordenadas no agendamento. Um cache temporário pode ser usado
+              para reduzir consultas repetidas ao serviço de endereço. O CPF, a
+              data de nascimento e o celular do profissional são dados privados
+              e não aparecem para clientes.
             </p>
           </section>
 
@@ -92,8 +102,29 @@ export default function PrivacyPage() {
               Quando um agendamento é confirmado, compartilhamos com o
               profissional selecionado as informações necessárias para realizar
               o atendimento, como data, horário, endereço, região e observações
-              do pedido. Também utilizamos fornecedores de infraestrutura,
-              autenticação e hospedagem para operar o Chamaí, sempre para as
+              do pedido. Usamos OpenFreeMap e dados do OpenStreetMap para exibir
+              o mapa, além do serviço Nominatim para converter o ponto escolhido
+              em endereço. Esses serviços recebem os dados técnicos e de
+              localização necessários para executar essa função, conforme a{" "}
+              <a
+                className="font-bold text-forest underline underline-offset-4 hover:text-coral-dark"
+                href="https://osmfoundation.org/wiki/Privacy_Policy"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Política de Privacidade da OpenStreetMap Foundation
+              </a>
+              {" e a "}
+              <a
+                className="font-bold text-forest underline underline-offset-4 hover:text-coral-dark"
+                href="https://openfreemap.org/privacy/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Política de Privacidade do OpenFreeMap
+              </a>
+              . Também utilizamos fornecedores de infraestrutura, autenticação,
+              e-mail e hospedagem para operar o Chamaí, sempre para as
               finalidades descritas nesta política.
             </p>
           </section>

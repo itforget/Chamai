@@ -28,7 +28,7 @@ import type {
   Viewer,
 } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
-import { AddressMap } from "./address-map";
+import { AddressMap, type AddressSelection } from "./address-map";
 
 export function BookingDialog({
   professional: pro,
@@ -62,30 +62,20 @@ export function BookingDialog({
   const [pending, startTransition] = useTransition();
   const [requestId] = useState(() => crypto.randomUUID());
   const [confirmed, setConfirmed] = useState(false);
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState(
-    neighborhood === "all" ? "" : neighborhood,
-  );
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [address, setAddress] = useState("");
   const slots = availableSlots(pro, day, schedules, busy);
 
-  const handleAddressChange = useCallback(
-    (nextAddress: string) => {
-      setAddress(nextAddress);
-      const normalized = nextAddress
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLocaleLowerCase("pt-BR");
-      const match = neighborhoods.find((region) =>
-        normalized.includes(
-          region
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLocaleLowerCase("pt-BR"),
-        ),
+  const handleAddressSelect = useCallback(
+    (selection: AddressSelection | null) => {
+      setAddress(selection?.address || "");
+      setSelectedNeighborhood(
+        selection && pro.neighborhoods.includes(selection.region)
+          ? selection.region
+          : "",
       );
-      if (match) setSelectedNeighborhood(match);
     },
-    [neighborhoods],
+    [pro.neighborhoods],
   );
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -294,41 +284,20 @@ export function BookingDialog({
                 <div className="grid gap-1.5 text-sm font-bold text-forest">
                   <span>Endereço do atendimento</span>
                   <AddressMap
-                    address={address}
-                    onAddressChange={handleAddressChange}
+                    regions={neighborhoods}
+                    servedRegions={pro.neighborhoods}
+                    onAddressSelect={handleAddressSelect}
                   />
                 </div>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
-                  Região Administrativa
-                  <select
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                    value={selectedNeighborhood}
-                    required
-                    onChange={(event) =>
-                      setSelectedNeighborhood(event.target.value)
-                    }
-                  >
-                    <option value="">Confirme a RA do endereço</option>
-                    {pro.neighborhoods.map((region) => (
-                      <option key={region} value={region}>
-                        {region}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="text-xs font-normal text-muted">
-                    Ao incluir a RA no endereço, este campo é preenchido
-                    automaticamente. Confirme antes de enviar.
-                  </span>
-                </label>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
-                  Algo que o profissional precisa saber?{" "}
+                  Ponto de referência{" "}
                   <span className="text-muted">(opcional)</span>
                   <textarea
                     className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                     name="notes"
-                    rows={3}
+                    rows={2}
                     maxLength={1000}
-                    placeholder="Ex.: tenho um cachorro em casa, acesso pela portaria…"
+                    placeholder="Ex.: portão azul, ao lado da farmácia…"
                   />
                 </label>
                 <div className="flex flex-col gap-2 rounded-xl bg-forest p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -355,7 +324,7 @@ export function BookingDialog({
                 )}
                 <button
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-                  disabled={pending}
+                  disabled={pending || !address || !selectedNeighborhood}
                 >
                   {pending ? "Confirmando…" : "Confirmar agendamento"}
                   <Check size={18} />
