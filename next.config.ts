@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   // Next 16.3 ativa a CLI experimental por padrão. A API estável evita um
   // problema de leitura do `tsc --showConfig` observado no build Linux.
