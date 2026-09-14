@@ -77,7 +77,9 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       user
         ? client
             .from("professionals")
-            .select("id,professional_regions(region_name)")
+            .select(
+              "id,professional_regions(region_name),professional_subscriptions(status,trial_ends_at,current_period_ends_at)",
+            )
             .eq("user_id", user.id)
             .maybeSingle()
         : Promise.resolve({ data: null, error: null }),
@@ -102,6 +104,13 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     )
       throw new Error("database");
 
+    const subscription = (
+      (ownProfessional.data?.professional_subscriptions || []) as {
+        status: "trial" | "active" | "cancelled";
+        trial_ends_at: string;
+        current_period_ends_at: string | null;
+      }[]
+    )[0];
     const viewer = user
       ? {
           id: user.id,
@@ -126,6 +135,15 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           cpf: ownProfile.data?.cpf || undefined,
           birthDate: ownProfile.data?.birth_date || undefined,
           phone: ownProfile.data?.phone || undefined,
+          subscription: subscription
+            ? {
+                status: subscription.status,
+                trialEndsAt: subscription.trial_ends_at,
+                currentPeriodEndsAt:
+                  subscription.current_period_ends_at || undefined,
+              }
+            : undefined,
+          subscriptionCheckedAt: new Date().toISOString(),
         }
       : null;
     const services = (serviceRows.data || []).map((service) => ({

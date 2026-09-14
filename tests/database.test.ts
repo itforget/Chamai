@@ -188,6 +188,32 @@ describe("agenda no PostgreSQL", () => {
       display_name: "Carla Oliveira",
       regions: 2,
     });
+
+    const duplicateCpfUser = "88888888-8888-4888-8888-888888888888";
+    await expect(
+      db.query(
+        `insert into auth.users (id, raw_user_meta_data)
+         values ($1, $2::jsonb)`,
+        [
+          duplicateCpfUser,
+          JSON.stringify({
+            professional_signup: true,
+            first_name: "Marina",
+            last_name: "Santos",
+            cpf: "52998224725",
+            birth_date: "1991-08-10",
+            phone: "61988887777",
+            professional_name: "Marina Santos",
+            neighborhoods: ["Plano Piloto"],
+          }),
+        ],
+      ),
+    ).rejects.toThrow("CPF_ALREADY_REGISTERED");
+    const duplicateAccount = await db.query<{ total: number }>(
+      "select count(*)::integer total from auth.users where id = $1",
+      [duplicateCpfUser],
+    );
+    expect(duplicateAccount.rows[0].total).toBe(0);
   });
 
   it("torna a criação idempotente e rejeita horários sobrepostos", async () => {
@@ -243,6 +269,35 @@ describe("agenda no PostgreSQL", () => {
     await db.query(
       "select public.change_booking_status((select id from public.bookings limit 1), 'confirmed')",
     );
+
+    const subscription = await db.query<{
+      status: string;
+      monthly_price_cents: number;
+    }>(
+      "select status, monthly_price_cents from public.professional_subscriptions where professional_id = $1",
+      [professionalId],
+    );
+    expect(subscription.rows[0]).toEqual({
+      status: "trial",
+      monthly_price_cents: 8000,
+    });
+
+    await db.query(
+      `update public.professional_subscriptions
+       set trial_started_at = now() - interval '31 days',
+           trial_ends_at = now() - interval '1 day'
+       where professional_id = $1`,
+      [professionalId],
+    );
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      customerUser,
+    ]);
+    await expect(
+      db.query(
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 105, bloco A, 505', '', $3)",
+        [serviceId, startsAt, "77777777-7777-4777-8777-777777777777"],
+      ),
+    ).rejects.toThrow("PROFESSIONAL_PLAN_INACTIVE");
   });
 
   it("permite que um profissional também contrate outro profissional", async () => {

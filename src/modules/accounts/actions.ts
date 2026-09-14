@@ -4,6 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { normalizeCpf, professionalRegistrationInput } from "./validation";
 
+function registrationErrorMessage(message: string) {
+  if (message.includes("CPF_ALREADY_REGISTERED"))
+    return "Este CPF já está vinculado a outra conta.";
+  return "Não foi possível criar a conta. Confira os dados ou tente entrar.";
+}
+
 export async function authenticate(input: {
   email: string;
   password: string;
@@ -108,9 +114,7 @@ export async function registerProfessional(input: unknown) {
     if (error)
       return {
         ok: false,
-        message: error.message.includes("CPF_ALREADY_REGISTERED")
-          ? "Este CPF já está vinculado a outra conta."
-          : "Não foi possível concluir o cadastro. Confira os dados informados.",
+        message: registrationErrorMessage(error.message),
       };
     revalidatePath("/");
     return { ok: true, message: "Perfil profissional criado!" };
@@ -144,8 +148,7 @@ export async function registerProfessional(input: unknown) {
   if (error)
     return {
       ok: false,
-      message:
-        "Não foi possível criar a conta. Confira os dados ou tente entrar.",
+      message: registrationErrorMessage(error.message),
     };
   revalidatePath("/");
   return {

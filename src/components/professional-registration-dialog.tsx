@@ -98,8 +98,9 @@ export function ProfessionalRegistrationDialog({
         <div className="flex items-start gap-3 rounded-xl bg-mint p-4 text-sm text-forest">
           <BriefcaseBusiness className="mt-0.5 shrink-0" size={20} />
           <p>
-            Seus dados pessoais ficam privados. Clientes verão apenas seu nome
-            profissional, serviços e avaliações.
+            O primeiro mês para divulgar seus serviços é gratuito. Depois, o
+            plano profissional custa R$ 80 por mês. Nenhuma cobrança é feita
+            neste cadastro.
           </p>
         </div>
 

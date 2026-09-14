@@ -9,6 +9,11 @@ export type ServiceGroup = {
 };
 export type BookingStatus =
   "pending" | "confirmed" | "in_progress" | "completed" | "cancelled";
+export type ProfessionalSubscription = {
+  status: "trial" | "active" | "cancelled";
+  trialEndsAt: string;
+  currentPeriodEndsAt?: string;
+};
 export type Professional = {
   id: string;
   professionalId: string;
@@ -69,6 +74,8 @@ export type Viewer = {
   cpf?: string;
   birthDate?: string;
   phone?: string;
+  subscription?: ProfessionalSubscription;
+  subscriptionCheckedAt?: string;
 };
 export type MarketplaceData = {
   categories: Omit<ServiceGroup, "services">[];

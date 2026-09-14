@@ -30,6 +30,8 @@ function readableError(message: string): string {
     return "Crie seu perfil profissional antes de gerenciar serviços.";
   if (message.includes("SERVICE_NOT_AVAILABLE"))
     return "Esse serviço está pausado ou não está mais disponível.";
+  if (message.includes("PROFESSIONAL_PLAN_INACTIVE"))
+    return "Esse profissional não está disponível para novos agendamentos no momento.";
   if (message.includes("SERVICE_NOT_FOUND"))
     return "Esse serviço não foi encontrado no seu perfil.";
   if (message.includes("INVALID_TRANSITION"))

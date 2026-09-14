@@ -7,6 +7,7 @@ import {
   Check,
   CircleCheckBig,
   Clock3,
+  CreditCard,
   Pencil,
   Play,
   Plus,
@@ -56,6 +57,16 @@ type ProfessionalViewProps = {
   onAuth: () => void;
   onRefresh: () => void;
 };
+
+function formatPlanDate(value?: string) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(value));
+}
 
 function ServiceEditor({
   service,
@@ -251,7 +262,6 @@ export function ProfessionalView({
     viewer?.professionalRegions ||
     selectedRegions;
   const professionalName = services[0]?.name || viewer?.name || "";
-
   function run(
     work: () => Promise<{ ok: boolean; message: string }>,
     success: string,
@@ -305,6 +315,27 @@ export function ProfessionalView({
         </button>
       </div>
     );
+
+  const subscription = viewer.subscription;
+  const checkedAt = viewer.subscriptionCheckedAt;
+  const planEnd =
+    subscription?.status === "trial"
+      ? subscription.trialEndsAt
+      : subscription?.currentPeriodEndsAt;
+  const planIsCurrent = Boolean(
+    planEnd &&
+    checkedAt &&
+    Date.parse(planEnd) > Date.parse(checkedAt) &&
+    subscription?.status !== "cancelled",
+  );
+  const planIsTrial = subscription?.status === "trial" && planIsCurrent;
+  const daysRemaining =
+    planEnd && checkedAt
+      ? Math.max(
+          0,
+          Math.ceil((Date.parse(planEnd) - Date.parse(checkedAt)) / 86_400_000),
+        )
+      : 0;
 
   function toggleWeekday(weekday: number) {
     const next = workdays.includes(weekday)
@@ -366,6 +397,46 @@ export function ProfessionalView({
             Editar perfil e regiões
           </button>
         </div>
+        <section
+          aria-labelledby="subscription-title"
+          className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-[#b9d5c7] bg-[#f1f8f3]" : "border-[#f1c4b5] bg-[#fff5f1]"}`}
+        >
+          <div className="flex items-start gap-2.5">
+            <span
+              className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-[#fce2da] text-coral-dark"}`}
+            >
+              <CreditCard size={18} />
+            </span>
+            <div className="min-w-0">
+              <span
+                id="subscription-title"
+                className="block text-xs font-extrabold tracking-[.12em] text-muted"
+              >
+                PLANO PROFISSIONAL
+              </span>
+              <strong className="block text-forest">
+                {planIsTrial
+                  ? "Primeiro mês gratuito"
+                  : planIsCurrent
+                    ? "Plano ativo"
+                    : "Renovação necessária"}
+              </strong>
+            </div>
+          </div>
+          {subscription ? (
+            <p className="text-sm text-copy">
+              {planIsTrial
+                ? `${daysRemaining} ${daysRemaining === 1 ? "dia gratuito restante" : "dias gratuitos restantes"}. Depois, R$ 80 por mês.`
+                : planIsCurrent
+                  ? `Seu plano está ativo até ${formatPlanDate(planEnd)}. Valor: R$ 80 por mês.`
+                  : `O período atual terminou em ${formatPlanDate(planEnd)}. Renove o plano de R$ 80 por mês para continuar recebendo novos agendamentos.`}
+            </p>
+          ) : (
+            <p className="text-sm text-copy">
+              Seu plano profissional está sendo preparado.
+            </p>
+          )}
+        </section>
         <div>
           <h3 className="flex items-center gap-2">
             <Clock3 size={17} /> Sua semana de trabalho
