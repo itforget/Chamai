@@ -281,6 +281,25 @@ export function ProfessionalView({
     });
   }
 
+  function openBilling(path: "/api/plano/assinar" | "/api/plano/gerenciar") {
+    startTransition(async () => {
+      try {
+        const response = await fetch(path, { method: "POST" });
+        const result = (await response.json()) as {
+          error?: string;
+          url?: string;
+        };
+        if (!response.ok || !result.url) {
+          setMessage(result.error || "Não foi possível abrir o pagamento.");
+          return;
+        }
+        window.location.assign(result.url);
+      } catch {
+        setMessage("Não foi possível abrir o pagamento.");
+      }
+    });
+  }
+
   if (!viewer)
     return (
       <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
@@ -435,6 +454,26 @@ export function ProfessionalView({
             <p className="text-sm text-copy">
               Seu plano profissional está sendo preparado.
             </p>
+          )}
+          {viewer.billingEnabled && planIsCurrent && !planIsTrial && (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-forest-3 bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={pending}
+              onClick={() => openBilling("/api/plano/gerenciar")}
+            >
+              Gerenciar pagamento
+            </button>
+          )}
+          {viewer.billingEnabled && !planIsCurrent && (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-3 py-2 text-sm font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={pending}
+              onClick={() => openBilling("/api/plano/assinar")}
+            >
+              Assinar por R$ 80/mês
+            </button>
           )}
         </section>
         <div>

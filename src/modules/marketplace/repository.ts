@@ -78,7 +78,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
         ? client
             .from("professionals")
             .select(
-              "id,professional_regions(region_name),professional_subscriptions(status,trial_ends_at,current_period_ends_at)",
+              "id,professional_regions(region_name),professional_subscriptions(status,trial_ends_at,current_period_ends_at,stripe_customer_id,stripe_subscription_id)",
             )
             .eq("user_id", user.id)
             .maybeSingle()
@@ -144,6 +144,11 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
               }
             : undefined,
           subscriptionCheckedAt: new Date().toISOString(),
+          billingEnabled: Boolean(
+            process.env.STRIPE_SECRET_KEY &&
+            process.env.STRIPE_PROFESSIONAL_PRICE_ID &&
+            process.env.SUPABASE_SERVICE_ROLE_KEY,
+          ),
         }
       : null;
     const services = (serviceRows.data || []).map((service) => ({

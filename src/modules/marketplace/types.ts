@@ -76,6 +76,7 @@ export type Viewer = {
   phone?: string;
   subscription?: ProfessionalSubscription;
   subscriptionCheckedAt?: string;
+  billingEnabled?: boolean;
 };
 export type MarketplaceData = {
   categories: Omit<ServiceGroup, "services">[];
