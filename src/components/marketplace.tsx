@@ -483,6 +483,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       </small>
                     </div>
                   </div>
+                  <Sparkles
+                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral"
+                    size={30}
+                  />
                   <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun" />
                 </div>
               </div>
