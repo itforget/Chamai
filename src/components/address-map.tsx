@@ -29,6 +29,7 @@ export function AddressMap({
     void import("maplibre-gl")
       .then(({ Map, Marker, NavigationControl }) => {
         if (!active || !mapRef.current) return;
+        let isReady = false;
         const map = new Map({
           container: mapRef.current,
           style: "https://tiles.openfreemap.org/styles/bright",
@@ -72,20 +73,33 @@ export function AddressMap({
           );
         };
         locateRef.current = locate;
+        const markMapAsReady = () => {
+          if (!active || isReady) return;
+          isReady = true;
+          setMapState("ready");
+          window.requestAnimationFrame(() => map.resize());
+          locate();
+        };
         map.on("click", (event) => {
           selectPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng });
           setLocationState("located");
         });
-        map.on("load", () => {
-          setMapState("ready");
-          locate();
-        });
-        map.on("error", () =>
-          setMapState((current) =>
-            current === "loading" ? "unavailable" : current,
-          ),
-        );
-        destroy = () => map.remove();
+        map.once("style.load", markMapAsReady);
+        map.once("load", markMapAsReady);
+
+        const loadingTimeout = window.setTimeout(() => {
+          if (!active || isReady) return;
+          if (map.isStyleLoaded()) {
+            markMapAsReady();
+            return;
+          }
+          setMapState("unavailable");
+        }, 15_000);
+
+        destroy = () => {
+          window.clearTimeout(loadingTimeout);
+          map.remove();
+        };
       })
       .catch(() => setMapState("unavailable"));
 
