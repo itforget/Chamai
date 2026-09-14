@@ -248,6 +248,25 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function showCategory(category: Category | "all") {
+    setFilters((current) => ({
+      ...current,
+      category,
+      serviceType: "all",
+    }));
+    setDraft((current) => ({
+      ...current,
+      category,
+      serviceType: "all",
+    }));
+    setFilterPanel(false);
+    window.requestAnimationFrame(() => {
+      const resultsSection = document.getElementById("results");
+      resultsSection?.focus({ preventScroll: true });
+      resultsSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
@@ -383,7 +402,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         {initial.error && (
           <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
             <div
-              className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559] justify-between bg-[#f9e5df] text-[#7d3e32]"
+              className="flex items-start justify-between gap-2.5 rounded-xl bg-[#f9e5df] p-3.5 text-[.79rem] text-[#7d3e32]"
               role="alert"
             >
               {initial.error}
@@ -464,14 +483,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       </small>
                     </div>
                   </div>
-                  <div className="absolute right-0 top-11 z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-[15px] py-[11px] text-[.73rem] text-forest shadow-soft">
-                    <Star className="text-sun" size={18} fill="currentColor" />
-                    <strong>Cuidado em cada detalhe</strong>
-                  </div>
-                  <Sparkles
-                    className="absolute left-[21%] top-1.5 text-coral"
-                    size={30}
-                  />
                   <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun" />
                 </div>
               </div>
@@ -597,19 +608,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </p>
                   </div>
                   <button
-                    className="inline-flex shrink-0 items-center gap-1 border-0 bg-transparent p-0 font-bold whitespace-nowrap text-forest transition hover:text-coral-dark"
-                    onClick={() => {
-                      setFilters({
-                        ...filters,
-                        category: "all",
-                        serviceType: "all",
-                      });
-                      setDraft({
-                        ...draft,
-                        category: "all",
-                        serviceType: "all",
-                      });
-                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-bold whitespace-nowrap text-forest transition hover:bg-mint hover:text-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2"
+                    type="button"
+                    onClick={() => showCategory("all")}
                   >
                     Ver todos <ArrowRight size={16} />
                   </button>
@@ -617,38 +618,34 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                   {initial.categories.map((category) => (
                     <button
-                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-paper p-4 text-left shadow-soft transition hover:-translate-y-1 hover:border-coral hover:shadow-card ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
+                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-paper p-4 text-left shadow-soft transition hover:-translate-y-1 hover:border-coral hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
                       aria-pressed={filters.category === category.id}
                       key={category.id}
-                      onClick={() => {
-                        const selectedCategory =
-                          filters.category === category.id
-                            ? "all"
-                            : category.id;
-                        setFilters({
-                          ...filters,
-                          category: selectedCategory,
-                          serviceType: "all",
-                        });
-                        setDraft({
-                          ...draft,
-                          category: selectedCategory,
-                          serviceType: "all",
-                        });
-                      }}
+                      type="button"
+                      onClick={() => showCategory(category.id)}
                     >
                       <span
                         className={`grid size-12 place-items-center rounded-xl bg-mint text-forest`}
                       >
                         <CategoryIcon category={category.id} size={29} />
                       </span>
-                      <strong>{category.label}</strong>
-                      <ArrowRight size={14} />
+                      <span className="flex items-end justify-between gap-2">
+                        <strong>{category.label}</strong>
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="shrink-0 transition-transform group-hover:translate-x-1"
+                          size={16}
+                        />
+                      </span>
                     </button>
                   ))}
                 </div>
               </section>
-              <section className="pb-16" id="results">
+              <section
+                className="pb-16 outline-none"
+                id="results"
+                tabIndex={-1}
+              >
                 <div className="mb-6 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
                     <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark mb-2">
