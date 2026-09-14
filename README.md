@@ -83,9 +83,10 @@ na sua conta Resend.
 
 ## Mapa e endereço
 
-O formulário usa MapLibre com os tiles gratuitos do OpenFreeMap, sem Google Maps
-e sem chave de API. O cliente pode marcar o local como referência visual, informa
-o endereço completo no campo e confirma a Região Administrativa atendida pelo
+O formulário usa MapLibre com o mapa claro do OpenFreeMap, sem Google Maps e sem
+chave de API. Ao abrir, o navegador solicita a localização do cliente, centraliza
+o mapa e posiciona o pin. O cliente pode ajustar o pin tocando no mapa, informa o
+endereço completo no campo e confirma a Região Administrativa atendida pelo
 profissional. O endereço e a RA são validados no agendamento.
 
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro

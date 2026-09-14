@@ -1,7 +1,9 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+type LocationState = "idle" | "locating" | "located" | "denied";
 
 export function AddressMap({
   address,
@@ -11,10 +13,12 @@ export function AddressMap({
   onAddressChange: (address: string) => void;
 }) {
   const mapRef = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"loading" | "ready" | "unavailable">(
+  const locateRef = useRef<() => void>(() => undefined);
+  const [mapState, setMapState] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
-  const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
+  const [locationState, setLocationState] = useState<LocationState>("idle");
+  const [hasPoint, setHasPoint] = useState(false);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -26,26 +30,55 @@ export function AddressMap({
         if (!active || !mapRef.current) return;
         const map = new Map({
           container: mapRef.current,
-          style: "https://tiles.openfreemap.org/styles/liberty",
+          style: "https://tiles.openfreemap.org/styles/positron",
           center: [-47.882778, -15.793889],
           zoom: 10.5,
         });
-        const markerElement = document.createElement("div");
-        markerElement.className =
-          "grid size-10 place-items-center rounded-full border-4 border-paper bg-coral text-white shadow-soft";
-        markerElement.setAttribute("aria-label", "Local marcado no mapa");
-        markerElement.textContent = "●";
-        const marker = new Marker({ element: markerElement });
-        map.on("click", (event) => {
-          const selected = { lat: event.lngLat.lat, lng: event.lngLat.lng };
+        const marker = new Marker({ color: "#ee7856" });
+        const selectPoint = (selected: { lat: number; lng: number }) => {
           marker.setLngLat([selected.lng, selected.lat]).addTo(map);
-          setPoint(selected);
+          setHasPoint(true);
+        };
+        const locate = () => {
+          if (!navigator.geolocation) {
+            setLocationState("denied");
+            return;
+          }
+          setLocationState("locating");
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+              if (!active) return;
+              const selected = {
+                lat: coords.latitude,
+                lng: coords.longitude,
+              };
+              selectPoint(selected);
+              map.flyTo({ center: [selected.lng, selected.lat], zoom: 16 });
+              setLocationState("located");
+            },
+            () => {
+              if (active) setLocationState("denied");
+            },
+            {
+              enableHighAccuracy: true,
+              timeout: 10_000,
+              maximumAge: 300_000,
+            },
+          );
+        };
+        locateRef.current = locate;
+        map.on("click", (event) => {
+          selectPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng });
+          setLocationState("located");
         });
-        map.on("load", () => setState("ready"));
-        map.on("error", () => setState("unavailable"));
+        map.on("load", () => {
+          setMapState("ready");
+          locate();
+        });
+        map.on("error", () => setMapState("unavailable"));
         destroy = () => map.remove();
       })
-      .catch(() => setState("unavailable"));
+      .catch(() => setMapState("unavailable"));
 
     return () => {
       active = false;
@@ -66,29 +99,46 @@ export function AddressMap({
         placeholder="Quadra, bloco, número e complemento"
         autoComplete="street-address"
       />
-      <div
-        className="relative h-60 overflow-hidden rounded-xl border border-line [&_.maplibregl-canvas]:absolute [&_.maplibregl-canvas]:inset-0 [&_.maplibregl-ctrl-bottom-right]:absolute [&_.maplibregl-ctrl-bottom-right]:bottom-1 [&_.maplibregl-ctrl-bottom-right]:right-1 [&_.maplibregl-ctrl-attrib]:rounded [&_.maplibregl-ctrl-attrib]:bg-paper/90 [&_.maplibregl-ctrl-attrib]:px-1 [&_.maplibregl-ctrl-attrib]:text-[10px] [&_.maplibregl-ctrl-attrib]:text-muted"
-        ref={mapRef}
-      >
-        {state === "loading" && (
-          <span className="grid h-full place-items-center text-sm text-muted">
+      <div className="relative h-64 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] [&_.maplibregl-canvas]:absolute [&_.maplibregl-canvas]:inset-0 [&_.maplibregl-canvas-container]:absolute [&_.maplibregl-canvas-container]:inset-0 [&_.maplibregl-canvas-container]:cursor-grab [&_.maplibregl-marker]:absolute [&_.maplibregl-marker]:left-0 [&_.maplibregl-marker]:top-0 [&_.maplibregl-marker]:will-change-transform [&_.maplibregl-ctrl-bottom-right]:absolute [&_.maplibregl-ctrl-bottom-right]:bottom-1 [&_.maplibregl-ctrl-bottom-right]:right-1 [&_.maplibregl-ctrl-attrib]:rounded [&_.maplibregl-ctrl-attrib]:bg-paper/90 [&_.maplibregl-ctrl-attrib]:px-1 [&_.maplibregl-ctrl-attrib]:text-[10px] [&_.maplibregl-ctrl-attrib]:text-muted">
+        <div className="absolute inset-0" ref={mapRef} />
+        {mapState === "loading" && (
+          <span className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-paper text-sm text-muted">
             Carregando mapa…
           </span>
         )}
-        {state === "unavailable" && (
-          <span className="grid h-full place-items-center px-4 text-center text-sm text-muted">
+        {mapState === "unavailable" && (
+          <span className="absolute inset-0 z-10 grid place-items-center bg-paper px-4 text-center text-sm text-muted">
             O mapa está indisponível. Informe o endereço no campo acima.
           </span>
         )}
+        {mapState === "ready" && (
+          <button
+            className="absolute right-3 top-3 z-10 inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-bold text-forest shadow-soft transition hover:bg-mint disabled:cursor-wait disabled:opacity-70"
+            type="button"
+            disabled={locationState === "locating"}
+            onClick={() => locateRef.current()}
+          >
+            <LocateFixed size={16} />
+            {locationState === "locating"
+              ? "Localizando…"
+              : "Minha localização"}
+          </button>
+        )}
       </div>
-      {point && (
+      {hasPoint && (
         <p className="inline-flex items-start gap-2 rounded-lg bg-mint p-3 text-sm text-forest">
           <MapPin className="mt-0.5 shrink-0" size={16} />
           Local marcado no mapa. Confirme o endereço e a RA antes de agendar.
         </p>
       )}
+      {locationState === "denied" && (
+        <p className="rounded-lg bg-[#fff4d6] p-3 text-xs text-[#8a6510]">
+          Não foi possível acessar sua localização. Autorize a localização no
+          navegador ou toque diretamente no mapa.
+        </p>
+      )}
       <p className="text-xs text-muted">
-        O mapa é uma referência visual. Digite o endereço completo e confirme a
+        Ajuste o pin tocando no mapa. Digite o endereço completo e confirme a
         Região Administrativa.
       </p>
     </div>

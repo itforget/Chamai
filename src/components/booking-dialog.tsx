@@ -291,13 +291,13 @@ export function BookingDialog({
                     placeholder="Como o profissional deve chamar você"
                   />
                 </label>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
-                  Endereço do atendimento
+                <div className="grid gap-1.5 text-sm font-bold text-forest">
+                  <span>Endereço do atendimento</span>
                   <AddressMap
                     address={address}
                     onAddressChange={handleAddressChange}
                   />
-                </label>
+                </div>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
                   Região Administrativa
                   <select
