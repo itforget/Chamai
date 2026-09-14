@@ -1,6 +1,7 @@
 "use client";
 
 import { LocateFixed, MapPin } from "lucide-react";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 
 type LocationState = "idle" | "locating" | "located" | "denied";
@@ -26,14 +27,18 @@ export function AddressMap({
     let destroy: (() => void) | undefined;
 
     void import("maplibre-gl")
-      .then(({ Map, Marker }) => {
+      .then(({ Map, Marker, NavigationControl }) => {
         if (!active || !mapRef.current) return;
         const map = new Map({
           container: mapRef.current,
-          style: "https://tiles.openfreemap.org/styles/positron",
+          style: "https://tiles.openfreemap.org/styles/bright",
           center: [-47.882778, -15.793889],
           zoom: 10.5,
         });
+        map.addControl(
+          new NavigationControl({ showCompass: false }),
+          "bottom-right",
+        );
         const marker = new Marker({ color: "#ee7856" });
         const selectPoint = (selected: { lat: number; lng: number }) => {
           marker.setLngLat([selected.lng, selected.lat]).addTo(map);
@@ -75,7 +80,11 @@ export function AddressMap({
           setMapState("ready");
           locate();
         });
-        map.on("error", () => setMapState("unavailable"));
+        map.on("error", () =>
+          setMapState((current) =>
+            current === "loading" ? "unavailable" : current,
+          ),
+        );
         destroy = () => map.remove();
       })
       .catch(() => setMapState("unavailable"));
@@ -99,7 +108,7 @@ export function AddressMap({
         placeholder="Quadra, bloco, número e complemento"
         autoComplete="street-address"
       />
-      <div className="relative h-64 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] [&_.maplibregl-canvas]:absolute [&_.maplibregl-canvas]:inset-0 [&_.maplibregl-canvas-container]:absolute [&_.maplibregl-canvas-container]:inset-0 [&_.maplibregl-canvas-container]:cursor-grab [&_.maplibregl-marker]:absolute [&_.maplibregl-marker]:left-0 [&_.maplibregl-marker]:top-0 [&_.maplibregl-marker]:will-change-transform [&_.maplibregl-ctrl-bottom-right]:absolute [&_.maplibregl-ctrl-bottom-right]:bottom-1 [&_.maplibregl-ctrl-bottom-right]:right-1 [&_.maplibregl-ctrl-attrib]:rounded [&_.maplibregl-ctrl-attrib]:bg-paper/90 [&_.maplibregl-ctrl-attrib]:px-1 [&_.maplibregl-ctrl-attrib]:text-[10px] [&_.maplibregl-ctrl-attrib]:text-muted">
+      <div className="relative h-72 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] shadow-soft">
         <div className="absolute inset-0" ref={mapRef} />
         {mapState === "loading" && (
           <span className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-paper text-sm text-muted">

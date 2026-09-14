@@ -83,11 +83,13 @@ na sua conta Resend.
 
 ## Mapa e endereço
 
-O formulário usa MapLibre com o mapa claro do OpenFreeMap, sem Google Maps e sem
-chave de API. Ao abrir, o navegador solicita a localização do cliente, centraliza
-o mapa e posiciona o pin. O cliente pode ajustar o pin tocando no mapa, informa o
-endereço completo no campo e confirma a Região Administrativa atendida pelo
-profissional. O endereço e a RA são validados no agendamento.
+O formulário usa MapLibre com o estilo `bright` do OpenFreeMap, sem Google Maps e
+sem chave de API. O CSS técnico oficial do MapLibre posiciona o canvas, os
+controles e o marcador; os componentes visuais do Chamaí continuam em Tailwind.
+Ao abrir, o navegador solicita a localização do cliente, centraliza o mapa e
+posiciona o pin. O cliente pode ajustar o pin tocando no mapa, informa o endereço
+completo no campo e confirma a Região Administrativa atendida pelo profissional.
+O endereço e a RA são validados no agendamento.
 
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
