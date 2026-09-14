@@ -757,9 +757,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <div className="flex items-start justify-between gap-3">
                           <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest size-14">
                             {pro.initials}
-                            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-coral text-white">
-                              <CategoryIcon category={pro.category} size={13} />
-                            </span>
                           </div>
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f0e9] px-2 py-1 text-xs font-bold text-[#3e6559]">
                             <span />
