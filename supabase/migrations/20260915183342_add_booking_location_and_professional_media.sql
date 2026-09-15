@@ -190,7 +190,7 @@ begin
   if char_length(trim(p_first_name)) not between 2 and 50
     or char_length(trim(p_last_name)) not between 2 and 80
     or p_birth_date not between current_date - interval '100 years' and current_date - interval '18 years'
-    or trim(p_phone) !~ '^\\d{10,11}$'
+    or trim(p_phone) !~ '^[0-9]{10,11}$'
     or char_length(trim(p_name)) not between 3 and 80
     or coalesce(cardinality(p_neighborhoods), 0) < 1
     or cardinality(p_neighborhoods) <> (select count(distinct region_name) from unnest(p_neighborhoods) region_name)

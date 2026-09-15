@@ -38,6 +38,8 @@ function readableError(message: string): string {
     return "Sua galeria já tem o limite de 6 fotos.";
   if (message.includes("INVALID_MEDIA_PATH"))
     return "Não foi possível validar o arquivo enviado.";
+  if (message.includes("INVALID_PROFESSIONAL_DATA"))
+    return "Confira nome, celular, data de nascimento e regiões atendidas.";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))

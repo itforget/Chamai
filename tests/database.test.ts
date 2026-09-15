@@ -85,6 +85,38 @@ afterAll(async () => {
 });
 
 describe("agenda no PostgreSQL", () => {
+  it("atualiza os dados pessoais do profissional com um celular válido", async () => {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      professionalUser,
+    ]);
+    await db.query(
+      "select public.save_professional_profile($1, $2, $3::date, $4, $5, $6::text[])",
+      [
+        "Ana",
+        "Profissional",
+        "1990-03-12",
+        "61988887777",
+        "Ana de Teste",
+        ["Plano Piloto", "Água Quente"],
+      ],
+    );
+    const profile = await db.query<{
+      first_name: string;
+      last_name: string;
+      birth_date: string;
+      phone: string;
+    }>(
+      "select first_name, last_name, birth_date::text, phone from public.user_profiles where id = $1",
+      [professionalUser],
+    );
+    expect(profile.rows[0]).toEqual({
+      first_name: "Ana",
+      last_name: "Profissional",
+      birth_date: "1990-03-12",
+      phone: "61988887777",
+    });
+  });
+
   it("transforma uma conta comum em profissional no mesmo login", async () => {
     const result = await db.query<{ total: number }>(
       "select count(*)::integer total from public.weekly_schedules where professional_id = $1",
