@@ -83,9 +83,10 @@ na sua conta Resend.
 
 ## Expiração de reservas
 
-O arquivo `vercel.json` executa a cada 15 minutos a rota que expira reservas
-pendentes há mais de 30 minutos. Em produção, configure `CRON_SECRET` com um
-valor aleatório e mantenha `SUPABASE_SERVICE_ROLE_KEY` apenas no servidor.
+O Supabase Cron executa a cada 15 minutos a função que expira reservas pendentes
+há mais de 30 minutos. Ative a extensão `pg_cron` em **Supabase → Integrations →
+Cron** antes de aplicar a migration correspondente. Não é necessário configurar
+`CRON_SECRET` nem usar a Vercel Pro.
 
 ## Mapa e endereço
 

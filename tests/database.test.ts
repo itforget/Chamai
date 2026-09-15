@@ -23,6 +23,7 @@ beforeAll(async () => {
     create role anon nologin;
     create role authenticated nologin;
     create schema auth;
+    create schema cron;
     create schema extensions;
     create schema storage;
     create table storage.buckets (
@@ -48,6 +49,8 @@ beforeAll(async () => {
       ('${customerUser}', 'cliente@example.com');
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function cron.schedule(text, text, text) returns bigint language sql as
+      $$ select 1::bigint $$;
   `);
   const migrationsDirectory = new URL(
     "../supabase/migrations/",
