@@ -33,3 +33,4 @@ supabase/.branches/
 Thumbs.db
 .idea/
 .vscode/
+.agents/

@@ -421,7 +421,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] items-center gap-10 lg:grid-cols-2">
                 <div className="relative z-10 max-w-2xl">
                   <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-                    <span /> MAIS TEMPO PARA O QUE IMPORTA
+                    <span className="size-1.5 rounded-full bg-coral motion-safe:animate-pulse" />{" "}
+                    MAIS TEMPO PARA O QUE IMPORTA
                   </span>
                   <h1>
                     Sua casa em boas mãos.
@@ -448,10 +449,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   className="relative hidden min-h-90 lg:block"
                   aria-hidden="true"
                 >
-                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25" />
-                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25" />
-                  <div className="absolute bottom-3 right-6 h-40 w-[105px] rotate-[26deg] rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
-                  <div className="absolute left-4 top-[46px] h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
+                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
+                  <div className="absolute bottom-3 right-6 h-40 w-[105px] rotate-[26deg] rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
+                  <div className="absolute left-4 top-[46px] h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
                   <div className="absolute bottom-[43px] left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
                     <div className="mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
                     <div className="relative h-[178px] w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
@@ -484,10 +485,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </div>
                   </div>
                   <Sparkles
-                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral"
+                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral motion-safe:animate-pulse"
                     size={30}
                   />
-                  <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun" />
+                  <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun motion-safe:animate-ping" />
                 </div>
               </div>
               <form
