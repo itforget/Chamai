@@ -556,35 +556,41 @@ export function ProfessionalView({
               <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
                 <CircleCheckBig size={19} />
               </span>
-              <div>
-                <strong>{metrics.attendedLast30Days}</strong>
-                <span>atendimentos concluídos</span>
+              <div className="grid gap-1.5">
+                <strong className="font-display text-2xl leading-none text-forest">
+                  {metrics.attendedLast30Days}
+                </strong>
+                <span className="text-sm leading-snug text-muted">
+                  atendimentos concluídos
+                </span>
               </div>
             </article>
             <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
                 <BarChart3 size={19} />
               </span>
-              <div>
-                <strong>
+              <div className="grid gap-1.5">
+                <strong className="font-display text-2xl leading-none text-forest">
                   {metrics.completionRate === null
                     ? '—'
                     : `${metrics.completionRate}%`}
                 </strong>
-                <span>taxa de conclusão</span>
+                <span className="text-sm leading-snug text-muted">
+                  taxa de conclusão
+                </span>
               </div>
             </article>
             <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
               <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
                 <Star size={19} />
               </span>
-              <div>
-                <strong>
+              <div className="grid gap-1.5">
+                <strong className="font-display text-2xl leading-none text-forest">
                   {metrics.averageRating === null
                     ? '—'
                     : metrics.averageRating.toFixed(1)}
                 </strong>
-                <span>
+                <span className="text-sm leading-snug text-muted">
                   avaliação média · {metrics.reviewsLast30Days} avaliações
                 </span>
               </div>
@@ -593,11 +599,13 @@ export function ProfessionalView({
               <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
                 <Timer size={19} />
               </span>
-              <div>
-                <strong>
+              <div className="grid gap-1.5">
+                <strong className="font-display text-2xl leading-none text-forest">
                   {durationMetric(metrics.averageDurationMinutes)}
                 </strong>
-                <span>duração média agendada</span>
+                <span className="text-sm leading-snug text-muted">
+                  duração média agendada
+                </span>
               </div>
             </article>
           </div>
