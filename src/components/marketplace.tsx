@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -56,21 +56,82 @@ type SearchFilters = {
   query: string;
 };
 
+type MarketplaceView = "explore" | "bookings" | "professional";
+type MarketplaceUrlState = {
+  view: MarketplaceView;
+  filters: SearchFilters;
+  sort: "recommended" | "price" | "earliest";
+  maxPrice: number | null;
+  filterPanel: boolean;
+};
+
 export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const router = useRouter();
-  const [view, setView] = useState<"explore" | "bookings" | "professional">(
-    "explore",
+  const readUrlState = useCallback((): MarketplaceUrlState => {
+    const defaults: SearchFilters = {
+      category: "all",
+      serviceType: "all",
+      neighborhood: "all",
+      day: addDays(localDate(), 1),
+      time: "any",
+      query: "",
+    };
+    if (typeof window === "undefined") {
+      return {
+        view: "explore",
+        filters: defaults,
+        sort: "recommended",
+        maxPrice: null,
+        filterPanel: false,
+      };
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get("category");
+    const serviceType = params.get("service");
+    const neighborhood = params.get("neighborhood");
+    const day = params.get("day");
+    const time = params.get("time");
+    const query = params.get("q") || "";
+    const view = params.get("view");
+    const sort = params.get("sort");
+    const maxPrice = Number(params.get("maxPrice"));
+
+    const filters: SearchFilters = {
+      category: initial.categories.some((item) => item.id === category)
+        ? (category as Category)
+        : defaults.category,
+      serviceType: initial.serviceGroups
+        .flatMap((group) => group.services)
+        .some((item) => item.id === serviceType)
+        ? (serviceType as ServiceType)
+        : defaults.serviceType,
+      neighborhood: initial.neighborhoods.includes(neighborhood || "")
+        ? neighborhood || "all"
+        : defaults.neighborhood,
+      day: day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : defaults.day,
+      time: time && /^\d{2}:\d{2}$/.test(time) ? time : defaults.time,
+      query,
+    };
+
+    return {
+      view: view === "bookings" || view === "professional" ? view : "explore",
+      filters,
+      sort: sort === "price" || sort === "earliest" ? sort : "recommended",
+      maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
+      filterPanel:
+        params.get("filters") === "1" || Boolean(query) || maxPrice > 0,
+    };
+  }, [initial.categories, initial.neighborhoods, initial.serviceGroups]);
+  const [initialUrlState] = useState(readUrlState);
+  const [view, setView] = useState<MarketplaceView>(initialUrlState.view);
+  const [filters, setFilters] = useState<SearchFilters>(
+    initialUrlState.filters,
   );
-  const [filters, setFilters] = useState<SearchFilters>(() => ({
-    category: "all",
-    serviceType: "all",
-    neighborhood: "all",
-    day: addDays(localDate(), 1),
-    time: "any",
-    query: "",
-  }));
-  const [draft, setDraft] = useState(filters);
-  const [sort, setSort] = useState("recommended");
+  const [draft, setDraft] = useState(initialUrlState.filters);
+  const [sort, setSort] = useState<MarketplaceUrlState["sort"]>(
+    initialUrlState.sort,
+  );
   const [selected, setSelected] = useState<{
     pro: Professional;
     slot?: string;
@@ -81,8 +142,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [help, setHelp] = useState(false);
-  const [maxPrice, setMaxPrice] = useState<number | null>(null);
-  const [filterPanel, setFilterPanel] = useState(false);
+  const [maxPrice, setMaxPrice] = useState<number | null>(
+    initialUrlState.maxPrice,
+  );
+  const [filterPanel, setFilterPanel] = useState(initialUrlState.filterPanel);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -109,8 +172,41 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   );
   const hasProfessionalProfile = Boolean(initial.viewer?.professionalId);
 
+  const buildMarketplaceUrl = useCallback((state: MarketplaceUrlState) => {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    [
+      "view",
+      "category",
+      "service",
+      "neighborhood",
+      "day",
+      "time",
+      "q",
+      "sort",
+      "maxPrice",
+      "filters",
+    ].forEach((key) => params.delete(key));
+
+    if (state.view !== "explore") params.set("view", state.view);
+    if (state.filters.category !== "all")
+      params.set("category", state.filters.category);
+    if (state.filters.serviceType !== "all")
+      params.set("service", state.filters.serviceType);
+    if (state.filters.neighborhood !== "all")
+      params.set("neighborhood", state.filters.neighborhood);
+    if (state.filters.day !== addDays(localDate(), 1))
+      params.set("day", state.filters.day);
+    if (state.filters.time !== "any") params.set("time", state.filters.time);
+    if (state.filters.query) params.set("q", state.filters.query);
+    if (state.sort !== "recommended") params.set("sort", state.sort);
+    if (state.maxPrice !== null) params.set("maxPrice", String(state.maxPrice));
+    if (state.filterPanel) params.set("filters", "1");
+    return `${url.pathname}${url.search}${url.hash}`;
+  }, []);
+
   function openProfessional() {
-    if (hasProfessionalProfile) setView("professional");
+    if (hasProfessionalProfile) navigate("professional");
     else setProfessionalRegistration(true);
   }
 
@@ -188,13 +284,48 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("professional") !== "1" || !initial.viewer) return;
-    window.history.replaceState({}, "", window.location.pathname);
+    params.delete("professional");
+    const search = params.toString();
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${search ? `?${search}` : ""}`,
+    );
     const timeout = window.setTimeout(() => {
       if (hasProfessionalProfile) setView("professional");
       else setProfessionalRegistration(true);
     }, 0);
     return () => window.clearTimeout(timeout);
   }, [hasProfessionalProfile, initial.viewer]);
+
+  useEffect(() => {
+    const nextUrl = buildMarketplaceUrl({
+      view,
+      filters,
+      sort,
+      maxPrice,
+      filterPanel,
+    });
+    if (
+      `${window.location.pathname}${window.location.search}${window.location.hash}` !==
+      nextUrl
+    )
+      window.history.replaceState({}, "", nextUrl);
+  }, [buildMarketplaceUrl, filterPanel, filters, maxPrice, sort, view]);
+
+  useEffect(() => {
+    const restoreUrlState = () => {
+      const next = readUrlState();
+      setView(next.view);
+      setFilters(next.filters);
+      setDraft(next.filters);
+      setSort(next.sort);
+      setMaxPrice(next.maxPrice);
+      setFilterPanel(next.filterPanel);
+    };
+    window.addEventListener("popstate", restoreUrlState);
+    return () => window.removeEventListener("popstate", restoreUrlState);
+  }, [readUrlState]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -243,9 +374,31 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           : b.pro.rating - a.pro.rating,
     );
   const refresh = () => router.refresh();
+  function navigate(nextView: MarketplaceView) {
+    const nextUrl = buildMarketplaceUrl({
+      view: nextView,
+      filters,
+      sort,
+      maxPrice,
+      filterPanel,
+    });
+    if (
+      `${window.location.pathname}${window.location.search}${window.location.hash}` !==
+      nextUrl
+    )
+      window.history.pushState({}, "", nextUrl);
+    setView(nextView);
+    setAccountOpen(false);
+  }
+
   function explore() {
-    setView("explore");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("explore");
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
   }
 
   function showCategory(category: Category | "all") {
@@ -292,12 +445,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             <button
               className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "explore" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
               onClick={explore}
+              aria-current={view === "explore" ? "page" : undefined}
             >
               Encontrar serviços
             </button>
             <button
               className={`border-b-2 px-1 py-3 text-sm font-bold ${view === "bookings" ? "border-coral text-coral-dark" : "border-transparent text-forest"}`}
-              onClick={() => setView("bookings")}
+              onClick={() => navigate("bookings")}
+              aria-current={view === "bookings" ? "page" : undefined}
             >
               Meus agendamentos
             </button>
@@ -327,7 +482,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3"
                   aria-label={`Abrir menu da conta de ${initial.viewer.name}`}
                   aria-controls="account-menu-popover"
-                  aria-haspopup="menu"
                   aria-expanded={accountOpen}
                   onClick={() => setAccountOpen((open) => !open)}
                 >
@@ -339,7 +493,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   <div
                     className="absolute right-0 top-[calc(100%+10px)] z-50 grid min-w-60 gap-1 rounded-xl border border-line bg-paper p-2 shadow-card"
                     id="account-menu-popover"
-                    role="menu"
+                    aria-label="Ações da conta"
                   >
                     <div className="grid gap-0.5 px-3 py-2 text-sm">
                       <strong>{initial.viewer.name}</strong>
@@ -347,10 +501,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     </div>
                     <button
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
-                      role="menuitem"
                       onClick={() => {
-                        setView("bookings");
-                        setAccountOpen(false);
+                        navigate("bookings");
                       }}
                     >
                       <CalendarCheck2 size={16} />
@@ -359,10 +511,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     {hasProfessionalProfile && (
                       <button
                         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
-                        role="menuitem"
                         onClick={() => {
-                          setView("professional");
-                          setAccountOpen(false);
+                          navigate("professional");
                         }}
                       >
                         <Sparkles size={16} />
@@ -372,7 +522,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                     <span className="my-1 h-px bg-line" />
                     <button
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
-                      role="menuitem"
                       onClick={async () => {
                         setAccountOpen(false);
                         await signOut();
@@ -420,9 +569,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             <section className="relative overflow-hidden bg-forest py-16 text-white md:py-20">
               <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] items-center gap-10 lg:grid-cols-2">
                 <div className="relative z-10 max-w-2xl">
-                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
+                  <span className="flex items-center gap-2 text-sm font-bold text-coral-dark">
                     <span className="size-1.5 rounded-full bg-coral motion-safe:animate-pulse" />{" "}
-                    MAIS TEMPO PARA O QUE IMPORTA
+                    Mais tempo para o que importa
                   </span>
                   <h1>
                     Sua casa em boas mãos.
@@ -507,8 +656,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r lg:col-span-2">
                   <Search size={20} />
                   <span>
-                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
-                      DO QUE VOCÊ PRECISA?
+                    <span className="text-xs font-bold text-muted">
+                      Do que você precisa?
                     </span>
                     <ServiceSelect
                       aria-label="Tipo de serviço"
@@ -529,9 +678,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
                   <MapPin size={20} />
                   <span>
-                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
-                      ONDE?
-                    </span>
+                    <span className="text-xs font-bold text-muted">Onde?</span>
                     <select
                       className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
                       aria-label="Região Administrativa do atendimento"
@@ -554,8 +701,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
                   <CalendarDays size={20} />
                   <span>
-                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
-                      QUAL DIA?
+                    <span className="text-xs font-bold text-muted">
+                      Qual dia?
                     </span>
                     <input
                       className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
@@ -574,8 +721,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r ">
                   <Clock3 size={20} />
                   <span>
-                    <span className="text-[.62rem] font-extrabold tracking-[.1em] text-muted">
-                      HORÁRIO
+                    <span className="text-xs font-bold text-muted">
+                      Horário
                     </span>
                     <select
                       className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
@@ -623,7 +770,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                   {initial.categories.map((category) => (
                     <button
-                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-paper p-4 text-left shadow-soft transition hover:-translate-y-1 hover:border-coral hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
+                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-cream-2 p-4 text-left transition hover:-translate-y-1 hover:border-coral hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
                       aria-pressed={filters.category === category.id}
                       key={category.id}
                       type="button"
@@ -647,14 +794,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 </div>
               </section>
               <section
-                className="pb-16 outline-none"
+                className="scroll-mt-24 pb-16"
                 id="results"
                 tabIndex={-1}
               >
                 <div className="mb-6 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
-                    <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark mb-2">
-                      <MapPin size={13} /> BRASÍLIA, DF
+                    <span className="mb-2 flex items-center gap-2 text-sm font-bold text-coral-dark">
+                      <MapPin size={13} /> Em Brasília, DF
                     </span>
                     <h2>Gente boa, perto de você.</h2>
                     <p>
@@ -691,7 +838,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       <select
                         className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 sm:w-45"
                         value={sort}
-                        onChange={(e) => setSort(e.target.value)}
+                        onChange={(e) =>
+                          setSort(e.target.value as MarketplaceUrlState["sort"])
+                        }
                       >
                         <option value="recommended">Melhor avaliação</option>
                         <option value="price">Menor preço</option>
@@ -914,8 +1063,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
               </section>
               <section className="mb-7 grid min-h-37 items-center gap-5 rounded-[17px] bg-forest px-8 py-7 text-white lg:grid-cols-[1.1fr_1fr_auto_1fr_auto_1.2fr]">
                 <div>
-                  <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-[#efad91]">
-                    SIMPLES ASSIM
+                  <span className="flex items-center gap-2 text-sm font-bold text-[#efad91]">
+                    Como funciona
                   </span>
                   <h2 className="mt-2 text-[1.7rem] leading-[1.1]">
                     Precisou?
@@ -1104,13 +1253,15 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         <button
           className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "explore" ? "text-coral-dark" : "text-muted"}`}
           onClick={explore}
+          aria-current={view === "explore" ? "page" : undefined}
         >
           <Search size={21} />
           Explorar
         </button>
         <button
           className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "bookings" ? "text-coral-dark" : "text-muted"}`}
-          onClick={() => setView("bookings")}
+          onClick={() => navigate("bookings")}
+          aria-current={view === "bookings" ? "page" : undefined}
         >
           <CalendarDays size={21} />
           Agenda
@@ -1118,6 +1269,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
         <button
           className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "professional" ? "text-coral-dark" : "text-muted"}`}
           onClick={openProfessional}
+          aria-current={view === "professional" ? "page" : undefined}
         >
           <UserRound size={21} />
           Profissional
@@ -1138,7 +1290,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           onAuth={openAuth}
           onBooked={() => {
             setSelected(null);
-            setView("bookings");
+            navigate("bookings");
             router.refresh();
           }}
         />
@@ -1170,7 +1322,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           }}
           onSuccess={() => {
             setProfessionalRegistration(false);
-            setView("professional");
+            navigate("professional");
             router.refresh();
           }}
         />

@@ -20,6 +20,8 @@ export type AddressSelection = {
 const mapStyle =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
   "https://tiles.openfreemap.org/styles/bright";
+const brasiliaCenter: [number, number] = [-47.882778, -15.793889];
+const brasiliaZoom = 12;
 
 function normalize(value: string) {
   return value
@@ -104,6 +106,10 @@ export function AddressMap({
   const [locationState, setLocationState] = useState<LocationState>("idle");
   const [lookupState, setLookupState] = useState<LookupState>("idle");
   const [details, setDetails] = useState<AddressDetails | null>(null);
+  const [manualAddress, setManualAddress] = useState("");
+  const [manualRegion, setManualRegion] = useState("");
+  const [manualSelection, setManualSelection] =
+    useState<AddressSelection | null>(null);
 
   useEffect(() => {
     onAddressSelectRef.current = onAddressSelect;
@@ -128,8 +134,8 @@ export function AddressMap({
         const map = new Map({
           container: mapElement,
           style: mapStyle,
-          center: [-47.882778, -15.793889],
-          zoom: 12,
+          center: brasiliaCenter,
+          zoom: brasiliaZoom,
         });
         map.addControl(
           new NavigationControl({ showCompass: false }),
@@ -142,6 +148,7 @@ export function AddressMap({
           window.clearTimeout(lookupTimer);
           requestController?.abort();
           setDetails(null);
+          setManualSelection(null);
           setLookupState("loading");
           onAddressSelectRef.current(null);
         };
@@ -192,7 +199,7 @@ export function AddressMap({
           map.flyTo({
             center: [position.lng, position.lat],
             zoom: 17,
-            essential: true,
+            essential: false,
           });
         };
 
@@ -225,7 +232,6 @@ export function AddressMap({
           isReady = true;
           setMapState("ready");
           window.requestAnimationFrame(() => map.resize());
-          locate();
         };
         map.on("movestart", beginSelection);
         map.on("click", (event) => {
@@ -271,8 +277,11 @@ export function AddressMap({
   }, []);
 
   const regionIsServed = Boolean(
-    details?.region && servedRegions.includes(details.region),
+    (manualSelection?.region || details?.region) &&
+    servedRegions.includes(manualSelection?.region || details?.region || ""),
   );
+  const selectedAddress = manualSelection?.address || details?.formattedAddress;
+  const selectedRegion = manualSelection?.region || details?.region;
   const displayValue = (value?: string) => {
     if (value) return value;
     if (mapState === "unavailable") return "Indisponível";
@@ -281,18 +290,32 @@ export function AddressMap({
     return "Marque o local no mapa";
   };
 
+  function selectManualAddress() {
+    const address = manualAddress.trim();
+    if (!address || !manualRegion) return;
+    const selection = { address, region: manualRegion };
+    setDetails(null);
+    setLookupState("idle");
+    setManualSelection(selection);
+    onAddressSelect(selection);
+  }
+
   return (
     <div className="grid gap-4">
       <div className="rounded-xl bg-cream p-3 text-sm text-forest">
         <strong>1. Posicione o pin na sua residência</strong>
         <p className="mt-1 font-normal text-muted">
-          Arraste o mapa ou toque no local exato. O endereço será preenchido
-          automaticamente.
+          O mapa abre em Brasília, DF. Arraste-o ou toque no local exato para
+          preencher o endereço automaticamente.
         </p>
       </div>
 
       <div className="relative h-80 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] shadow-soft">
-        <div className="h-full w-full" ref={mapRef} />
+        <div
+          aria-label="Mapa de Brasília, Distrito Federal. Use os controles do mapa ou informe o endereço manualmente abaixo."
+          className="h-full w-full"
+          ref={mapRef}
+        />
         {mapState === "loading" && (
           <span className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-paper text-sm text-muted">
             Carregando mapa…
@@ -353,7 +376,7 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={displayValue(details?.formattedAddress)}
+            value={displayValue(selectedAddress)}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -361,7 +384,11 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={displayValue(details?.street)}
+            value={
+              manualSelection
+                ? "Informado manualmente"
+                : displayValue(details?.street)
+            }
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -369,7 +396,7 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={displayValue(details?.number)}
+            value={manualSelection ? "—" : displayValue(details?.number)}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -377,7 +404,11 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={displayValue(details?.district)}
+            value={
+              manualSelection
+                ? manualSelection.region
+                : displayValue(details?.district)
+            }
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -386,9 +417,11 @@ export function AddressMap({
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
             value={
-              details
-                ? `${details.city}/${details.state}`
-                : displayValue(undefined)
+              manualSelection
+                ? "Brasília/DF"
+                : details
+                  ? `${details.city}/${details.state}`
+                  : displayValue(undefined)
             }
           />
         </label>
@@ -397,7 +430,7 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={displayValue(details?.postalCode)}
+            value={manualSelection ? "—" : displayValue(details?.postalCode)}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -405,22 +438,58 @@ export function AddressMap({
           <input
             className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
             readOnly
-            value={
-              details
-                ? details.region || "Não identificada"
-                : displayValue(undefined)
-            }
+            value={selectedRegion ? selectedRegion : displayValue(undefined)}
           />
         </label>
       </div>
 
-      {details?.region && regionIsServed && (
+      <details className="rounded-xl border border-line bg-cream-2 p-4">
+        <summary className="cursor-pointer font-bold text-forest">
+          Não consegue usar o mapa?
+        </summary>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
+            Endereço do atendimento
+            <input
+              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+              onChange={(event) => setManualAddress(event.target.value)}
+              placeholder="Ex.: Quadra 302, bloco B, apartamento 104"
+              value={manualAddress}
+            />
+          </label>
+          <label className="grid gap-1.5 text-sm font-bold text-forest">
+            Região Administrativa
+            <select
+              className="min-h-11 rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+              onChange={(event) => setManualRegion(event.target.value)}
+              value={manualRegion}
+            >
+              <option value="">Selecione a região</option>
+              {servedRegions.map((region) => (
+                <option key={region} value={region}>
+                  {region}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-4 py-2.5 text-sm font-bold text-white transition hover:bg-forest-2 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={!manualAddress.trim() || !manualRegion}
+            onClick={selectManualAddress}
+            type="button"
+          >
+            Usar este endereço
+          </button>
+        </div>
+      </details>
+
+      {selectedAddress && selectedRegion && regionIsServed && (
         <p className="inline-flex items-start gap-2 rounded-lg bg-mint p-3 text-sm text-forest">
           <MapPin className="mt-0.5 shrink-0" size={16} />
           Endereço dentro da área atendida pelo profissional.
         </p>
       )}
-      {details && !regionIsServed && (
+      {selectedAddress && !regionIsServed && (
         <p className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]">
           Este profissional não atende a Região Administrativa do local marcado.
           Escolha outro profissional ou ajuste o pin.

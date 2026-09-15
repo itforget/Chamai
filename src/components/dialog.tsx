@@ -29,7 +29,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`m-auto max-h-[min(860px,calc(100dvh-32px))] w-[min(520px,calc(100%-30px))] overflow-auto rounded-[18px] border-0 bg-paper p-0 text-ink shadow-[0_35px_90px_rgba(11,38,30,.30)] backdrop:bg-[rgba(15,39,32,.60)] backdrop:backdrop-blur-[3px] ${wide ? "w-[min(650px,calc(100%-30px))]" : ""}`}
+      className={`m-auto max-h-[min(860px,calc(100dvh-32px))] w-[min(520px,calc(100%-30px))] overflow-auto overscroll-contain rounded-[18px] border-0 bg-paper p-0 text-ink shadow-[0_35px_90px_rgba(11,38,30,.30)] backdrop:bg-[rgba(15,39,32,.60)] backdrop:backdrop-blur-[3px] ${wide ? "w-[min(650px,calc(100%-30px))]" : ""}`}
       aria-labelledby="dialog-title"
       onCancel={onClose}
       onClick={(e) => {
