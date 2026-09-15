@@ -61,7 +61,7 @@ export function availableSlots(
     for (
       let minute = window.start;
       minute + pro.duration <= window.end;
-      minute += 30
+      minute += pro.duration
     ) {
       const start = atMinute(day, minute).getTime();
       const endWithTravel = start + (pro.duration + pro.buffer) * 60_000;

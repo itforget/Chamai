@@ -11,6 +11,15 @@ type LookupState = "idle" | "loading" | "ready" | "not-found";
 type AddressDetails = Omit<ReverseGeocodeResult, "regionCandidates"> & {
   region: string;
 };
+type AddressFields = {
+  address: string;
+  street: string;
+  number: string;
+  district: string;
+  cityState: string;
+  postalCode: string;
+  region: string;
+};
 
 export type AddressSelection = {
   address: string;
@@ -22,6 +31,15 @@ const mapStyle =
   "https://tiles.openfreemap.org/styles/bright";
 const brasiliaCenter: [number, number] = [-47.882778, -15.793889];
 const brasiliaZoom = 12;
+const emptyAddressFields: AddressFields = {
+  address: "",
+  street: "",
+  number: "",
+  district: "",
+  cityState: "",
+  postalCode: "",
+  region: "",
+};
 
 function normalize(value: string) {
   return value
@@ -89,6 +107,31 @@ function addressDetails(
   };
 }
 
+function fieldsFromAddressDetails(details: AddressDetails): AddressFields {
+  return {
+    address: details.formattedAddress,
+    street: details.street,
+    number: details.number,
+    district: details.district,
+    cityState: `${details.city}/${details.state}`,
+    postalCode: details.postalCode,
+    region: details.region,
+  };
+}
+
+function composeAddress(fields: AddressFields) {
+  return [
+    fields.street,
+    fields.number,
+    fields.district,
+    fields.cityState,
+    fields.postalCode,
+  ]
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function AddressMap({
   regions,
   servedRegions,
@@ -105,11 +148,8 @@ export function AddressMap({
   const [mapState, setMapState] = useState<MapState>("loading");
   const [locationState, setLocationState] = useState<LocationState>("idle");
   const [lookupState, setLookupState] = useState<LookupState>("idle");
-  const [details, setDetails] = useState<AddressDetails | null>(null);
-  const [manualAddress, setManualAddress] = useState("");
-  const [manualRegion, setManualRegion] = useState("");
-  const [manualSelection, setManualSelection] =
-    useState<AddressSelection | null>(null);
+  const [addressFields, setAddressFields] =
+    useState<AddressFields>(emptyAddressFields);
 
   useEffect(() => {
     onAddressSelectRef.current = onAddressSelect;
@@ -147,8 +187,7 @@ export function AddressMap({
           requestSequence += 1;
           window.clearTimeout(lookupTimer);
           requestController?.abort();
-          setDetails(null);
-          setManualSelection(null);
+          setAddressFields(emptyAddressFields);
           setLookupState("loading");
           onAddressSelectRef.current(null);
         };
@@ -174,11 +213,12 @@ export function AddressMap({
             const result = (await response.json()) as ReverseGeocodeResult;
             if (!active || sequence !== requestSequence) return;
             const nextDetails = addressDetails(result, regionsRef.current);
-            setDetails(nextDetails);
+            const fields = fieldsFromAddressDetails(nextDetails);
+            setAddressFields(fields);
             setLookupState("ready");
             onAddressSelectRef.current({
-              address: nextDetails.formattedAddress,
-              region: nextDetails.region,
+              address: fields.address,
+              region: fields.region,
             });
           } catch (error) {
             if (
@@ -188,7 +228,7 @@ export function AddressMap({
             ) {
               return;
             }
-            setDetails(null);
+            setAddressFields(emptyAddressFields);
             setLookupState("not-found");
             onAddressSelectRef.current(null);
           }
@@ -277,27 +317,26 @@ export function AddressMap({
   }, []);
 
   const regionIsServed = Boolean(
-    (manualSelection?.region || details?.region) &&
-    servedRegions.includes(manualSelection?.region || details?.region || ""),
+    addressFields.region && servedRegions.includes(addressFields.region),
   );
-  const selectedAddress = manualSelection?.address || details?.formattedAddress;
-  const selectedRegion = manualSelection?.region || details?.region;
-  const displayValue = (value?: string) => {
-    if (value) return value;
+  const emptyFieldPlaceholder = () => {
     if (mapState === "unavailable") return "Indisponível";
     if (lookupState === "loading") return "Buscando…";
     if (lookupState === "not-found") return "Não identificado";
     return "Marque o local no mapa";
   };
 
-  function selectManualAddress() {
-    const address = manualAddress.trim();
-    if (!address || !manualRegion) return;
-    const selection = { address, region: manualRegion };
-    setDetails(null);
-    setLookupState("idle");
-    setManualSelection(selection);
-    onAddressSelect(selection);
+  function updateAddressField(field: keyof AddressFields, value: string) {
+    setAddressFields((current) => {
+      const next = { ...current, [field]: value };
+      if (field !== "address") next.address = composeAddress(next);
+      const address = next.address.trim();
+      const region = next.region.trim();
+      onAddressSelectRef.current(
+        address && region ? { address, region } : null,
+      );
+      return next;
+    });
   }
 
   return (
@@ -312,7 +351,7 @@ export function AddressMap({
 
       <div className="relative h-80 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] shadow-soft">
         <div
-          aria-label="Mapa de Brasília, Distrito Federal. Use os controles do mapa ou informe o endereço manualmente abaixo."
+          aria-label="Mapa de Brasília, Distrito Federal. Use os controles do mapa para preencher os campos de endereço."
           className="h-full w-full"
           ref={mapRef}
         />
@@ -372,124 +411,91 @@ export function AddressMap({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
-          Endereço encontrado
+          Endereço
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={displayValue(selectedAddress)}
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("address", event.target.value)
+            }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.address}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Logradouro
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={
-              manualSelection
-                ? "Informado manualmente"
-                : displayValue(details?.street)
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("street", event.target.value)
             }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.street}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Número
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={manualSelection ? "—" : displayValue(details?.number)}
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("number", event.target.value)
+            }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.number}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Bairro
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={
-              manualSelection
-                ? manualSelection.region
-                : displayValue(details?.district)
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("district", event.target.value)
             }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.district}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Cidade/UF
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={
-              manualSelection
-                ? "Brasília/DF"
-                : details
-                  ? `${details.city}/${details.state}`
-                  : displayValue(undefined)
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("cityState", event.target.value)
             }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.cityState}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           CEP
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={manualSelection ? "—" : displayValue(details?.postalCode)}
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("postalCode", event.target.value)
+            }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.postalCode}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
           Região Administrativa
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-cream-2 px-3 py-2.5 font-normal text-ink outline-none"
-            readOnly
-            value={selectedRegion ? selectedRegion : displayValue(undefined)}
+            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            onChange={(event) =>
+              updateAddressField("region", event.target.value)
+            }
+            placeholder={emptyFieldPlaceholder()}
+            value={addressFields.region}
           />
         </label>
       </div>
 
-      <details className="rounded-xl border border-line bg-cream-2 p-4">
-        <summary className="cursor-pointer font-bold text-forest">
-          Não consegue usar o mapa?
-        </summary>
-        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
-            Endereço do atendimento
-            <input
-              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-              onChange={(event) => setManualAddress(event.target.value)}
-              placeholder="Ex.: Quadra 302, bloco B, apartamento 104"
-              value={manualAddress}
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
-            Região Administrativa
-            <select
-              className="min-h-11 rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-              onChange={(event) => setManualRegion(event.target.value)}
-              value={manualRegion}
-            >
-              <option value="">Selecione a região</option>
-              {servedRegions.map((region) => (
-                <option key={region} value={region}>
-                  {region}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-4 py-2.5 text-sm font-bold text-white transition hover:bg-forest-2 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={!manualAddress.trim() || !manualRegion}
-            onClick={selectManualAddress}
-            type="button"
-          >
-            Usar este endereço
-          </button>
-        </div>
-      </details>
-
-      {selectedAddress && selectedRegion && regionIsServed && (
+      {addressFields.address && addressFields.region && regionIsServed && (
         <p className="inline-flex items-start gap-2 rounded-lg bg-mint p-3 text-sm text-forest">
           <MapPin className="mt-0.5 shrink-0" size={16} />
           Endereço dentro da área atendida pelo profissional.
         </p>
       )}
-      {selectedAddress && !regionIsServed && (
+      {addressFields.address && !regionIsServed && (
         <p className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]">
           Este profissional não atende a Região Administrativa do local marcado.
           Escolha outro profissional ou ajuste o pin.

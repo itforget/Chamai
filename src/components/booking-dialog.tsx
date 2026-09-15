@@ -56,7 +56,7 @@ export function BookingDialog({
   onAuth: () => void;
 }) {
   const [day, setDay] = useState(initialDay);
-  const [slot, setSlot] = useState(initialSlot || "");
+  const [selectedSlot, setSelectedSlot] = useState(initialSlot || "");
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -65,6 +65,8 @@ export function BookingDialog({
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [address, setAddress] = useState("");
   const slots = availableSlots(pro, day, schedules, busy);
+  const isDailyService = pro.duration === 480;
+  const slot = isDailyService ? slots[0] || "" : selectedSlot;
 
   const handleAddressSelect = useCallback(
     (selection: AddressSelection | null) => {
@@ -119,7 +121,9 @@ export function BookingDialog({
         confirmed
           ? "Solicitação enviada!"
           : step === 1
-            ? "Encontre seu melhor horário"
+            ? isDailyService
+              ? "Escolha o melhor dia"
+              : "Encontre seu melhor horário"
             : "Só falta confirmar"
       }
       onClose={onClose}
@@ -137,7 +141,8 @@ export function BookingDialog({
           <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
             <span className="inline-flex items-center gap-2">
               <CalendarDays size={18} />
-              {formatDay(slot)}, às {formatTime(slot)}
+              {formatDay(slot)}
+              {!isDailyService && `, às ${formatTime(slot)}`}
             </span>
             <span className="inline-flex items-center gap-2">
               <MapPin size={18} />
@@ -179,7 +184,9 @@ export function BookingDialog({
                 <div className="flex flex-wrap items-center gap-3 rounded-xl bg-cream p-4 text-sm">
                   <span className="inline-flex items-center gap-2">
                     <Clock3 size={17} />
-                    {durationLabel(pro.duration)} de serviço
+                    {isDailyService
+                      ? "Atendimento por dia"
+                      : `${durationLabel(pro.duration)} de serviço`}
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <MapPin size={17} />
@@ -197,33 +204,44 @@ export function BookingDialog({
                     max={addDays(localDate(), 60)}
                     onChange={(e) => {
                       setDay(e.target.value);
-                      setSlot("");
+                      setSelectedSlot("");
                     }}
                   />
                 </label>
-                <div>
-                  <p className="mb-2 text-sm font-bold">Horários disponíveis</p>
-                  <div className="mt-3 flex flex-wrap gap-2 ">
-                    {slots.map((s) => (
-                      <button
-                        key={s}
-                        className={`rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint ${slot === s ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
-                        aria-pressed={slot === s}
-                        onClick={() => {
-                          setSlot(s);
-                          setError("");
-                        }}
-                      >
-                        {formatTime(s)}
-                      </button>
-                    ))}
-                  </div>
-                  {!slots.length && (
-                    <p className="rounded-lg bg-cream-2 p-3 text-sm text-muted">
-                      Sem horários neste dia. Experimente outra data.
+                {isDailyService ? (
+                  <p className="rounded-lg bg-cream p-3 text-sm text-muted">
+                    Este serviço ocupa o dia de trabalho. Escolha uma data
+                    disponível para continuar.
+                  </p>
+                ) : (
+                  <div>
+                    <p className="mb-2 text-sm font-bold">
+                      Horários disponíveis
                     </p>
-                  )}
-                </div>
+                    <div className="mt-3 flex flex-wrap gap-2 ">
+                      {slots.map((s) => (
+                        <button
+                          key={s}
+                          className={`rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint ${slot === s ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
+                          aria-pressed={slot === s}
+                          onClick={() => {
+                            setSelectedSlot(s);
+                            setError("");
+                          }}
+                        >
+                          {formatTime(s)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {!slots.length && (
+                  <p className="rounded-lg bg-cream-2 p-3 text-sm text-muted">
+                    {isDailyService
+                      ? "Este dia não está disponível. Experimente outra data."
+                      : "Sem horários neste dia. Experimente outra data."}
+                  </p>
+                )}
                 <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                   <ShieldCheck size={14} /> O horário fica reservado e aguarda a
                   confirmação do profissional.
@@ -238,7 +256,7 @@ export function BookingDialog({
                 )}
                 <button
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-                  disabled={!slot || !slots.includes(slot)}
+                  disabled={!slot || (!isDailyService && !slots.includes(slot))}
                   onClick={() => {
                     if (!viewer) onAuth();
                     else setStep(2);
@@ -252,16 +270,18 @@ export function BookingDialog({
                 <div className="grid gap-2 rounded-xl bg-cream p-4 text-left text-sm">
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays size={18} />
-                    {formatDay(slot)}, às {formatTime(slot)}
+                    {formatDay(slot)}
+                    {!isDailyService && `, às ${formatTime(slot)}`}
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <Clock3 size={18} />
-                    {durationLabel(pro.duration)} · término às{" "}
-                    {formatTime(
-                      new Date(
-                        Date.parse(slot) + pro.duration * 60_000,
-                      ).toISOString(),
-                    )}
+                    {isDailyService
+                      ? "Atendimento de um dia"
+                      : `${durationLabel(pro.duration)} · término às ${formatTime(
+                          new Date(
+                            Date.parse(slot) + pro.duration * 60_000,
+                          ).toISOString(),
+                        )}`}
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <MapPin size={18} />
@@ -335,7 +355,8 @@ export function BookingDialog({
                   disabled={pending}
                   onClick={() => setStep(1)}
                 >
-                  <ArrowLeft size={16} /> Alterar horário
+                  <ArrowLeft size={16} />
+                  {isDailyService ? "Alterar dia" : "Alterar horário"}
                 </button>
               </form>
             )}

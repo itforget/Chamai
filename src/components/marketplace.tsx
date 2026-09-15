@@ -234,7 +234,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 (draft.neighborhood === "all" ||
                   professional.neighborhoods.includes(draft.neighborhood)) &&
                 (draft.serviceType === "all" ||
-                  professional.serviceType === draft.serviceType),
+                  professional.serviceType === draft.serviceType) &&
+                professional.duration !== 480,
             )
             .flatMap((professional) =>
               availableSlots(professional, draft.day, schedules, busy).map(
@@ -987,7 +988,9 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
                           <Clock3 size={14} />
                           <span>
-                            Horários em{" "}
+                            {pro.duration === 480
+                              ? "Disponível no dia "
+                              : "Horários em "}
                             {new Date(
                               `${filters.day}T12:00:00-03:00`,
                             ).toLocaleDateString("pt-BR", {
@@ -997,16 +1000,25 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                           </span>
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {slots.slice(0, 3).map((s) => (
+                          {pro.duration === 480 ? (
                             <button
                               className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint"
-                              key={s}
-                              onClick={() => setSelected({ pro, slot: s })}
+                              onClick={() => setSelected({ pro })}
                             >
-                              {formatTime(s)}
+                              Escolher este dia
                             </button>
-                          ))}
-                          {slots.length > 3 && (
+                          ) : (
+                            slots.slice(0, 3).map((s) => (
+                              <button
+                                className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint"
+                                key={s}
+                                onClick={() => setSelected({ pro, slot: s })}
+                              >
+                                {formatTime(s)}
+                              </button>
+                            ))
+                          )}
+                          {pro.duration !== 480 && slots.length > 3 && (
                             <button
                               className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint border-dashed text-muted"
                               onClick={() => setSelected({ pro })}
@@ -1018,7 +1030,11 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <div className="mt-5 flex items-center justify-between gap-3">
                           <div>
                             <strong>{money(pro.price)}</strong>
-                            <span> / {durationLabel(pro.duration)}</span>
+                            <span>
+                              {pro.duration === 480
+                                ? " / por dia"
+                                : ` / ${durationLabel(pro.duration)}`}
+                            </span>
                           </div>
                           <button
                             className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-coral-dark hover:text-coral"

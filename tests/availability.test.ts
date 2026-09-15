@@ -34,7 +34,7 @@ const mondaySchedule: Schedule[] = [
 ];
 
 describe("motor de disponibilidade", () => {
-  it("oferece somente inícios nos quais todo o serviço cabe na jornada", () => {
+  it("oferece inícios separados pela duração do serviço", () => {
     const slots = availableSlots(
       professional,
       "2026-09-14",
@@ -43,21 +43,7 @@ describe("motor de disponibilidade", () => {
       new Date("2026-09-10T12:00:00-03:00"),
     );
 
-    expect(slots.map(formatTime)).toEqual([
-      "08:00",
-      "08:30",
-      "09:00",
-      "09:30",
-      "10:00",
-      "10:30",
-      "11:00",
-      "11:30",
-      "12:00",
-      "12:30",
-      "13:00",
-      "13:30",
-      "14:00",
-    ]);
+    expect(slots.map(formatTime)).toEqual(["08:00", "12:00"]);
   });
 
   it("considera a margem de deslocamento ao testar conflitos", () => {
@@ -98,6 +84,6 @@ describe("motor de disponibilidade", () => {
     ).map(formatTime);
 
     expect(slots).not.toContain("09:00");
-    expect(slots).toContain("09:30");
+    expect(slots).toContain("10:00");
   });
 });
