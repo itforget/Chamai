@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   MapPin,
+  Navigation,
   Star,
 } from "lucide-react";
 import { formatDay, formatTime, money } from "@/modules/availability/engine";
@@ -223,6 +224,19 @@ export function BookingsView({
                   <details>
                     <summary>Detalhes do atendimento</summary>
                     <p>{booking.address}</p>
+                    {professional &&
+                      booking.locationLatitude !== undefined &&
+                      booking.locationLongitude !== undefined && (
+                        <a
+                          className="mt-2 inline-flex items-center gap-1.5 font-bold text-forest transition hover:text-coral-dark"
+                          href={`https://www.google.com/maps/search/?api=1&query=${booking.locationLatitude},${booking.locationLongitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Navigation size={15} />
+                          Abrir localização escolhida no mapa
+                        </a>
+                      )}
                     {booking.notes && (
                       <p>
                         <strong>Ponto de referência:</strong> {booking.notes}

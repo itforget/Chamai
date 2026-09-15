@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { professionalRegistrationInput } from "@/modules/accounts/validation";
 
 const serviceType = z
   .string()
@@ -19,12 +20,16 @@ export const bookingInput = z.object({
     .max(300),
   notes: z.string().trim().max(1000).default(""),
   requestId: z.uuid(),
+  latitude: z.number().finite().gte(-90).lte(90).nullable(),
+  longitude: z.number().finite().gte(-180).lte(180).nullable(),
 });
 
-export const professionalProfileInput = z.object({
-  name: z.string().trim().min(3).max(80),
-  neighborhoods: z.array(neighborhood).min(1).max(100),
-});
+export const professionalProfileInput = professionalRegistrationInput
+  .pick({ firstName: true, lastName: true, birthDate: true, phone: true })
+  .extend({
+    name: z.string().trim().min(3).max(80),
+    neighborhoods: z.array(neighborhood).min(1).max(100),
+  });
 
 export const professionalServiceInput = z.object({
   id: z.uuid().nullable(),

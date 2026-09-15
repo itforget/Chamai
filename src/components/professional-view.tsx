@@ -1,6 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
+import Image from "next/image";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -8,6 +9,7 @@ import {
   CircleCheckBig,
   Clock3,
   CreditCard,
+  ImagePlus,
   Pencil,
   Play,
   Plus,
@@ -15,25 +17,28 @@ import {
   Timer,
   Trash2,
   XCircle,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   addDays,
   atMinute,
   localDate,
   money,
-} from '@/modules/availability/engine';
+} from "@/modules/availability/engine";
 import {
   deleteProfessionalService,
+  addProfessionalGalleryImage,
+  deleteProfessionalGalleryImage,
   saveProfessionalProfile,
   saveProfessionalService,
+  saveProfessionalAvatar,
   setDayBlock,
   setProfessionalServiceStatus,
   setSchedule,
-} from '@/modules/bookings/actions';
+} from "@/modules/bookings/actions";
 import {
   durationMetric,
   professionalMetrics,
-} from '@/modules/marketplace/metrics';
+} from "@/modules/marketplace/metrics";
 import type {
   Booking,
   BusyInterval,
@@ -42,9 +47,10 @@ import type {
   ServiceGroup,
   ServiceType,
   Viewer,
-} from '@/modules/marketplace/types';
-import { BookingsView } from './bookings-view';
-import { ServiceSelect } from './service-select';
+} from "@/modules/marketplace/types";
+import { BookingsView } from "./bookings-view";
+import { ServiceSelect } from "./service-select";
+import { createClient } from "@/lib/supabase/client";
 
 type ProfessionalViewProps = {
   services: Professional[];
@@ -56,15 +62,16 @@ type ProfessionalViewProps = {
   viewer: Viewer | null;
   onAuth: () => void;
   onRefresh: () => void;
+  profileEditorRequest?: number;
 };
 
 function formatPlanDate(value?: string) {
-  if (!value) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Sao_Paulo",
   }).format(new Date(value));
 }
 
@@ -82,10 +89,10 @@ function ServiceEditor({
   onSave: (form: FormData) => void;
 }) {
   const [serviceType, setServiceType] = useState<ServiceType>(
-    service?.serviceType || serviceGroups[0]?.services[0]?.id || '',
+    service?.serviceType || serviceGroups[0]?.services[0]?.id || "",
   );
-  const [durationMode, setDurationMode] = useState<'day' | 'hours'>(
-    service?.duration === 480 ? 'day' : 'hours',
+  const [durationMode, setDurationMode] = useState<"day" | "hours">(
+    service?.duration === 480 ? "day" : "hours",
   );
   const [hours, setHours] = useState(String((service?.duration || 60) / 60));
   return (
@@ -98,7 +105,7 @@ function ServiceEditor({
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
-          <h3>{service ? 'Editar serviço' : 'Novo serviço'}</h3>
+          <h3>{service ? "Editar serviço" : "Novo serviço"}</h3>
           <p>Defina uma oferta clara para o cliente encontrar e agendar.</p>
         </div>
         {service && (
@@ -120,7 +127,7 @@ function ServiceEditor({
             serviceGroups={serviceGroups}
             value={serviceType}
             onValueChange={(value) => {
-              if (value !== 'all') setServiceType(value);
+              if (value !== "all") setServiceType(value);
             }}
           />
         </label>
@@ -161,28 +168,28 @@ function ServiceEditor({
             min={10}
             max={5000}
             step="0.01"
-            defaultValue={service ? service.price / 100 : ''}
+            defaultValue={service ? service.price / 100 : ""}
           />
         </label>
         <fieldset className="grid gap-1.5 text-sm font-bold text-forest">
           <legend>Duração estimada</legend>
           <div className="flex gap-2">
             <button
-              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === 'day' ? 'border-coral bg-[#fff6f2] text-coral-dark' : 'border-line bg-paper text-forest hover:bg-mint'}`}
+              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "day" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
               type="button"
-              onClick={() => setDurationMode('day')}
+              onClick={() => setDurationMode("day")}
             >
               Por dia
             </button>
             <button
-              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === 'hours' ? 'border-coral bg-[#fff6f2] text-coral-dark' : 'border-line bg-paper text-forest hover:bg-mint'}`}
+              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "hours" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
               type="button"
-              onClick={() => setDurationMode('hours')}
+              onClick={() => setDurationMode("hours")}
             >
               Por horas
             </button>
           </div>
-          {durationMode === 'day' ? (
+          {durationMode === "day" ? (
             <p className="text-sm font-normal text-muted">
               Um dia corresponde a até 8 horas de atendimento.
             </p>
@@ -205,7 +212,7 @@ function ServiceEditor({
             name="duration"
             type="hidden"
             value={
-              durationMode === 'day' ? 480 : Math.round(Number(hours || 0) * 60)
+              durationMode === "day" ? 480 : Math.round(Number(hours || 0) * 60)
             }
           />
         </fieldset>
@@ -216,10 +223,10 @@ function ServiceEditor({
       >
         <Check size={18} />
         {pending
-          ? 'Salvando…'
+          ? "Salvando…"
           : service
-            ? 'Salvar alterações'
-            : 'Adicionar serviço'}
+            ? "Salvar alterações"
+            : "Adicionar serviço"}
       </button>
     </form>
   );
@@ -235,8 +242,9 @@ export function ProfessionalView({
   viewer,
   onAuth,
   onRefresh,
+  profileEditorRequest = 0,
 }: ProfessionalViewProps) {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const [day, setDay] = useState(addDays(localDate(), 1));
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
@@ -245,7 +253,8 @@ export function ProfessionalView({
   );
   const [addingService, setAddingService] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
-  const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const [mediaPending, setMediaPending] = useState(false);
+  const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const professionalId = viewer?.professionalId;
   const workdays = schedules
     .filter((schedule) => schedule.professionalId === professionalId)
@@ -261,7 +270,89 @@ export function ProfessionalView({
     services[0]?.neighborhoods ||
     viewer?.professionalRegions ||
     selectedRegions;
-  const professionalName = services[0]?.name || viewer?.name || '';
+  const professionalName = services[0]?.name || viewer?.name || "";
+  const avatarUrl = services[0]?.avatarUrl;
+  const gallery = services[0]?.gallery || [];
+  const regionsRef = useRef(regions);
+
+  useEffect(() => {
+    regionsRef.current = regions;
+  }, [regions]);
+
+  useEffect(() => {
+    if (!profileEditorRequest) return;
+    const openEditor = window.setTimeout(() => {
+      setSelectedRegions([...regionsRef.current]);
+      setEditingProfile(true);
+    }, 0);
+    return () => window.clearTimeout(openEditor);
+  }, [profileEditorRequest]);
+
+  function fileExtension(file: File) {
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    return extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
+      ? extension
+      : null;
+  }
+
+  async function uploadMedia(file: File, folder: "avatar" | "gallery") {
+    const extension = fileExtension(file);
+    if (
+      !extension ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    ) {
+      setMessage("Envie uma imagem JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("Cada foto pode ter no máximo 5 MB.");
+      return;
+    }
+    const client = createClient();
+    if (!client || !viewer) {
+      setMessage("O envio de fotos está temporariamente indisponível.");
+      return;
+    }
+    const path = `${viewer.id}/${folder}/${crypto.randomUUID()}.${extension}`;
+    setMediaPending(true);
+    setMessage("");
+    try {
+      const { error } = await client.storage
+        .from("professional-media")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (error) {
+        setMessage("Não foi possível enviar esta foto. Tente novamente.");
+        return;
+      }
+      const result =
+        folder === "avatar"
+          ? await saveProfessionalAvatar(path)
+          : await addProfessionalGalleryImage(path);
+      if (!result.ok) {
+        await client.storage.from("professional-media").remove([path]);
+        setMessage(result.message);
+        return;
+      }
+      setMessage(result.message);
+      onRefresh();
+    } catch {
+      setMessage("Não foi possível enviar esta foto. Tente novamente.");
+    } finally {
+      setMediaPending(false);
+    }
+  }
+
+  function removeGalleryImage(id: string) {
+    setMediaPending(true);
+    setMessage("");
+    void deleteProfessionalGalleryImage(id)
+      .then((result) => {
+        setMessage(result.message);
+        if (result.ok) onRefresh();
+      })
+      .catch(() => setMessage("Não foi possível remover esta foto."))
+      .finally(() => setMediaPending(false));
+  }
   function run(
     work: () => Promise<{ ok: boolean; message: string }>,
     success: string,
@@ -276,26 +367,26 @@ export function ProfessionalView({
           onRefresh();
         }
       } catch {
-        setMessage('Não foi possível salvar a alteração. Tente novamente.');
+        setMessage("Não foi possível salvar a alteração. Tente novamente.");
       }
     });
   }
 
-  function openBilling(path: '/api/plano/assinar' | '/api/plano/gerenciar') {
+  function openBilling(path: "/api/plano/assinar" | "/api/plano/gerenciar") {
     startTransition(async () => {
       try {
-        const response = await fetch(path, { method: 'POST' });
+        const response = await fetch(path, { method: "POST" });
         const result = (await response.json()) as {
           error?: string;
           url?: string;
         };
         if (!response.ok || !result.url) {
-          setMessage(result.error || 'Não foi possível abrir o pagamento.');
+          setMessage(result.error || "Não foi possível abrir o pagamento.");
           return;
         }
         window.location.assign(result.url);
       } catch {
-        setMessage('Não foi possível abrir o pagamento.');
+        setMessage("Não foi possível abrir o pagamento.");
       }
     });
   }
@@ -338,16 +429,16 @@ export function ProfessionalView({
   const subscription = viewer.subscription;
   const checkedAt = viewer.subscriptionCheckedAt;
   const planEnd =
-    subscription?.status === 'trial'
+    subscription?.status === "trial"
       ? subscription.trialEndsAt
       : subscription?.currentPeriodEndsAt;
   const planIsCurrent = Boolean(
     planEnd &&
     checkedAt &&
     Date.parse(planEnd) > Date.parse(checkedAt) &&
-    subscription?.status !== 'cancelled',
+    subscription?.status !== "cancelled",
   );
-  const planIsTrial = subscription?.status === 'trial' && planIsCurrent;
+  const planIsTrial = subscription?.status === "trial" && planIsCurrent;
   const daysRemaining =
     planEnd && checkedAt
       ? Math.max(
@@ -360,7 +451,7 @@ export function ProfessionalView({
     const next = workdays.includes(weekday)
       ? workdays.filter((item) => item !== weekday)
       : [...workdays, weekday];
-    run(() => setSchedule(next), 'Dias de atendimento atualizados.');
+    run(() => setSchedule(next), "Dias de atendimento atualizados.");
   }
 
   function handleServiceSave(form: FormData) {
@@ -369,13 +460,13 @@ export function ProfessionalView({
       () =>
         saveProfessionalService({
           id: service?.id ?? null,
-          serviceType: form.get('serviceType'),
-          title: form.get('title'),
-          bio: form.get('bio'),
-          price: Math.round(Number(form.get('price')) * 100),
-          duration: Number(form.get('duration')),
+          serviceType: form.get("serviceType"),
+          title: form.get("title"),
+          bio: form.get("bio"),
+          price: Math.round(Number(form.get("price")) * 100),
+          duration: Number(form.get("duration")),
         }),
-      service ? 'Serviço atualizado.' : 'Serviço adicionado ao seu catálogo.',
+      service ? "Serviço atualizado." : "Serviço adicionado ao seu catálogo.",
       () => {
         setEditingService(null);
         setAddingService(false);
@@ -387,12 +478,22 @@ export function ProfessionalView({
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <aside className="h-fit rounded-2xl border border-line bg-paper p-5 shadow-soft grid gap-4.5">
         <div className="flex items-center gap-3">
-          <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest">
-            {professionalName
-              .split(' ')
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join('')}
+          <div className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-mint font-display font-extrabold text-forest">
+            {avatarUrl ? (
+              <Image
+                src={avatarUrl}
+                alt={`Foto de ${professionalName}`}
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            ) : (
+              professionalName
+                .split(" ")
+                .slice(0, 2)
+                .map((part) => part[0])
+                .join("")
+            )}
           </div>
           <div>
             <h3>{professionalName}</h3>
@@ -401,28 +502,18 @@ export function ProfessionalView({
         </div>
         <div className="grid gap-1.5 rounded-lg bg-cream p-3 text-sm">
           <strong>
-            {services.filter((service) => service.status === 'active').length}{' '}
+            {services.filter((service) => service.status === "active").length}{" "}
             serviços ativos
           </strong>
           <span>{regions.length} Regiões Administrativas atendidas</span>
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-            onClick={() => {
-              setSelectedRegions([...regions]);
-              setEditingProfile(true);
-            }}
-          >
-            Editar perfil e regiões
-          </button>
         </div>
         <section
           aria-labelledby="subscription-title"
-          className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? 'border-[#b9d5c7] bg-[#f1f8f3]' : 'border-[#f1c4b5] bg-[#fff5f1]'}`}
+          className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-[#b9d5c7] bg-[#f1f8f3]" : "border-[#f1c4b5] bg-[#fff5f1]"}`}
         >
           <div className="flex items-start gap-2.5">
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? 'bg-mint text-forest' : 'bg-[#fce2da] text-coral-dark'}`}
+              className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-[#fce2da] text-coral-dark"}`}
             >
               <CreditCard size={18} />
             </span>
@@ -435,17 +526,17 @@ export function ProfessionalView({
               </span>
               <strong className="block text-forest">
                 {planIsTrial
-                  ? 'Primeiro mês gratuito'
+                  ? "Primeiro mês gratuito"
                   : planIsCurrent
-                    ? 'Plano ativo'
-                    : 'Renovação necessária'}
+                    ? "Plano ativo"
+                    : "Renovação necessária"}
               </strong>
             </div>
           </div>
           {subscription ? (
             <p className="text-sm text-copy">
               {planIsTrial
-                ? `${daysRemaining} ${daysRemaining === 1 ? 'dia gratuito restante' : 'dias gratuitos restantes'}. Depois, R$ 80 por mês.`
+                ? `${daysRemaining} ${daysRemaining === 1 ? "dia gratuito restante" : "dias gratuitos restantes"}. Depois, R$ 80 por mês.`
                 : planIsCurrent
                   ? `Seu plano está ativo até ${formatPlanDate(planEnd)}. Valor: R$ 80 por mês.`
                   : `O período atual terminou em ${formatPlanDate(planEnd)}. Renove o plano de R$ 80 por mês para continuar recebendo novos agendamentos.`}
@@ -460,7 +551,7 @@ export function ProfessionalView({
               type="button"
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-forest-3 bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60"
               disabled={pending}
-              onClick={() => openBilling('/api/plano/gerenciar')}
+              onClick={() => openBilling("/api/plano/gerenciar")}
             >
               Gerenciar pagamento
             </button>
@@ -470,7 +561,7 @@ export function ProfessionalView({
               type="button"
               className="inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-3 py-2 text-sm font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
               disabled={pending}
-              onClick={() => openBilling('/api/plano/assinar')}
+              onClick={() => openBilling("/api/plano/assinar")}
             >
               Assinar por R$ 80/mês
             </button>
@@ -490,7 +581,7 @@ export function ProfessionalView({
                 type="button"
                 disabled={pending}
                 aria-pressed={workdays.includes(index)}
-                className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${workdays.includes(index) ? 'bg-forest text-white' : 'bg-cream text-forest'}`}
+                className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${workdays.includes(index) ? "bg-forest text-white" : "bg-cream text-forest"}`}
                 onClick={() => toggleWeekday(index)}
               >
                 {label}
@@ -521,11 +612,11 @@ export function ProfessionalView({
             onClick={() =>
               run(
                 () => setDayBlock(day, !blocked),
-                blocked ? 'Dia liberado.' : 'Dia bloqueado.',
+                blocked ? "Dia liberado." : "Dia bloqueado.",
               )
             }
           >
-            {blocked ? 'Liberar este dia' : 'Bloquear este dia'}
+            {blocked ? "Liberar este dia" : "Bloquear este dia"}
             {blocked && <Check size={16} />}
           </button>
         </div>
@@ -572,7 +663,7 @@ export function ProfessionalView({
               <div className="grid gap-1.5">
                 <strong className="font-display text-2xl leading-none text-forest">
                   {metrics.completionRate === null
-                    ? '—'
+                    ? "—"
                     : `${metrics.completionRate}%`}
                 </strong>
                 <span className="text-sm leading-snug text-muted">
@@ -587,7 +678,7 @@ export function ProfessionalView({
               <div className="grid gap-1.5">
                 <strong className="font-display text-2xl leading-none text-forest">
                   {metrics.averageRating === null
-                    ? '—'
+                    ? "—"
                     : metrics.averageRating.toFixed(1)}
                 </strong>
                 <span className="text-sm leading-snug text-muted">
@@ -630,10 +721,14 @@ export function ProfessionalView({
               run(
                 () =>
                   saveProfessionalProfile({
-                    name: form.get('name'),
-                    neighborhoods: form.getAll('neighborhoods'),
+                    firstName: form.get("firstName"),
+                    lastName: form.get("lastName"),
+                    birthDate: form.get("birthDate"),
+                    phone: form.get("phone"),
+                    name: form.get("name"),
+                    neighborhoods: form.getAll("neighborhoods"),
                   }),
-                'Perfil e regiões atualizados.',
+                "Perfil atualizado.",
                 () => setEditingProfile(false),
               );
             }}
@@ -643,7 +738,7 @@ export function ProfessionalView({
                 <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
                   SEU PERFIL
                 </span>
-                <h2>Dados e cobertura</h2>
+                <h2>Dados pessoais e cobertura</h2>
                 <p>
                   As regiões escolhidas valem para todos os serviços ativos.
                 </p>
@@ -656,6 +751,66 @@ export function ProfessionalView({
                 Cancelar
               </button>
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
+                Nome
+                <input
+                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                  name="firstName"
+                  autoComplete="given-name"
+                  defaultValue={
+                    viewer.firstName || viewer.name.split(" ")[0] || ""
+                  }
+                  required
+                  minLength={2}
+                  maxLength={50}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
+                Sobrenome
+                <input
+                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                  name="lastName"
+                  autoComplete="family-name"
+                  defaultValue={
+                    viewer.lastName || viewer.name.split(" ").slice(1).join(" ")
+                  }
+                  required
+                  minLength={2}
+                  maxLength={80}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
+                Celular
+                <input
+                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  defaultValue={viewer.phone || ""}
+                  required
+                  placeholder="(61) 99999-9999"
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest">
+                Data de nascimento
+                <input
+                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                  name="birthDate"
+                  type="date"
+                  defaultValue={viewer.birthDate || ""}
+                  required
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
+                E-mail da conta
+                <input
+                  className="min-h-11 w-full rounded-lg border border-line bg-cream px-3 py-2.5 text-muted"
+                  value={viewer.email}
+                  readOnly
+                />
+              </label>
+            </div>
             <label className="grid gap-1.5 text-sm font-bold text-forest">
               Nome profissional
               <input
@@ -667,11 +822,84 @@ export function ProfessionalView({
                 maxLength={80}
               />
             </label>
+            <section
+              className="grid gap-3 rounded-xl bg-cream p-4"
+              aria-labelledby="media-title"
+            >
+              <div>
+                <h3 id="media-title">Fotos do seu trabalho</h3>
+                <p className="text-sm">
+                  Use uma foto de perfil e até 6 imagens da sua galeria. JPG,
+                  PNG ou WebP de até 5 MB.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint">
+                  <ImagePlus size={17} />
+                  {avatarUrl
+                    ? "Trocar foto de perfil"
+                    : "Adicionar foto de perfil"}
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={mediaPending}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void uploadMedia(file, "avatar");
+                    }}
+                  />
+                </label>
+                <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
+                  <ImagePlus size={17} />
+                  Adicionar à galeria ({gallery.length}/6)
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={mediaPending || gallery.length >= 6}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void uploadMedia(file, "gallery");
+                    }}
+                  />
+                </label>
+              </div>
+              {gallery.length ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {gallery.map((image) => (
+                    <div
+                      className="relative aspect-[4/3] overflow-hidden rounded-lg bg-paper"
+                      key={image.id}
+                    >
+                      <Image
+                        src={image.url}
+                        alt="Foto do seu trabalho"
+                        fill
+                        sizes="180px"
+                        className="object-cover"
+                      />
+                      <button
+                        className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                        type="button"
+                        aria-label="Remover foto da galeria"
+                        disabled={mediaPending}
+                        onClick={() => removeGalleryImage(image.id)}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </section>
             <fieldset>
               <legend>Regiões Administrativas atendidas</legend>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  {selectedRegions.length} de {neighborhoods.length}{' '}
+                  {selectedRegions.length} de {neighborhoods.length}{" "}
                   selecionadas
                 </span>
                 <button
@@ -686,8 +914,8 @@ export function ProfessionalView({
                   }
                 >
                   {selectedRegions.length === neighborhoods.length
-                    ? 'Limpar seleção'
-                    : 'Selecionar todas'}
+                    ? "Limpar seleção"
+                    : "Selecionar todas"}
                 </button>
               </div>
               <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
@@ -772,14 +1000,14 @@ export function ProfessionalView({
             {services.length ? (
               services.map((service) => (
                 <article
-                  className={`flex flex-col gap-4 rounded-xl border border-line p-4 md:flex-row md:items-start md:justify-between ${service.status === 'paused' ? 'bg-cream-2 opacity-80' : ''}`}
+                  className={`flex flex-col gap-4 rounded-xl border border-line p-4 md:flex-row md:items-start md:justify-between ${service.status === "paused" ? "bg-cream-2 opacity-80" : ""}`}
                   key={service.id}
                 >
                   <div className="min-w-0">
                     <span
-                      className={`rounded-full px-2 py-1 text-xs font-bold ${service.status === 'active' ? 'bg-[#e6f0e9] text-[#3e6559]' : 'bg-[#f9e5df] text-[#7d3e32]'}`}
+                      className={`rounded-full px-2 py-1 text-xs font-bold ${service.status === "active" ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
                     >
-                      {service.status === 'active' ? 'Ativo' : 'Pausado'}
+                      {service.status === "active" ? "Ativo" : "Pausado"}
                     </span>
                     <h3>{service.title}</h3>
                     <p>{service.bio}</p>
@@ -813,15 +1041,15 @@ export function ProfessionalView({
                           () =>
                             setProfessionalServiceStatus(
                               service.id,
-                              service.status === 'active' ? 'paused' : 'active',
+                              service.status === "active" ? "paused" : "active",
                             ),
-                          service.status === 'active'
-                            ? 'Serviço pausado.'
-                            : 'Serviço reativado.',
+                          service.status === "active"
+                            ? "Serviço pausado."
+                            : "Serviço reativado.",
                         )
                       }
                     >
-                      {service.status === 'active' ? (
+                      {service.status === "active" ? (
                         <>
                           <Clock3 size={16} />
                           Pausar
@@ -845,7 +1073,7 @@ export function ProfessionalView({
                         )
                           run(
                             () => deleteProfessionalService(service.id),
-                            'Serviço excluído.',
+                            "Serviço excluído.",
                           );
                       }}
                     >

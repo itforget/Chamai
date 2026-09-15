@@ -5,6 +5,7 @@ import type {
   Booking,
   BookingStatus,
   MarketplaceData,
+  Professional,
   ServiceGroup,
   ServiceType,
 } from "./types";
@@ -39,6 +40,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       scheduleRows,
       bookingRows,
       reviews,
+      galleryRows,
       ownProfessional,
       ownProfile,
     ] = await Promise.all([
@@ -61,7 +63,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       client
         .from("professional_services")
         .select(
-          "id,professional_id,service_type,title,description,price_cents,duration_minutes,buffer_minutes,status,professionals!inner(id,user_id,display_name,active,professional_regions(region_name))",
+          "id,professional_id,service_type,title,description,price_cents,duration_minutes,buffer_minutes,status,professionals!inner(id,user_id,display_name,avatar_path,active,professional_regions(region_name))",
         )
         .order("title")
         .limit(1000),
@@ -74,6 +76,12 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
             .limit(200)
         : Promise.resolve({ data: [], error: null }),
       client.from("reviews").select("professional_id,rating").limit(1000),
+      client
+        .from("professional_gallery_images")
+        .select("id,professional_id,storage_path,sort_order")
+        .order("sort_order")
+        .order("created_at")
+        .limit(6000),
       user
         ? client
             .from("professionals")
@@ -99,6 +107,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       scheduleRows.error ||
       bookingRows.error ||
       reviews.error ||
+      galleryRows.error ||
       ownProfessional.error ||
       ownProfile.error
     )
@@ -170,6 +179,18 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     const categoryByService = new Map(
       services.map((service) => [service.id, service.categoryId]),
     );
+    const galleryByProfessional = new Map<
+      string,
+      NonNullable<Professional["gallery"]>
+    >();
+    for (const image of galleryRows.data || []) {
+      const { data } = client.storage
+        .from("professional-media")
+        .getPublicUrl(image.storage_path);
+      const gallery = galleryByProfessional.get(image.professional_id) || [];
+      gallery.push({ id: image.id, url: data.publicUrl });
+      galleryByProfessional.set(image.professional_id, gallery);
+    }
 
     const busy: MarketplaceData["busy"] = [];
     for (let offset = 0; ; offset += 1000) {
@@ -199,6 +220,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           id: string;
           user_id: string;
           display_name: string;
+          avatar_path: string | null;
           professional_regions: { region_name: string }[];
         };
         const ratings = (reviews.data || []).filter(
@@ -208,6 +230,11 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           service.service_type as ServiceType,
         );
         if (!category) throw new Error("unknown service type");
+        const avatarUrl = profile.avatar_path
+          ? client.storage
+              .from("professional-media")
+              .getPublicUrl(profile.avatar_path).data.publicUrl
+          : undefined;
         return {
           id: service.id as string,
           professionalId: profile.id,
@@ -234,6 +261,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
             .slice(0, 2)
             .map((part) => part[0])
             .join(""),
+          avatarUrl,
+          gallery: galleryByProfessional.get(profile.id) || [],
         };
       },
     );
@@ -250,6 +279,16 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       price: booking.price_cents,
       neighborhood: booking.neighborhood,
       address: booking.address,
+      locationLatitude:
+        booking.location_latitude === null ||
+        booking.location_latitude === undefined
+          ? undefined
+          : Number(booking.location_latitude),
+      locationLongitude:
+        booking.location_longitude === null ||
+        booking.location_longitude === undefined
+          ? undefined
+          : Number(booking.location_longitude),
       notes: booking.notes,
       status: booking.status as BookingStatus,
       createdAt: booking.created_at,

@@ -24,6 +24,20 @@ beforeAll(async () => {
     create role authenticated nologin;
     create schema auth;
     create schema extensions;
+    create schema storage;
+    create table storage.buckets (
+      id text primary key,
+      name text not null,
+      public boolean not null default false,
+      file_size_limit bigint,
+      allowed_mime_types text[]
+    );
+    create table storage.objects (
+      id uuid primary key default gen_random_uuid(),
+      bucket_id text not null,
+      name text not null,
+      owner_id text
+    );
     create table auth.users (
       id uuid primary key,
       email text,
@@ -223,12 +237,12 @@ describe("agenda no PostgreSQL", () => {
       customerUser,
     ]);
     const first = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3)",
-      [serviceId, startsAt, requestId],
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
+      [serviceId, startsAt, requestId, -15.793889, -47.882778],
     );
     const retried = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3)",
-      [serviceId, startsAt, requestId],
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
+      [serviceId, startsAt, requestId, -15.793889, -47.882778],
     );
     expect(retried.rows[0].create_booking).toBe(first.rows[0].create_booking);
 
@@ -248,14 +262,18 @@ describe("agenda no PostgreSQL", () => {
       status: string;
       customer_name: string;
       customer_email: string;
+      location_latitude: string;
+      location_longitude: string;
     }>(
-      "select count(*)::integer total, min(status) status, min(customer_name) customer_name, min(customer_email) customer_email from public.bookings",
+      "select count(*)::integer total, min(status) status, min(customer_name) customer_name, min(customer_email) customer_email, min(location_latitude)::text location_latitude, min(location_longitude)::text location_longitude from public.bookings",
     );
     expect(count.rows[0].total).toBe(1);
     expect(count.rows[0]).toMatchObject({
       status: "pending",
       customer_name: "Cliente Teste",
       customer_email: "cliente@example.com",
+      location_latitude: "-15.793889",
+      location_longitude: "-47.882778",
     });
 
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [

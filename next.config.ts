@@ -2,6 +2,21 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/professional-media/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "54321",
+        pathname: "/storage/v1/object/public/professional-media/**",
+      },
+    ],
+  },
   // Next 16.3 ativa a CLI experimental por padrão. A API estável evita um
   // problema de leitura do `tsc --showConfig` observado no build Linux.
   async headers() {

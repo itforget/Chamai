@@ -14,6 +14,10 @@ export type ProfessionalSubscription = {
   trialEndsAt: string;
   currentPeriodEndsAt?: string;
 };
+export type ProfessionalGalleryImage = {
+  id: string;
+  url: string;
+};
 export type Professional = {
   id: string;
   professionalId: string;
@@ -31,6 +35,8 @@ export type Professional = {
   rating: number;
   reviewCount: number;
   initials: string;
+  avatarUrl?: string;
+  gallery?: ProfessionalGalleryImage[];
 };
 export type Schedule = {
   professionalId: string;
@@ -57,6 +63,8 @@ export type Booking = {
   price: number;
   neighborhood: string;
   address: string;
+  locationLatitude?: number;
+  locationLongitude?: number;
   notes: string;
   status: BookingStatus;
   createdAt: string;

@@ -64,6 +64,10 @@ export function BookingDialog({
   const [confirmed, setConfirmed] = useState(false);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [address, setAddress] = useState("");
+  const [location, setLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const slots = availableSlots(pro, day, schedules, busy);
   const isDailyService = pro.duration === 480;
   const slot = isDailyService ? slots[0] || "" : selectedSlot;
@@ -71,6 +75,11 @@ export function BookingDialog({
   const handleAddressSelect = useCallback(
     (selection: AddressSelection | null) => {
       setAddress(selection?.address || "");
+      setLocation(
+        selection?.latitude !== undefined && selection.longitude !== undefined
+          ? { latitude: selection.latitude, longitude: selection.longitude }
+          : null,
+      );
       setSelectedNeighborhood(
         selection && pro.neighborhoods.includes(selection.region)
           ? selection.region
@@ -95,6 +104,8 @@ export function BookingDialog({
       address,
       notes: form.get("notes"),
       requestId,
+      latitude: location?.latitude ?? null,
+      longitude: location?.longitude ?? null,
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0].message);

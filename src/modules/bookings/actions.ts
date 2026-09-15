@@ -34,6 +34,10 @@ function readableError(message: string): string {
     return "Esse profissional não está disponível para novos agendamentos no momento.";
   if (message.includes("SERVICE_NOT_FOUND"))
     return "Esse serviço não foi encontrado no seu perfil.";
+  if (message.includes("GALLERY_LIMIT_REACHED"))
+    return "Sua galeria já tem o limite de 6 fotos.";
+  if (message.includes("INVALID_MEDIA_PATH"))
+    return "Não foi possível validar o arquivo enviado.";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))
@@ -80,6 +84,8 @@ export async function createBooking(input: unknown): Promise<Result> {
     p_address: b.address,
     p_notes: b.notes,
     p_request_id: b.requestId,
+    p_location_latitude: b.latitude,
+    p_location_longitude: b.longitude,
   });
 }
 
@@ -178,9 +184,76 @@ export async function saveProfessionalProfile(input: unknown): Promise<Result> {
     };
   const p = parsed.data;
   return call("save_professional_profile", {
+    p_first_name: p.firstName,
+    p_last_name: p.lastName,
+    p_birth_date: p.birthDate,
+    p_phone: p.phone,
     p_name: p.name,
     p_neighborhoods: p.neighborhoods,
   });
+}
+
+const professionalMediaPath = z
+  .string()
+  .regex(
+    /^[0-9a-f-]{36}\/(avatar|gallery)\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/,
+  );
+
+export async function saveProfessionalAvatar(path: string): Promise<Result> {
+  if (!professionalMediaPath.safeParse(path).success)
+    return { ok: false, message: "Arquivo de perfil inválido." };
+  const client = await createClient();
+  if (!client)
+    return { ok: false, message: "O envio de foto está indisponível." };
+  const { data, error } = await client.rpc("save_professional_avatar", {
+    p_storage_path: path,
+  });
+  if (error) return { ok: false, message: readableError(error.message) };
+  if (typeof data === "string" && data !== path) {
+    await client.storage.from("professional-media").remove([data]);
+  }
+  revalidatePath("/");
+  return { ok: true, message: "Foto de perfil atualizada." };
+}
+
+export async function addProfessionalGalleryImage(
+  path: string,
+): Promise<Result> {
+  if (!professionalMediaPath.safeParse(path).success)
+    return { ok: false, message: "Arquivo de galeria inválido." };
+  return call("add_professional_gallery_image", { p_storage_path: path });
+}
+
+export async function deleteProfessionalGalleryImage(
+  id: string,
+): Promise<Result> {
+  if (!z.uuid().safeParse(id).success)
+    return { ok: false, message: "Foto de galeria inválida." };
+  const client = await createClient();
+  if (!client)
+    return { ok: false, message: "A remoção de foto está indisponível." };
+  const { data, error } = await client.rpc(
+    "delete_professional_gallery_image",
+    {
+      p_image_id: id,
+    },
+  );
+  if (error) return { ok: false, message: readableError(error.message) };
+  if (typeof data === "string") {
+    const { error: storageError } = await client.storage
+      .from("professional-media")
+      .remove([data]);
+    if (storageError) {
+      revalidatePath("/");
+      return {
+        ok: false,
+        message:
+          "A foto saiu da galeria, mas não foi possível apagar o arquivo.",
+      };
+    }
+  }
+  revalidatePath("/");
+  return { ok: true, message: "Foto removida da galeria." };
 }
 
 export async function saveProfessionalService(input: unknown): Promise<Result> {

@@ -24,6 +24,8 @@ type AddressFields = {
 export type AddressSelection = {
   address: string;
   region: string;
+  latitude?: number;
+  longitude?: number;
 };
 
 const mapStyle =
@@ -150,6 +152,10 @@ export function AddressMap({
   const [lookupState, setLookupState] = useState<LookupState>("idle");
   const [addressFields, setAddressFields] =
     useState<AddressFields>(emptyAddressFields);
+  const [coordinates, setCoordinates] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   useEffect(() => {
     onAddressSelectRef.current = onAddressSelect;
@@ -188,6 +194,7 @@ export function AddressMap({
           window.clearTimeout(lookupTimer);
           requestController?.abort();
           setAddressFields(emptyAddressFields);
+          setCoordinates(null);
           setLookupState("loading");
           onAddressSelectRef.current(null);
         };
@@ -215,10 +222,16 @@ export function AddressMap({
             const nextDetails = addressDetails(result, regionsRef.current);
             const fields = fieldsFromAddressDetails(nextDetails);
             setAddressFields(fields);
+            setCoordinates({
+              latitude: Number(location.lat.toFixed(6)),
+              longitude: Number(location.lng.toFixed(6)),
+            });
             setLookupState("ready");
             onAddressSelectRef.current({
               address: fields.address,
               region: fields.region,
+              latitude: Number(location.lat.toFixed(6)),
+              longitude: Number(location.lng.toFixed(6)),
             });
           } catch (error) {
             if (
@@ -229,6 +242,7 @@ export function AddressMap({
               return;
             }
             setAddressFields(emptyAddressFields);
+            setCoordinates(null);
             setLookupState("not-found");
             onAddressSelectRef.current(null);
           }
@@ -333,7 +347,14 @@ export function AddressMap({
       const address = next.address.trim();
       const region = next.region.trim();
       onAddressSelectRef.current(
-        address && region ? { address, region } : null,
+        address && region
+          ? {
+              address,
+              region,
+              latitude: coordinates?.latitude,
+              longitude: coordinates?.longitude,
+            }
+          : null,
       );
       return next;
     });

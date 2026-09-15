@@ -14,6 +14,7 @@ import {
   Heart,
   LogOut,
   MapPin,
+  Pencil,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -141,6 +142,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const [professionalRegistration, setProfessionalRegistration] =
     useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [profileEditorRequest, setProfileEditorRequest] = useState(0);
   const [help, setHelp] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number | null>(
     initialUrlState.maxPrice,
@@ -510,15 +512,27 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                       Meus agendamentos
                     </button>
                     {hasProfessionalProfile && (
-                      <button
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
-                        onClick={() => {
-                          navigate("professional");
-                        }}
-                      >
-                        <Sparkles size={16} />
-                        Painel profissional
-                      </button>
+                      <>
+                        <button
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                          onClick={() => {
+                            navigate("professional");
+                            setProfileEditorRequest((request) => request + 1);
+                          }}
+                        >
+                          <Pencil size={16} />
+                          Editar perfil
+                        </button>
+                        <button
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                          onClick={() => {
+                            navigate("professional");
+                          }}
+                        >
+                          <Sparkles size={16} />
+                          Painel profissional
+                        </button>
+                      </>
                     )}
                     <span className="my-1 h-px bg-line" />
                     <button
@@ -906,8 +920,18 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         key={pro.id}
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest size-14">
-                            {pro.initials}
+                          <div className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-mint font-display font-extrabold text-forest">
+                            {pro.avatarUrl ? (
+                              <Image
+                                src={pro.avatarUrl}
+                                alt={`Foto de ${pro.name}`}
+                                fill
+                                sizes="56px"
+                                className="object-cover"
+                              />
+                            ) : (
+                              pro.initials
+                            )}
                           </div>
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f0e9] px-2 py-1 text-xs font-bold text-[#3e6559]">
                             <span />
@@ -942,6 +966,24 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <p className="mt-1 text-sm text-muted">
                           {pro.title.split(" · ")[0]}
                         </p>
+                        {pro.gallery?.length ? (
+                          <div className="mt-4 grid grid-cols-3 gap-2">
+                            {pro.gallery.slice(0, 3).map((image) => (
+                              <div
+                                className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
+                                key={image.id}
+                              >
+                                <Image
+                                  src={image.url}
+                                  alt={`Trabalho realizado por ${pro.name}`}
+                                  fill
+                                  sizes="(max-width: 768px) 30vw, 120px"
+                                  className="object-cover"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
                         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                           <span className="inline-flex items-center gap-1 text-[#b68117]">
                             <Star size={14} fill="currentColor" />
@@ -1214,6 +1256,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 neighborhoods={initial.neighborhoods}
                 serviceGroups={initial.serviceGroups}
                 viewer={initial.viewer}
+                profileEditorRequest={profileEditorRequest}
                 onAuth={openProfessional}
                 onRefresh={refresh}
               />
