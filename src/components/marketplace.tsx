@@ -39,6 +39,7 @@ import type {
 } from "@/modules/marketplace/types";
 import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/modules/accounts/actions";
+import { toggleCustomerFavorite } from "@/modules/bookings/actions";
 import { CategoryIcon } from "./category-icon";
 import { BookingDialog } from "./booking-dialog";
 import { AuthDialog } from "./auth-dialog";
@@ -136,6 +137,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const [selected, setSelected] = useState<{
     pro: Professional;
     slot?: string;
+    rescheduleBookingId?: string;
   } | null>(null);
   const [auth, setAuth] = useState(false);
   const [authForProfessional, setAuthForProfessional] = useState(false);
@@ -148,8 +150,10 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     initialUrlState.maxPrice,
   );
   const [filterPanel, setFilterPanel] = useState(initialUrlState.filterPanel);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<string[]>(initial.favoriteIds);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [galleryProfessional, setGalleryProfessional] =
+    useState<Professional | null>(null);
   const [searching, setSearching] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const bookings = initial.bookings;
@@ -377,6 +381,32 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           : b.pro.rating - a.pro.rating,
     );
   const refresh = () => router.refresh();
+
+  function toggleFavorite(serviceId: string) {
+    if (!initial.viewer) {
+      openAuth();
+      return;
+    }
+    const wasFavorite = favorites.includes(serviceId);
+    setFavorites((current) =>
+      wasFavorite
+        ? current.filter((id) => id !== serviceId)
+        : [...current, serviceId],
+    );
+    void toggleCustomerFavorite(serviceId).then((result) => {
+      if (!result.ok) {
+        setFavorites((current) =>
+          wasFavorite
+            ? current.includes(serviceId)
+              ? current
+              : [...current, serviceId]
+            : current.filter((id) => id !== serviceId),
+        );
+        return;
+      }
+      router.refresh();
+    });
+  }
   function navigate(nextView: MarketplaceView) {
     const nextUrl = buildMarketplaceUrl({
       view: nextView,
@@ -897,7 +927,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         checked={onlyFavorites}
                         onChange={(e) => setOnlyFavorites(e.target.checked)}
                       />
-                      Somente favoritos desta visita
+                      Somente favoritos
                     </label>
                     <button
                       className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
@@ -941,13 +971,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                             className={`grid size-9 place-items-center rounded-full border border-line bg-paper text-muted hover:text-coral-dark ${favorites.includes(pro.id) ? "border-coral text-coral" : ""}`}
                             aria-label={`${favorites.includes(pro.id) ? "Remover" : "Adicionar"} ${pro.name} ${favorites.includes(pro.id) ? "dos" : "aos"} favoritos`}
                             aria-pressed={favorites.includes(pro.id)}
-                            onClick={() =>
-                              setFavorites(
-                                favorites.includes(pro.id)
-                                  ? favorites.filter((id) => id !== pro.id)
-                                  : [...favorites, pro.id],
-                              )
-                            }
+                            onClick={() => toggleFavorite(pro.id)}
                           >
                             <Heart
                               size={19}
@@ -967,22 +991,34 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                           {pro.title.split(" · ")[0]}
                         </p>
                         {pro.gallery?.length ? (
-                          <div className="mt-4 grid grid-cols-3 gap-2">
-                            {pro.gallery.slice(0, 3).map((image) => (
-                              <div
-                                className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
-                                key={image.id}
+                          <>
+                            <div className="mt-4 grid grid-cols-3 gap-2">
+                              {pro.gallery.slice(0, 3).map((image) => (
+                                <div
+                                  className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
+                                  key={image.id}
+                                >
+                                  <Image
+                                    src={image.url}
+                                    alt={`Trabalho realizado por ${pro.name}`}
+                                    fill
+                                    sizes="(max-width: 768px) 30vw, 120px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                            {pro.gallery.length > 3 && (
+                              <button
+                                type="button"
+                                className="mt-2 inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-forest transition hover:text-coral-dark"
+                                onClick={() => setGalleryProfessional(pro)}
                               >
-                                <Image
-                                  src={image.url}
-                                  alt={`Trabalho realizado por ${pro.name}`}
-                                  fill
-                                  sizes="(max-width: 768px) 30vw, 120px"
-                                  className="object-cover"
-                                />
-                              </div>
-                            ))}
-                          </div>
+                                Ver as {pro.gallery.length} fotos{" "}
+                                <ArrowRight size={15} />
+                              </button>
+                            )}
+                          </>
                         ) : null}
                         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                           <span className="inline-flex items-center gap-1 text-[#b68117]">
@@ -1243,6 +1279,13 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                   )}
                   onExplore={explore}
                   onRefresh={refresh}
+                  onReschedule={(booking) => {
+                    const pro = professionals.find(
+                      (item) => item.id === booking.professionalServiceId,
+                    );
+                    if (pro)
+                      setSelected({ pro, rescheduleBookingId: booking.id });
+                  }}
                 />
               )
             ) : (
@@ -1345,6 +1388,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
           schedules={schedules}
           busy={busy}
           viewer={initial.viewer}
+          savedAddresses={initial.savedAddresses}
+          rescheduleBookingId={selected.rescheduleBookingId}
           onClose={() => setSelected(null)}
           onAuth={openAuth}
           onBooked={() => {
@@ -1353,6 +1398,29 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             router.refresh();
           }}
         />
+      )}
+      {galleryProfessional && (
+        <Dialog
+          title={`Trabalhos de ${galleryProfessional.name}`}
+          onClose={() => setGalleryProfessional(null)}
+        >
+          <div className="grid grid-cols-2 gap-3 p-5 md:grid-cols-3 md:p-6">
+            {galleryProfessional.gallery?.map((image) => (
+              <div
+                className="relative aspect-[4/3] overflow-hidden rounded-xl bg-cream"
+                key={image.id}
+              >
+                <Image
+                  src={image.url}
+                  alt={`Trabalho realizado por ${galleryProfessional.name}`}
+                  fill
+                  sizes="(max-width: 768px) 45vw, 220px"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </Dialog>
       )}
       {auth && (
         <AuthDialog

@@ -138,10 +138,12 @@ export function AddressMap({
   regions,
   servedRegions,
   onAddressSelect,
+  initialSelection,
 }: {
   regions: string[];
   servedRegions: string[];
   onAddressSelect: (selection: AddressSelection | null) => void;
+  initialSelection?: AddressSelection;
 }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const locateRef = useRef<() => void>(() => undefined);
@@ -150,12 +152,27 @@ export function AddressMap({
   const [mapState, setMapState] = useState<MapState>("loading");
   const [locationState, setLocationState] = useState<LocationState>("idle");
   const [lookupState, setLookupState] = useState<LookupState>("idle");
-  const [addressFields, setAddressFields] =
-    useState<AddressFields>(emptyAddressFields);
+  const [addressFields, setAddressFields] = useState<AddressFields>(() =>
+    initialSelection
+      ? {
+          ...emptyAddressFields,
+          address: initialSelection.address,
+          region: initialSelection.region,
+        }
+      : emptyAddressFields,
+  );
   const [coordinates, setCoordinates] = useState<{
     latitude: number;
     longitude: number;
-  } | null>(null);
+  } | null>(() =>
+    initialSelection?.latitude !== undefined &&
+    initialSelection.longitude !== undefined
+      ? {
+          latitude: initialSelection.latitude,
+          longitude: initialSelection.longitude,
+        }
+      : null,
+  );
 
   useEffect(() => {
     onAddressSelectRef.current = onAddressSelect;

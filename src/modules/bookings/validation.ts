@@ -24,6 +24,40 @@ export const bookingInput = z.object({
   longitude: z.number().finite().gte(-180).lte(180).nullable(),
 });
 
+export const customerAddressInput = z.object({
+  label: z.string().trim().min(2).max(40),
+  address: z.string().trim().min(8).max(300),
+  neighborhood,
+  latitude: z.number().finite().gte(-90).lte(90).nullable(),
+  longitude: z.number().finite().gte(-180).lte(180).nullable(),
+  notes: z.string().trim().max(1000).default(""),
+});
+
+export const scheduleWindowsInput = z
+  .array(
+    z.object({
+      weekday: z.number().int().min(0).max(6),
+      start: z.number().int().min(0).max(1410).multipleOf(30),
+      end: z.number().int().min(30).max(1440).multipleOf(30),
+    }),
+  )
+  .max(14)
+  .refine(
+    (windows) =>
+      windows.every((window) => window.start < window.end) &&
+      windows.every(
+        (window, index) =>
+          !windows.some(
+            (other, otherIndex) =>
+              index !== otherIndex &&
+              window.weekday === other.weekday &&
+              window.start < other.end &&
+              other.start < window.end,
+          ),
+      ),
+    "Confira os horários configurados.",
+  );
+
 export const professionalProfileInput = professionalRegistrationInput
   .pick({ firstName: true, lastName: true, birthDate: true, phone: true })
   .extend({

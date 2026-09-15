@@ -75,6 +75,24 @@ function formatPlanDate(value?: string) {
   }).format(new Date(value));
 }
 
+type ScheduleDraft = {
+  weekday: number;
+  enabled: boolean;
+  start: string;
+  end: string;
+};
+
+function minuteToTime(minute: number) {
+  return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(
+    minute % 60,
+  ).padStart(2, "0")}`;
+}
+
+function timeToMinute(value: string) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
 function ServiceEditor({
   service,
   serviceGroups,
@@ -256,9 +274,20 @@ export function ProfessionalView({
   const [mediaPending, setMediaPending] = useState(false);
   const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const professionalId = viewer?.professionalId;
-  const workdays = schedules
-    .filter((schedule) => schedule.professionalId === professionalId)
-    .map((schedule) => schedule.weekday);
+  const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft[]>(() =>
+    days.map((_, weekday) => {
+      const schedule = schedules.find(
+        (item) =>
+          item.professionalId === professionalId && item.weekday === weekday,
+      );
+      return {
+        weekday,
+        enabled: Boolean(schedule),
+        start: minuteToTime(schedule?.start ?? 480),
+        end: minuteToTime(schedule?.end ?? 1080),
+      };
+    }),
+  );
   const blocked = busy.some(
     (interval) =>
       interval.professionalId === professionalId &&
@@ -447,11 +476,15 @@ export function ProfessionalView({
         )
       : 0;
 
-  function toggleWeekday(weekday: number) {
-    const next = workdays.includes(weekday)
-      ? workdays.filter((item) => item !== weekday)
-      : [...workdays, weekday];
-    run(() => setSchedule(next), "Dias de atendimento atualizados.");
+  function saveSchedule() {
+    const windows = scheduleDraft
+      .filter((item) => item.enabled)
+      .map((item) => ({
+        weekday: item.weekday,
+        start: timeToMinute(item.start),
+        end: timeToMinute(item.end),
+      }));
+    run(() => setSchedule(windows), "Horários de atendimento atualizados.");
   }
 
   function handleServiceSave(form: FormData) {
@@ -572,21 +605,76 @@ export function ProfessionalView({
             <Clock3 size={17} /> Sua semana de trabalho
           </h3>
           <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-            A agenda se aplica a todos os seus serviços.
+            Defina os dias e os horários. A agenda se aplica a todos os seus
+            serviços.
           </p>
-          <div className="grid grid-cols-7 gap-1">
-            {days.map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                disabled={pending}
-                aria-pressed={workdays.includes(index)}
-                className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${workdays.includes(index) ? "bg-forest text-white" : "bg-cream text-forest"}`}
-                onClick={() => toggleWeekday(index)}
+          <div className="mt-3 grid gap-2">
+            {scheduleDraft.map((item) => (
+              <div
+                className="grid grid-cols-[72px_1fr_1fr] items-center gap-2"
+                key={item.weekday}
               >
-                {label}
-              </button>
+                <label className="flex items-center gap-2 text-sm font-bold text-forest">
+                  <input
+                    type="checkbox"
+                    checked={item.enabled}
+                    disabled={pending}
+                    onChange={(event) =>
+                      setScheduleDraft((current) =>
+                        current.map((row) =>
+                          row.weekday === item.weekday
+                            ? { ...row, enabled: event.target.checked }
+                            : row,
+                        ),
+                      )
+                    }
+                  />
+                  {days[item.weekday]}
+                </label>
+                <input
+                  className="min-h-9 rounded-lg border border-line bg-paper px-2 text-sm text-ink outline-none focus:border-forest-3"
+                  aria-label={`Início de ${days[item.weekday]}`}
+                  type="time"
+                  step="1800"
+                  value={item.start}
+                  disabled={!item.enabled || pending}
+                  onChange={(event) =>
+                    setScheduleDraft((current) =>
+                      current.map((row) =>
+                        row.weekday === item.weekday
+                          ? { ...row, start: event.target.value }
+                          : row,
+                      ),
+                    )
+                  }
+                />
+                <input
+                  className="min-h-9 rounded-lg border border-line bg-paper px-2 text-sm text-ink outline-none focus:border-forest-3"
+                  aria-label={`Fim de ${days[item.weekday]}`}
+                  type="time"
+                  step="1800"
+                  value={item.end}
+                  disabled={!item.enabled || pending}
+                  onChange={(event) =>
+                    setScheduleDraft((current) =>
+                      current.map((row) =>
+                        row.weekday === item.weekday
+                          ? { ...row, end: event.target.value }
+                          : row,
+                      ),
+                    )
+                  }
+                />
+              </div>
             ))}
+            <button
+              type="button"
+              className="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg border border-forest-3 bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={pending}
+              onClick={saveSchedule}
+            >
+              Salvar horários
+            </button>
           </div>
         </div>
         <div className="grid gap-4.5">

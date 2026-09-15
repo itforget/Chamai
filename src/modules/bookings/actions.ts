@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import {
   bookingInput,
+  customerAddressInput,
   professionalProfileInput,
   professionalServiceInput,
+  scheduleWindowsInput,
 } from "./validation";
 import { z } from "zod";
 import { sendBookingConfirmationEmail } from "@/lib/email/resend";
@@ -44,6 +46,10 @@ function readableError(message: string): string {
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))
     return "Há agendamentos futuros nesse dia. Cancele-os antes de retirar o dia da agenda.";
+  if (message.includes("RESCHEDULE_NOT_AVAILABLE"))
+    return "Este agendamento não pode mais ser reagendado.";
+  if (message.includes("INVALID_ADDRESS"))
+    return "Confira os dados do endereço salvo.";
   return "Não foi possível concluir. Atualize a página e tente novamente.";
 }
 
@@ -78,6 +84,16 @@ export async function createBooking(input: unknown): Promise<Result> {
   if (!parsed.success)
     return { ok: false, message: parsed.error.issues[0].message };
   const b = parsed.data;
+  const client = await createClient();
+  if (!client)
+    return {
+      ok: false,
+      message:
+        "Este recurso está temporariamente indisponível. Tente novamente.",
+    };
+  const { error: expireError } = await client.rpc("expire_pending_bookings");
+  if (expireError)
+    return { ok: false, message: readableError(expireError.message) };
   return call("create_booking", {
     p_service_id: b.serviceId,
     p_starts_at: b.start,
@@ -89,6 +105,52 @@ export async function createBooking(input: unknown): Promise<Result> {
     p_location_latitude: b.latitude,
     p_location_longitude: b.longitude,
   });
+}
+
+export async function rescheduleBooking(
+  bookingId: string,
+  input: unknown,
+): Promise<Result> {
+  if (!z.uuid().safeParse(bookingId).success)
+    return { ok: false, message: "Agendamento inválido." };
+  const parsed = bookingInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: parsed.error.issues[0].message };
+  const b = parsed.data;
+  return call("reschedule_booking", {
+    p_booking_id: bookingId,
+    p_starts_at: b.start,
+    p_customer_name: b.customerName,
+    p_neighborhood: b.neighborhood,
+    p_address: b.address,
+    p_notes: b.notes,
+    p_request_id: b.requestId,
+    p_location_latitude: b.latitude,
+    p_location_longitude: b.longitude,
+  });
+}
+
+export async function saveCustomerAddress(input: unknown): Promise<Result> {
+  const parsed = customerAddressInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: "Confira os dados do endereço salvo." };
+  const address = parsed.data;
+  return call("save_customer_address", {
+    p_label: address.label,
+    p_address: address.address,
+    p_neighborhood: address.neighborhood,
+    p_latitude: address.latitude,
+    p_longitude: address.longitude,
+    p_notes: address.notes,
+  });
+}
+
+export async function toggleCustomerFavorite(
+  serviceId: string,
+): Promise<Result> {
+  if (!z.uuid().safeParse(serviceId).success)
+    return { ok: false, message: "Serviço inválido." };
+  return call("toggle_customer_favorite", { p_service_id: serviceId });
 }
 
 export async function changeBookingStatus(
@@ -291,12 +353,16 @@ export async function deleteProfessionalService(id: string): Promise<Result> {
   return call("delete_professional_service", { p_service_id: id });
 }
 
-export async function setSchedule(weekdays: number[]): Promise<Result> {
-  if (
-    !z.array(z.number().int().min(0).max(6)).max(7).safeParse(weekdays).success
-  )
-    return { ok: false, message: "Agenda inválida." };
-  return call("set_schedule", { p_weekdays: [...new Set(weekdays)] });
+export async function setSchedule(windows: unknown): Promise<Result> {
+  const parsed = scheduleWindowsInput.safeParse(windows);
+  if (!parsed.success) return { ok: false, message: "Agenda inválida." };
+  return call("set_schedule", {
+    p_windows: parsed.data.map((window) => ({
+      weekday: window.weekday,
+      start_minute: window.start,
+      end_minute: window.end,
+    })),
+  });
 }
 
 export async function setDayBlock(

@@ -408,6 +408,73 @@ describe("agenda no PostgreSQL", () => {
     });
   });
 
+  it("salva preferências do cliente e reagenda sem perder o vínculo", async () => {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      customerUser,
+    ]);
+    const address = await db.query<{ save_customer_address: string }>(
+      "select public.save_customer_address('Casa', 'SQN 100, bloco A, apartamento 101', 'Plano Piloto', -15.793889, -47.882778, 'Portão azul')",
+    );
+    expect(address.rows[0].save_customer_address).toMatch(/^[0-9a-f-]{36}$/);
+    const firstToggle = await db.query<{
+      toggle_customer_favorite: boolean;
+    }>("select public.toggle_customer_favorite($1)", [serviceId]);
+    const secondToggle = await db.query<{
+      toggle_customer_favorite: boolean;
+    }>("select public.toggle_customer_favorite($1)", [serviceId]);
+    expect(firstToggle.rows[0].toggle_customer_favorite).toBe(true);
+    expect(secondToggle.rows[0].toggle_customer_favorite).toBe(false);
+
+    await db.query(
+      `update public.professional_subscriptions
+       set status = 'trial', trial_ends_at = now() + interval '1 day'
+       where professional_id = $1`,
+      [professionalId],
+    );
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      professionalUser,
+    ]);
+    await db.query(
+      'select public.set_schedule(\'[{"weekday": 1, "start_minute": 600, "end_minute": 1080}]\'::jsonb)',
+    );
+    const schedule = await db.query<{
+      weekday: number;
+      start_minute: number;
+      end_minute: number;
+    }>(
+      "select weekday, start_minute, end_minute from public.weekly_schedules where professional_id = $1",
+      [professionalId],
+    );
+    expect(schedule.rows).toEqual([
+      { weekday: 1, start_minute: 600, end_minute: 1080 },
+    ]);
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      customerUser,
+    ]);
+    const original = await db.query<{ id: string }>(
+      "select id from public.bookings where customer_id = $1 and professional_id = $2 order by created_at limit 1",
+      [customerUser, professionalId],
+    );
+    const newStart = new Date(
+      Date.parse(nextMondayAtTen()) + 7 * 24 * 60 * 60_000,
+    ).toISOString();
+    const rescheduled = await db.query<{ reschedule_booking: string }>(
+      "select public.reschedule_booking($1, $2, 'Cliente Teste', 'Plano Piloto', 'SQN 100, bloco A, 101', '', $3, -15.793889, -47.882778)",
+      [original.rows[0].id, newStart, "99999999-9999-4999-8999-999999999999"],
+    );
+    const result = await db.query<{
+      status: string;
+      rescheduled_from_id: string;
+    }>(
+      "select status, rescheduled_from_id from public.bookings where id = $1",
+      [rescheduled.rows[0].reschedule_booking],
+    );
+    expect(result.rows[0]).toEqual({
+      status: "pending",
+      rescheduled_from_id: original.rows[0].id,
+    });
+  });
+
   it("permite pausar e excluir um serviço sem apagar o histórico", async () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
       professionalUser,

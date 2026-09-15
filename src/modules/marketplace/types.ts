@@ -9,6 +9,16 @@ export type ServiceGroup = {
 };
 export type BookingStatus =
   "pending" | "confirmed" | "in_progress" | "completed" | "cancelled";
+export type CustomerAddress = {
+  id: string;
+  label: string;
+  address: string;
+  neighborhood: string;
+  latitude?: number;
+  longitude?: number;
+  notes: string;
+  isDefault: boolean;
+};
 export type ProfessionalSubscription = {
   status: "trial" | "active" | "cancelled";
   trialEndsAt: string;
@@ -68,6 +78,7 @@ export type Booking = {
   notes: string;
   status: BookingStatus;
   createdAt: string;
+  rescheduledFromId?: string;
   rating?: number;
   review?: string;
 };
@@ -94,6 +105,8 @@ export type MarketplaceData = {
   schedules: Schedule[];
   busy: BusyInterval[];
   bookings: Booking[];
+  savedAddresses: CustomerAddress[];
+  favoriteIds: string[];
   viewer: Viewer | null;
   error?: string;
 };

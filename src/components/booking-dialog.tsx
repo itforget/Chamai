@@ -20,9 +20,14 @@ import {
   money,
 } from "@/modules/availability/engine";
 import { bookingInput } from "@/modules/bookings/validation";
-import { createBooking } from "@/modules/bookings/actions";
+import {
+  createBooking,
+  rescheduleBooking,
+  saveCustomerAddress,
+} from "@/modules/bookings/actions";
 import type {
   BusyInterval,
+  CustomerAddress,
   Professional,
   Schedule,
   Viewer,
@@ -39,6 +44,8 @@ export function BookingDialog({
   schedules,
   busy,
   viewer,
+  savedAddresses = [],
+  rescheduleBookingId,
   onClose,
   onBooked,
   onAuth,
@@ -51,6 +58,8 @@ export function BookingDialog({
   schedules: Schedule[];
   busy: BusyInterval[];
   viewer: Viewer | null;
+  savedAddresses?: CustomerAddress[];
+  rescheduleBookingId?: string;
   onClose: () => void;
   onBooked: () => void;
   onAuth: () => void;
@@ -68,6 +77,10 @@ export function BookingDialog({
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [savedAddress, setSavedAddress] = useState<CustomerAddress | null>(
+    null,
+  );
+  const [saveAddress, setSaveAddress] = useState(false);
   const slots = availableSlots(pro, day, schedules, busy);
   const isDailyService = pro.duration === 480;
   const slot = isDailyService ? slots[0] || "" : selectedSlot;
@@ -114,10 +127,25 @@ export function BookingDialog({
     setError("");
     startTransition(async () => {
       try {
-        const result = await createBooking(parsed.data);
+        const result = rescheduleBookingId
+          ? await rescheduleBooking(rescheduleBookingId, parsed.data)
+          : await createBooking(parsed.data);
         if (!result.ok) {
           setError(result.message);
           return;
+        }
+        if (saveAddress) {
+          const saved = await saveCustomerAddress({
+            label: form.get("addressLabel"),
+            address,
+            neighborhood: selectedNeighborhood,
+            latitude: location?.latitude ?? null,
+            longitude: location?.longitude ?? null,
+            notes: form.get("notes"),
+          });
+          if (!saved.ok) {
+            setError(`${saved.message} O agendamento foi enviado mesmo assim.`);
+          }
         }
         setConfirmed(true);
       } catch {
@@ -130,7 +158,9 @@ export function BookingDialog({
     <Dialog
       title={
         confirmed
-          ? "Solicitação enviada!"
+          ? rescheduleBookingId
+            ? "Reagendamento enviado!"
+            : "Solicitação enviada!"
           : step === 1
             ? isDailyService
               ? "Escolha o melhor dia"
@@ -145,7 +175,11 @@ export function BookingDialog({
           <div className="grid size-17 place-items-center rounded-full bg-mint text-forest">
             <Check size={32} />
           </div>
-          <h3>Aguardando a confirmação.</h3>
+          <h3>
+            {rescheduleBookingId
+              ? "Aguardando a confirmação do novo horário."
+              : "Aguardando a confirmação."}
+          </h3>
           <p>
             {pro.name} · {pro.title}
           </p>
@@ -161,9 +195,17 @@ export function BookingDialog({
             </span>
           </div>
           <p className="text-muted">
-            O horário já está reservado. Você receberá um e-mail quando o
-            profissional confirmar.
+            O horário fica reservado por até 30 minutos. Você receberá um e-mail
+            quando o profissional confirmar.
           </p>
+          {error && (
+            <p
+              className="rounded-lg bg-[#fff4d6] p-3 text-sm text-[#8a6510]"
+              role="status"
+            >
+              {error}
+            </p>
+          )}
           <button
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
             onClick={onBooked}
@@ -255,7 +297,7 @@ export function BookingDialog({
                 )}
                 <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                   <ShieldCheck size={14} /> O horário fica reservado e aguarda a
-                  confirmação do profissional.
+                  confirmação do profissional por até 30 minutos.
                 </p>
                 {error && (
                   <p
@@ -314,10 +356,43 @@ export function BookingDialog({
                 </label>
                 <div className="grid gap-1.5 text-sm font-bold text-forest">
                   <span>Endereço do atendimento</span>
+                  {savedAddresses.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {savedAddresses.map((item) => (
+                        <button
+                          className={`rounded-lg border px-3 py-2 text-sm font-bold transition ${savedAddress?.id === item.id ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setSavedAddress(item);
+                            handleAddressSelect({
+                              address: item.address,
+                              region: item.neighborhood,
+                              latitude: item.latitude,
+                              longitude: item.longitude,
+                            });
+                          }}
+                        >
+                          Usar {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <AddressMap
+                    key={savedAddress?.id || "new-address"}
                     regions={neighborhoods}
                     servedRegions={pro.neighborhoods}
                     onAddressSelect={handleAddressSelect}
+                    initialSelection={
+                      savedAddress
+                        ? {
+                            address: savedAddress.address,
+                            region: savedAddress.neighborhood,
+                            latitude: savedAddress.latitude,
+                            longitude: savedAddress.longitude,
+                          }
+                        : undefined
+                    }
                   />
                 </div>
                 <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -331,6 +406,30 @@ export function BookingDialog({
                     placeholder="Ex.: portão azul, ao lado da farmácia…"
                   />
                 </label>
+                <div className="grid gap-2 rounded-xl bg-cream p-4 text-sm text-forest">
+                  <label className="flex items-center gap-2 font-bold">
+                    <input
+                      className="size-4 accent-coral"
+                      type="checkbox"
+                      checked={saveAddress}
+                      onChange={(event) => setSaveAddress(event.target.checked)}
+                    />
+                    Salvar este endereço para a próxima vez
+                  </label>
+                  {saveAddress && (
+                    <label className="grid gap-1.5 font-bold">
+                      Nome do endereço
+                      <input
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                        name="addressLabel"
+                        required={saveAddress}
+                        minLength={2}
+                        maxLength={40}
+                        defaultValue={savedAddress?.label || "Casa"}
+                      />
+                    </label>
+                  )}
+                </div>
                 <div className="flex flex-col gap-2 rounded-xl bg-forest p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <strong>Valor informado pelo profissional</strong>

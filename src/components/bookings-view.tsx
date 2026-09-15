@@ -31,11 +31,13 @@ export function BookingsView({
   professional = false,
   onExplore,
   onRefresh,
+  onReschedule,
 }: {
   bookings: Booking[];
   professional?: boolean;
   onExplore: () => void;
   onRefresh: () => void;
+  onReschedule?: (booking: Booking) => void;
 }) {
   const [tab, setTab] = useState<"upcoming" | "history">("upcoming");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -258,17 +260,26 @@ export function BookingsView({
                 <div className="flex items-center gap-2 md:flex-col">
                   {["pending", "confirmed"].includes(booking.status) &&
                     !professional && (
-                      <button
-                        className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
-                        disabled={pending}
-                        onClick={() => {
-                          setTarget(booking);
-                          setIntent("cancel");
-                          setMessage("");
-                        }}
-                      >
-                        Cancelar
-                      </button>
+                      <>
+                        <button
+                          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                          disabled={pending}
+                          onClick={() => onReschedule?.(booking)}
+                        >
+                          Reagendar
+                        </button>
+                        <button
+                          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
+                          disabled={pending}
+                          onClick={() => {
+                            setTarget(booking);
+                            setIntent("cancel");
+                            setMessage("");
+                          }}
+                        >
+                          Cancelar
+                        </button>
+                      </>
                     )}
                   {professional && booking.status === "pending" && (
                     <button

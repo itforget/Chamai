@@ -81,10 +81,16 @@ Variables** para os ambientes desejados. A chave nunca deve começar com
 `NEXT_PUBLIC_` e o valor de `RESEND_FROM_EMAIL` deve usar um domínio verificado
 na sua conta Resend.
 
+## Expiração de reservas
+
+O arquivo `vercel.json` executa a cada 15 minutos a rota que expira reservas
+pendentes há mais de 30 minutos. Em produção, configure `CRON_SECRET` com um
+valor aleatório e mantenha `SUPABASE_SERVICE_ROLE_KEY` apenas no servidor.
+
 ## Mapa e endereço
 
 O formulário usa MapLibre com o estilo `bright` do OpenFreeMap, sem chave ou
-faturamento. A geocodificação reversa usa dados do OpenStreetMap por uma rota
+faturamento. O mapa abre centralizado em Brasília–DF. A geocodificação reversa usa dados do OpenStreetMap por uma rota
 interna, com cache e consultas serializadas por instância. Os endpoints podem ser
 trocados sem alterar o código:
 
@@ -96,9 +102,10 @@ GEOCODING_BASE_URL=https://nominatim.openstreetmap.org
 Ao abrir o formulário, o mapa tenta usar a localização do dispositivo. O cliente
 move o mapa até deixar o pin sobre a residência; os dados disponíveis para aquele
 ponto, como logradouro, número, bairro, cidade, CEP e Região Administrativa, são
-preenchidos automaticamente. Pontos fora do Distrito Federal são rejeitados. O
+preenchidos automaticamente. Todos os campos continuam editáveis para que o
+cliente corrija o endereço; pontos fora do Distrito Federal são rejeitados. O
 pedido só pode ser enviado quando a RA identificada está entre as áreas atendidas
-pelo profissional. O único campo manual do endereço é o ponto de referência.
+pelo profissional. O cliente pode salvar até dez endereços para reutilizá-los.
 
 A instância pública de geocodificação é indicada apenas para um MVP de baixo
 volume. Antes de escalar, use uma instância própria ou outro provedor compatível
@@ -113,7 +120,7 @@ O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de
 e-mail e o login com Google retornam por `/auth/callback`, onde o código PKCE é
 trocado por uma sessão armazenada em cookies.
 
-Cada e-mail representa uma única conta. Toda pessoa pode contratar serviços e,
+Cada e-mail representa uma única conta e pode recuperar a senha por e-mail. Toda pessoa pode contratar serviços e,
 quando quiser oferecer seus próprios serviços, cria um perfil profissional no
 mesmo login. O perfil profissional libera o painel administrativo sem remover a
 área de agendamentos do cliente. O mesmo fluxo vale para e-mail/senha e Google.
@@ -157,7 +164,9 @@ tests/                   motor de agenda e integração PostgreSQL
 A criação do agendamento é feita pela função PostgreSQL `create_booking`. Ela
 revalida região, antecedência, jornada e duração dentro de uma transação. Uma
 `EXCLUDE USING gist` em `busy_intervals` impede intervalos sobrepostos para o
-mesmo profissional, inclusive enquanto o pedido aguarda confirmação. O
+mesmo profissional, inclusive enquanto o pedido aguarda confirmação. Pedidos
+pendentes expiram após 30 minutos e liberam o horário; o cliente pode reagendar
+um pedido futuro, preservando o vínculo com a reserva anterior. O
 profissional é a única pessoa que pode confirmar; o cliente pode cancelar até o
 início do atendimento. O intervalo inclui a margem de deslocamento.
 

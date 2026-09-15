@@ -4,6 +4,7 @@ import { addDays, localDate } from "../availability/engine";
 import type {
   Booking,
   BookingStatus,
+  CustomerAddress,
   MarketplaceData,
   Professional,
   ServiceGroup,
@@ -19,6 +20,8 @@ function emptyMarketplace(error: string): MarketplaceData {
     schedules: [],
     busy: [],
     bookings: [],
+    savedAddresses: [],
+    favoriteIds: [],
     viewer: null,
     error,
   };
@@ -32,6 +35,10 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     const {
       data: { user },
     } = await client.auth.getUser();
+    if (user) {
+      const { error } = await client.rpc("expire_pending_bookings");
+      if (error) throw new Error("booking expiration");
+    }
     const [
       categoryRows,
       serviceRows,
@@ -41,6 +48,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       bookingRows,
       reviews,
       galleryRows,
+      addressRows,
+      favoriteRows,
       ownProfessional,
       ownProfile,
     ] = await Promise.all([
@@ -84,6 +93,22 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
         .limit(6000),
       user
         ? client
+            .from("customer_addresses")
+            .select(
+              "id,label,address,neighborhood,latitude,longitude,notes,is_default",
+            )
+            .order("is_default", { ascending: false })
+            .order("updated_at", { ascending: false })
+            .limit(10)
+        : Promise.resolve({ data: [], error: null }),
+      user
+        ? client
+            .from("customer_favorites")
+            .select("professional_service_id")
+            .limit(1000)
+        : Promise.resolve({ data: [], error: null }),
+      user
+        ? client
             .from("professionals")
             .select(
               "id,professional_regions(region_name),professional_subscriptions(status,trial_ends_at,current_period_ends_at,stripe_customer_id,stripe_subscription_id)",
@@ -108,6 +133,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       bookingRows.error ||
       reviews.error ||
       galleryRows.error ||
+      addressRows.error ||
+      favoriteRows.error ||
       ownProfessional.error ||
       ownProfile.error
     )
@@ -292,6 +319,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       notes: booking.notes,
       status: booking.status as BookingStatus,
       createdAt: booking.created_at,
+      rescheduledFromId: booking.rescheduled_from_id ?? undefined,
       rating: booking.review_rating ?? undefined,
       review: booking.review_text ?? undefined,
     }));
@@ -311,6 +339,27 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       })),
       busy,
       bookings,
+      savedAddresses: (addressRows.data || []).map(
+        (address): CustomerAddress => ({
+          id: address.id,
+          label: address.label,
+          address: address.address,
+          neighborhood: address.neighborhood,
+          latitude:
+            address.latitude === null || address.latitude === undefined
+              ? undefined
+              : Number(address.latitude),
+          longitude:
+            address.longitude === null || address.longitude === undefined
+              ? undefined
+              : Number(address.longitude),
+          notes: address.notes,
+          isDefault: address.is_default,
+        }),
+      ),
+      favoriteIds: (favoriteRows.data || []).map(
+        (favorite) => favorite.professional_service_id,
+      ),
     };
   } catch {
     return emptyMarketplace(
