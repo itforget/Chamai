@@ -115,6 +115,13 @@ com OpenStreetMap. O mapa e o formulário exibem a atribuição exigida pelos da
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
 
+No ambiente local, as mensagens do Supabase ficam na caixa de entrada local
+(`http://127.0.0.1:54324`) e não são entregues ao e-mail real. Em produção,
+configure **Authentication → Email → SMTP Settings** com um remetente de domínio
+verificado. O projeto usa Resend para os e-mails transacionais; para o Supabase
+Auth use `smtp.resend.com`, porta `465`, usuário `resend` e uma chave de API do
+Resend como senha. Defina também o nome do remetente como `Chamaí`.
+
 ## Autenticação
 
 O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de

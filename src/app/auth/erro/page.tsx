@@ -15,8 +15,8 @@ export default function AuthErrorPage() {
           Não foi possível entrar
         </h1>
         <p className="m-0 leading-relaxed text-muted">
-          O login com Google não foi concluído. Volte ao Chamaí e tente
-          novamente. Se o problema continuar, escolha outra forma de acesso.
+          O link pode ter expirado, já ter sido utilizado ou o acesso não foi
+          concluído. Volte ao Chamaí e tente novamente.
         </p>
         <Link
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:-translate-y-px hover:bg-coral-dark"
