@@ -9,6 +9,7 @@ import {
 } from "@/modules/bookings/actions";
 import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
+import { StatusMessage } from "./status-message";
 
 const fieldClass =
   "min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15";
@@ -23,6 +24,7 @@ export function ProfessionalProfileDialog({
   onRefresh: () => void;
 }) {
   const [message, setMessage] = useState("");
+  const [messageIsSuccess, setMessageIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
   const [mediaPending, setMediaPending] = useState(false);
   const maxBirthDate = new Date();
@@ -42,20 +44,24 @@ export function ProfessionalProfileDialog({
       !["image/jpeg", "image/png", "image/webp"].includes(file.type)
     ) {
       setMessage("Envie uma imagem JPG, PNG ou WebP.");
+      setMessageIsSuccess(false);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setMessage("Cada foto pode ter no máximo 5 MB.");
+      setMessageIsSuccess(false);
       return;
     }
     const client = createClient();
     if (!client) {
       setMessage("O envio de fotos está temporariamente indisponível.");
+      setMessageIsSuccess(false);
       return;
     }
     const path = `${viewer.id}/avatar/${crypto.randomUUID()}.${extension}`;
     setMediaPending(true);
     setMessage("");
+    setMessageIsSuccess(false);
     try {
       const { error } = await client.storage
         .from("professional-media")
@@ -65,12 +71,15 @@ export function ProfessionalProfileDialog({
       if (!result.ok) {
         await client.storage.from("professional-media").remove([path]);
         setMessage(result.message);
+        setMessageIsSuccess(false);
         return;
       }
       setMessage(result.message);
+      setMessageIsSuccess(true);
       onRefresh();
     } catch {
       setMessage("Não foi possível enviar esta foto. Tente novamente.");
+      setMessageIsSuccess(false);
     } finally {
       setMediaPending(false);
     }
@@ -92,6 +101,7 @@ export function ProfessionalProfileDialog({
               name: form.get("name"),
             });
             setMessage(result.message);
+            setMessageIsSuccess(result.ok);
             if (result.ok) onRefresh();
           });
         }}
@@ -190,12 +200,10 @@ export function ProfessionalProfileDialog({
           </label>
         </section>
         {message && (
-          <p
-            className="rounded-lg bg-cream p-3 text-sm text-forest"
-            role="status"
-          >
-            {message}
-          </p>
+          <StatusMessage
+            message={message}
+            tone={messageIsSuccess ? "success" : "error"}
+          />
         )}
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"

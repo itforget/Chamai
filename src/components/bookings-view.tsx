@@ -17,6 +17,7 @@ import {
 } from "@/modules/bookings/actions";
 import type { Booking, BookingStatus } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
+import { StatusMessage, type StatusTone } from "./status-message";
 
 const statusLabels: Record<BookingStatus, string> = {
   pending: "Aguardando confirmação",
@@ -45,6 +46,7 @@ export function BookingsView({
   const [intent, setIntent] = useState<"cancel" | "review">("cancel");
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
   const shown = bookings
     .filter((b) =>
@@ -54,23 +56,29 @@ export function BookingsView({
     )
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 
+  function setFeedback(nextMessage: string, tone: StatusTone) {
+    setMessage(nextMessage);
+    setMessageTone(tone);
+  }
+
   function change(booking: Booking, status: BookingStatus) {
     startTransition(async () => {
       try {
         const result = await changeBookingStatus(booking.id, status);
         if (!result.ok) {
-          setMessage(result.message);
+          setFeedback(result.message, "error");
           return;
         }
         setTarget(null);
-        setMessage(
+        setFeedback(
           status === "cancelled"
             ? "Agendamento cancelado. O horário foi liberado."
             : "Status atualizado.",
+          "success",
         );
         onRefresh();
       } catch {
-        setMessage("Não foi possível atualizar. Tente novamente.");
+        setFeedback("Não foi possível atualizar. Tente novamente.", "error");
       }
     });
   }
@@ -145,14 +153,7 @@ export function BookingsView({
         role="tabpanel"
         tabIndex={0}
       >
-        {message && (
-          <p
-            role="status"
-            className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559]"
-          >
-            {message}
-          </p>
-        )}
+        {message && <StatusMessage message={message} tone={messageTone} />}
         {!shown.length ? (
           <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
             <div className="grid size-14 place-items-center rounded-full bg-mint text-forest">
@@ -289,11 +290,15 @@ export function BookingsView({
                         startTransition(async () => {
                           try {
                             const result = await confirmBooking(booking.id);
-                            setMessage(result.message);
+                            setFeedback(
+                              result.message,
+                              result.ok ? "success" : "error",
+                            );
                             if (result.ok) onRefresh();
                           } catch {
-                            setMessage(
+                            setFeedback(
                               "Não foi possível confirmar. Tente novamente.",
+                              "error",
                             );
                           }
                         });
@@ -390,14 +395,20 @@ export function BookingsView({
                         review,
                       );
                       if (!result.ok) {
-                        setMessage(result.message);
+                        setFeedback(result.message, "error");
                         return;
                       }
                       setTarget(null);
-                      setMessage("Obrigado! Sua avaliação foi registrada.");
+                      setFeedback(
+                        "Obrigado! Sua avaliação foi registrada.",
+                        "success",
+                      );
                       onRefresh();
                     } catch {
-                      setMessage("Não foi possível salvar a avaliação.");
+                      setFeedback(
+                        "Não foi possível salvar a avaliação.",
+                        "error",
+                      );
                     }
                   });
                 }}
@@ -441,14 +452,7 @@ export function BookingsView({
                 </button>
               </form>
             )}
-            {message && (
-              <p
-                role="alert"
-                className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
-              >
-                {message}
-              </p>
-            )}
+            {message && <StatusMessage message={message} tone={messageTone} />}
           </div>
         </Dialog>
       )}

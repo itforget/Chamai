@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { StatusMessage } from "@/components/status-message";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -81,12 +82,10 @@ export default function ResetPasswordPage() {
           />
         </label>
         {message && (
-          <p
-            className={`rounded-lg p-3 text-sm ${complete ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
-            role="status"
-          >
-            {message}
-          </p>
+          <StatusMessage
+            message={message}
+            tone={complete ? "success" : "error"}
+          />
         )}
         {complete ? (
           <button

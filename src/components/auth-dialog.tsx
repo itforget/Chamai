@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { authenticate } from "@/modules/accounts/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Dialog } from "./dialog";
+import { StatusMessage } from "./status-message";
 
 export function GoogleIcon() {
   return (
@@ -192,12 +193,10 @@ export function AuthDialog({
           </label>
         )}
         {message && (
-          <p
-            className={`rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32] ${messageIsSuccess ? "bg-[#e6f0e9] text-[#3e6559]" : ""}`}
-            role="status"
-          >
-            {message}
-          </p>
+          <StatusMessage
+            message={message}
+            tone={messageIsSuccess ? "success" : "error"}
+          />
         )}
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"

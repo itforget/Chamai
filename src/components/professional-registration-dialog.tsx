@@ -7,6 +7,7 @@ import { registerProfessional } from "@/modules/accounts/actions";
 import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { GoogleIcon } from "./auth-dialog";
+import { StatusMessage } from "./status-message";
 
 const fieldClass =
   "min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15";
@@ -32,6 +33,7 @@ export function ProfessionalRegistrationDialog({
   function continueWithGoogle() {
     startTransition(async () => {
       setMessage("");
+      setSuccess(false);
       const client = createClient();
       if (!client) {
         setMessage("O acesso com Google está temporariamente indisponível.");
@@ -44,8 +46,10 @@ export function ProfessionalRegistrationDialog({
           redirectTo: `${window.location.origin}/auth/callback?next=${next}`,
         },
       });
-      if (error)
+      if (error) {
         setMessage("Não foi possível continuar com Google. Tente novamente.");
+        setSuccess(false);
+      }
     });
   }
 
@@ -228,12 +232,10 @@ export function ProfessionalRegistrationDialog({
         </p>
 
         {message && (
-          <p
-            className={`rounded-lg p-3 text-sm ${success ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
-            role="status"
-          >
-            {message}
-          </p>
+          <StatusMessage
+            message={message}
+            tone={success ? "success" : "error"}
+          />
         )}
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition enabled:hover:-translate-y-px hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"

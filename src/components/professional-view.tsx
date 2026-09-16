@@ -49,6 +49,7 @@ import type {
 } from "@/modules/marketplace/types";
 import { BookingsView } from "./bookings-view";
 import { ServiceSelect } from "./service-select";
+import { StatusMessage, type StatusTone } from "./status-message";
 import { createClient } from "@/lib/supabase/client";
 
 type ProfessionalViewProps = {
@@ -465,6 +466,7 @@ export function ProfessionalView({
   onRefresh,
 }: ProfessionalViewProps) {
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
   const [day, setDay] = useState(addDays(localDate(), 1));
   const [editingService, setEditingService] = useState<Professional | null>(
@@ -499,6 +501,12 @@ export function ProfessionalView({
   ];
   const professionalName = services[0]?.name || viewer?.name || "";
   const avatarUrl = services[0]?.avatarUrl;
+
+  function setFeedback(nextMessage: string, tone: StatusTone) {
+    setMessage(nextMessage);
+    setMessageTone(tone);
+  }
+
   function fileExtension(file: File) {
     const extension = file.name.split(".").pop()?.toLowerCase();
     return extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
@@ -512,16 +520,19 @@ export function ProfessionalView({
       !extension ||
       !["image/jpeg", "image/png", "image/webp"].includes(file.type)
     ) {
-      setMessage("Envie uma imagem JPG, PNG ou WebP.");
+      setFeedback("Envie uma imagem JPG, PNG ou WebP.", "error");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setMessage("Cada foto pode ter no máximo 5 MB.");
+      setFeedback("Cada foto pode ter no máximo 5 MB.", "error");
       return;
     }
     const client = createClient();
     if (!client || !viewer) {
-      setMessage("O envio de fotos está temporariamente indisponível.");
+      setFeedback(
+        "O envio de fotos está temporariamente indisponível.",
+        "error",
+      );
       return false;
     }
     const path = `${viewer.id}/gallery/${crypto.randomUUID()}.${extension}`;
@@ -535,12 +546,15 @@ export function ProfessionalView({
       const result = await addProfessionalServiceGalleryImage(serviceId, path);
       if (!result.ok) {
         await client.storage.from("professional-media").remove([path]);
-        setMessage(result.message);
+        setFeedback(result.message, "error");
         return false;
       }
       return true;
     } catch {
-      setMessage("Não foi possível enviar esta foto. Tente novamente.");
+      setFeedback(
+        "Não foi possível enviar esta foto. Tente novamente.",
+        "error",
+      );
       return false;
     }
   }
@@ -559,13 +573,19 @@ export function ProfessionalView({
     startTransition(async () => {
       try {
         const result = await work();
-        setMessage(result.ok ? success : result.message);
+        setFeedback(
+          result.ok ? success : result.message,
+          result.ok ? "success" : "error",
+        );
         if (result.ok) {
           onSuccess?.();
           onRefresh();
         }
       } catch {
-        setMessage("Não foi possível salvar a alteração. Tente novamente.");
+        setFeedback(
+          "Não foi possível salvar a alteração. Tente novamente.",
+          "error",
+        );
       }
     });
   }
@@ -579,12 +599,15 @@ export function ProfessionalView({
           url?: string;
         };
         if (!response.ok || !result.url) {
-          setMessage(result.error || "Não foi possível abrir o pagamento.");
+          setFeedback(
+            result.error || "Não foi possível abrir o pagamento.",
+            "error",
+          );
           return;
         }
         window.location.assign(result.url);
       } catch {
-        setMessage("Não foi possível abrir o pagamento.");
+        setFeedback("Não foi possível abrir o pagamento.", "error");
       }
     });
   }
@@ -670,10 +693,11 @@ export function ProfessionalView({
           neighborhoods: form.getAll("neighborhoods"),
         });
         if (!result.ok || !result.id) {
-          setMessage(
+          setFeedback(
             result.ok
               ? "Não foi possível identificar o serviço salvo."
               : result.message,
+            "error",
           );
           return;
         }
@@ -686,16 +710,20 @@ export function ProfessionalView({
         const success = service
           ? "Serviço atualizado."
           : "Serviço adicionado ao seu catálogo.";
-        setMessage(
+        setFeedback(
           uploaded === galleryFiles.length
             ? success
             : `${success} ${uploaded} de ${galleryFiles.length} fotos foram enviadas.`,
+          uploaded === galleryFiles.length ? "success" : "error",
         );
         setEditingService(null);
         setAddingService(false);
         onRefresh();
       } catch {
-        setMessage("Não foi possível salvar o serviço. Tente novamente.");
+        setFeedback(
+          "Não foi possível salvar o serviço. Tente novamente.",
+          "error",
+        );
       }
     });
   }
@@ -901,14 +929,7 @@ export function ProfessionalView({
             {blocked && <Check size={16} />}
           </button>
         </div>
-        {message && (
-          <p
-            role="status"
-            className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
-          >
-            {message}
-          </p>
-        )}
+        {message && <StatusMessage message={message} tone={messageTone} />}
       </aside>
       <div className="min-w-0">
         <section className="mb-8" aria-labelledby="metrics-title">
