@@ -4,7 +4,7 @@ import { loadViewerSubscription } from "@/modules/billing/subscription";
 
 export const runtime = "nodejs";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const client = await createClient();
     const {
@@ -27,7 +27,7 @@ export async function POST() {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${siteUrl()}/?professional=1`,
+      return_url: `${siteUrl(request)}/?professional=1`,
     });
     return Response.json({ url: portal.url });
   } catch {

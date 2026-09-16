@@ -16,7 +16,7 @@ function checkoutIntegrationIdentifier() {
   return `chamai_professional_plan_${suffix}`;
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const client = await createClient();
     const {
@@ -73,7 +73,7 @@ export async function POST() {
       await saveStripeCustomer(professional.id, customerId);
     }
 
-    const url = siteUrl();
+    const url = siteUrl(request);
     const checkout = await stripe.checkout.sessions.create({
       mode: "subscription",
       integration_identifier: checkoutIntegrationIdentifier(),

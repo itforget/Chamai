@@ -18,6 +18,18 @@ export function stripeWebhookSecret() {
   return process.env.STRIPE_WEBHOOK_SECRET || null;
 }
 
-export function siteUrl() {
-  return (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export function siteUrl(request?: Request) {
+  const configured = process.env.SITE_URL?.trim();
+  if (configured) {
+    try {
+      const url = new URL(configured);
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        return url.origin;
+      }
+    } catch {
+      // Usa a origem da requisição abaixo quando SITE_URL estiver inválida.
+    }
+  }
+  if (request) return new URL(request.url).origin;
+  return "http://localhost:3000";
 }
