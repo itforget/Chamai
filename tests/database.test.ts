@@ -259,6 +259,56 @@ describe("agenda no PostgreSQL", () => {
     expect(duplicateAccount.rows[0].total).toBe(0);
   });
 
+  it("aceita um início em menos de duas horas e rejeita o instante atual ou passado", async () => {
+    await db.exec("begin");
+    try {
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+        customerUser,
+      ]);
+      await db.query(
+        "update public.professional_services set duration_minutes = 30, buffer_minutes = 0 where id = $1",
+        [serviceId],
+      );
+      await db.query(
+        "delete from public.weekly_schedules where professional_id = $1",
+        [professionalId],
+      );
+      await db.query(
+        "insert into public.weekly_schedules (professional_id, weekday, start_minute, end_minute) select $1::uuid, day, 0, 1440 from generate_series(0, 6) day",
+        [professionalId],
+      );
+
+      // Próxima meia hora, incluindo a virada da data em Brasília.
+      const result = await db.query<{ create_booking: string }>(
+        `select public.create_booking(
+          $1,
+          to_timestamp((floor(extract(epoch from now()) / 1800) + 1) * 1800),
+          'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '',
+          gen_random_uuid(), null, null
+        )`,
+        [serviceId],
+      );
+      expect(result.rows[0].create_booking).toBeTruthy();
+
+      for (const offset of [0, -1]) {
+        await db.exec("savepoint rejected_start");
+        await expect(
+          db.query(
+            `select public.create_booking(
+              $1, now() + make_interval(secs => $2),
+              'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '',
+              gen_random_uuid(), null, null
+            )`,
+            [serviceId, offset],
+          ),
+        ).rejects.toThrow("OUTSIDE_SCHEDULE");
+        await db.exec("rollback to savepoint rejected_start");
+      }
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+
   it("torna a criação idempotente e rejeita horários sobrepostos", async () => {
     const startsAt = nextMondayAtTen();
     const requestId = "33333333-3333-4333-8333-333333333333";

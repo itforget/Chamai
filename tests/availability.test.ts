@@ -74,7 +74,7 @@ describe("motor de disponibilidade", () => {
     expect(overlaps(8, 11, 10, 12)).toBe(true);
   });
 
-  it("aplica antecedência mínima de duas horas", () => {
+  it("permite horários futuros no mesmo dia sem antecedência mínima", () => {
     const slots = availableSlots(
       { ...professional, duration: 60, buffer: 0 },
       "2026-09-14",
@@ -83,7 +83,28 @@ describe("motor de disponibilidade", () => {
       new Date("2026-09-14T07:15:00-03:00"),
     ).map(formatTime);
 
-    expect(slots).not.toContain("09:00");
+    expect(slots).toContain("08:00");
+    expect(slots).toContain("09:00");
     expect(slots).toContain("10:00");
   });
+
+  it.each([
+    ["2026-09-14T17:00:00-03:00", true],
+    ["2026-09-14T17:59:59.999-03:00", true],
+    ["2026-09-14T18:00:00-03:00", false],
+    ["2026-09-14T18:01:00-03:00", false],
+  ])(
+    "remove o início das 18h somente quando chega o horário (%s)",
+    (now, expected) => {
+      const slots = availableSlots(
+        { ...professional, duration: 60, buffer: 0 },
+        "2026-09-14",
+        [{ ...mondaySchedule[0], end: 1140 }],
+        [],
+        new Date(now),
+      ).map(formatTime);
+
+      expect(slots.includes("18:00")).toBe(expected);
+    },
+  );
 });

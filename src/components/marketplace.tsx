@@ -38,6 +38,7 @@ import type {
   ServiceType,
 } from "@/modules/marketplace/types";
 import { createClient } from "@/lib/supabase/client";
+import { useCurrentTime } from "@/modules/availability/use-current-time";
 import { signOut } from "@/modules/accounts/actions";
 import { toggleCustomerFavorite } from "@/modules/bookings/actions";
 import { CategoryIcon } from "./category-icon";
@@ -70,6 +71,7 @@ type MarketplaceUrlState = {
 
 export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const router = useRouter();
+  const now = useCurrentTime();
   const readUrlState = useCallback((): MarketplaceUrlState => {
     const defaults: SearchFilters = {
       category: "all",
@@ -245,7 +247,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 professional.duration !== 480,
             )
             .flatMap((professional) =>
-              availableSlots(professional, draft.day, schedules, busy).map(
+              availableSlots(professional, draft.day, schedules, busy, now).map(
                 formatTime,
               ),
             ),
@@ -258,6 +260,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       draft.serviceType,
       professionals,
       schedules,
+      now,
     ],
   );
 
@@ -369,7 +372,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
     )
     .map((pro) => ({
       pro,
-      slots: availableSlots(pro, filters.day, schedules, busy).filter(
+      slots: availableSlots(pro, filters.day, schedules, busy, now).filter(
         (s) => filters.time === "any" || formatTime(s) === filters.time,
       ),
     }))

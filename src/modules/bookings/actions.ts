@@ -21,7 +21,7 @@ function readableError(message: string): string {
   )
     return "Esse horário acabou de ficar indisponível. Escolha outro horário.";
   if (message.includes("OUTSIDE_SCHEDULE"))
-    return "O horário está fora da agenda ou da antecedência mínima de 2 horas.";
+    return "Esse horário já passou ou está fora da agenda do profissional.";
   if (message.includes("AREA_NOT_SERVED"))
     return "O profissional não atende essa região.";
   if (message.includes("CUSTOMER_EMAIL_REQUIRED"))

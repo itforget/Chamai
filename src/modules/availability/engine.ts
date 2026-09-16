@@ -5,7 +5,6 @@ import type {
 } from "../marketplace/types";
 
 export const TIMEZONE = "America/Sao_Paulo";
-export const LEAD_MINUTES = 120;
 export const HORIZON_DAYS = 60;
 
 export function localDate(date = new Date()): string {
@@ -65,7 +64,7 @@ export function availableSlots(
     ) {
       const start = atMinute(day, minute).getTime();
       const endWithTravel = start + (pro.duration + pro.buffer) * 60_000;
-      if (start < now.getTime() + LEAD_MINUTES * 60_000) continue;
+      if (start <= now.getTime()) continue;
       if (
         occupied.some((b) =>
           overlaps(

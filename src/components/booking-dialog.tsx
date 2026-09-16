@@ -20,6 +20,7 @@ import {
   money,
 } from "@/modules/availability/engine";
 import { bookingInput } from "@/modules/bookings/validation";
+import { useCurrentTime } from "@/modules/availability/use-current-time";
 import {
   createBooking,
   rescheduleBooking,
@@ -81,7 +82,8 @@ export function BookingDialog({
     null,
   );
   const [saveAddress, setSaveAddress] = useState(false);
-  const slots = availableSlots(pro, day, schedules, busy);
+  const now = useCurrentTime();
+  const slots = availableSlots(pro, day, schedules, busy, now);
   const isDailyService = pro.duration === 480;
   const slot = isDailyService ? slots[0] || "" : selectedSlot;
 
@@ -104,6 +106,10 @@ export function BookingDialog({
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!availableSlots(pro, day, schedules, busy).includes(slot)) {
+      setError("Esse horário não está mais disponível. Escolha outro horário.");
+      return;
+    }
     if (!viewer) {
       onAuth();
       return;
@@ -454,7 +460,12 @@ export function BookingDialog({
                 )}
                 <button
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-                  disabled={pending || !address || !selectedNeighborhood}
+                  disabled={
+                    pending ||
+                    !address ||
+                    !selectedNeighborhood ||
+                    !slots.includes(slot)
+                  }
                 >
                   {pending ? "Confirmando…" : "Confirmar agendamento"}
                   <Check size={18} />
