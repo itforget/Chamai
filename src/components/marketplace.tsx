@@ -69,66 +69,72 @@ type MarketplaceUrlState = {
   filterPanel: boolean;
 };
 
-export function Marketplace({ initial }: { initial: MarketplaceData }) {
+export function Marketplace({
+  initial,
+  initialSearch,
+  defaultDay,
+}: {
+  initial: MarketplaceData;
+  initialSearch: string;
+  defaultDay: string;
+}) {
   const router = useRouter();
   const now = useCurrentTime();
-  const readUrlState = useCallback((): MarketplaceUrlState => {
-    const defaults: SearchFilters = {
-      category: "all",
-      serviceType: "all",
-      neighborhood: "all",
-      day: addDays(localDate(), 1),
-      time: "any",
-      query: "",
-    };
-    if (typeof window === "undefined") {
-      return {
-        view: "explore",
-        filters: defaults,
-        sort: "recommended",
-        maxPrice: null,
-        filterPanel: false,
+  const readUrlState = useCallback(
+    (search: string): MarketplaceUrlState => {
+      const defaults: SearchFilters = {
+        category: "all",
+        serviceType: "all",
+        neighborhood: "all",
+        day: defaultDay,
+        time: "any",
+        query: "",
       };
-    }
+      const params = new URLSearchParams(search);
+      const category = params.get("category");
+      const serviceType = params.get("service");
+      const neighborhood = params.get("neighborhood");
+      const day = params.get("day");
+      const time = params.get("time");
+      const query = params.get("q") || "";
+      const view = params.get("view");
+      const sort = params.get("sort");
+      const maxPrice = Number(params.get("maxPrice"));
 
-    const params = new URLSearchParams(window.location.search);
-    const category = params.get("category");
-    const serviceType = params.get("service");
-    const neighborhood = params.get("neighborhood");
-    const day = params.get("day");
-    const time = params.get("time");
-    const query = params.get("q") || "";
-    const view = params.get("view");
-    const sort = params.get("sort");
-    const maxPrice = Number(params.get("maxPrice"));
+      const filters: SearchFilters = {
+        category: initial.categories.some((item) => item.id === category)
+          ? (category as Category)
+          : defaults.category,
+        serviceType: initial.serviceGroups
+          .flatMap((group) => group.services)
+          .some((item) => item.id === serviceType)
+          ? (serviceType as ServiceType)
+          : defaults.serviceType,
+        neighborhood: initial.neighborhoods.includes(neighborhood || "")
+          ? neighborhood || "all"
+          : defaults.neighborhood,
+        day: day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : defaults.day,
+        time: time && /^\d{2}:\d{2}$/.test(time) ? time : defaults.time,
+        query,
+      };
 
-    const filters: SearchFilters = {
-      category: initial.categories.some((item) => item.id === category)
-        ? (category as Category)
-        : defaults.category,
-      serviceType: initial.serviceGroups
-        .flatMap((group) => group.services)
-        .some((item) => item.id === serviceType)
-        ? (serviceType as ServiceType)
-        : defaults.serviceType,
-      neighborhood: initial.neighborhoods.includes(neighborhood || "")
-        ? neighborhood || "all"
-        : defaults.neighborhood,
-      day: day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : defaults.day,
-      time: time && /^\d{2}:\d{2}$/.test(time) ? time : defaults.time,
-      query,
-    };
-
-    return {
-      view: view === "bookings" || view === "professional" ? view : "explore",
-      filters,
-      sort: sort === "price" || sort === "earliest" ? sort : "recommended",
-      maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
-      filterPanel:
-        params.get("filters") === "1" || Boolean(query) || maxPrice > 0,
-    };
-  }, [initial.categories, initial.neighborhoods, initial.serviceGroups]);
-  const [initialUrlState] = useState(readUrlState);
+      return {
+        view: view === "bookings" || view === "professional" ? view : "explore",
+        filters,
+        sort: sort === "price" || sort === "earliest" ? sort : "recommended",
+        maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
+        filterPanel:
+          params.get("filters") === "1" || Boolean(query) || maxPrice > 0,
+      };
+    },
+    [
+      defaultDay,
+      initial.categories,
+      initial.neighborhoods,
+      initial.serviceGroups,
+    ],
+  );
+  const [initialUrlState] = useState(() => readUrlState(initialSearch));
   const [view, setView] = useState<MarketplaceView>(initialUrlState.view);
   const [filters, setFilters] = useState<SearchFilters>(
     initialUrlState.filters,
@@ -326,7 +332,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
 
   useEffect(() => {
     const restoreUrlState = () => {
-      const next = readUrlState();
+      const next = readUrlState(window.location.search);
       setView(next.view);
       setFilters(next.filters);
       setDraft(next.filters);

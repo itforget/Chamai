@@ -141,13 +141,16 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     )
       throw new Error("database");
 
-    const subscription = (
-      (ownProfessional.data?.professional_subscriptions || []) as {
-        status: "trial" | "active" | "cancelled";
-        trial_ends_at: string;
-        current_period_ends_at: string | null;
-      }[]
-    )[0];
+    // A assinatura usa professional_id como chave primária: a relação é 1:1.
+    const subscription = ownProfessional.data
+      ?.professional_subscriptions as unknown as
+      | {
+          status: "trial" | "active" | "cancelled";
+          trial_ends_at: string;
+          current_period_ends_at: string | null;
+        }
+      | null
+      | undefined;
     const viewer = user
       ? {
           id: user.id,

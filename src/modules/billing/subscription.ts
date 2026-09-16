@@ -39,13 +39,14 @@ export async function loadViewerSubscription(userId: string) {
     .eq("user_id", userId)
     .maybeSingle();
   if (error || !data) return null;
-  const subscriptions =
-    data.professional_subscriptions as unknown as ViewerSubscription["subscription"][];
+  // Relações 1:1 retornam um objeto (ou null), não uma lista.
+  const subscription =
+    data.professional_subscriptions as unknown as ViewerSubscription["subscription"];
   return {
     id: data.id,
     userId: data.user_id,
     displayName: data.display_name,
-    subscription: subscriptions[0] || null,
+    subscription: subscription || null,
   } satisfies ViewerSubscription;
 }
 
