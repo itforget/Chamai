@@ -49,7 +49,7 @@ export async function loadViewerSubscription(userId: string) {
   } satisfies ViewerSubscription;
 }
 
-function stripeId(value: string | { id: string } | null) {
+function stripeId(value: string | { id: string } | null | undefined) {
   return typeof value === "string" ? value : value?.id || null;
 }
 
@@ -69,57 +69,49 @@ export async function saveStripeCustomer(
   if (error) throw new Error("BILLING_STORAGE_FAILED");
 }
 
-export async function saveCheckoutReference(
+export async function recordStripeCheckoutEvent(
+  event: Stripe.Event,
   professionalId: string,
   customer: string | { id: string } | null,
   subscription: string | { id: string } | null,
 ) {
   const admin = createAdminClient();
   if (!admin) throw new Error("BILLING_CONFIGURATION_REQUIRED");
-  const { error } = await admin
-    .from("professional_subscriptions")
-    .update({
-      stripe_customer_id: stripeId(customer),
-      stripe_subscription_id: stripeId(subscription),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("professional_id", professionalId);
+  const customerId = stripeId(customer);
+  const subscriptionId = stripeId(subscription);
+  if (!customerId || !subscriptionId)
+    throw new Error("STRIPE_CHECKOUT_REFERENCE_REQUIRED");
+  const { error } = await admin.rpc("record_stripe_checkout_event", {
+    p_event_id: event.id,
+    p_event_type: event.type,
+    p_event_created_at: new Date(event.created * 1_000).toISOString(),
+    p_professional_id: professionalId,
+    p_customer_id: customerId,
+    p_subscription_id: subscriptionId,
+  });
   if (error) throw new Error("BILLING_STORAGE_FAILED");
 }
 
 export async function syncStripeSubscription(
+  event: Stripe.Event,
   subscription: Stripe.Subscription,
 ) {
   const admin = createAdminClient();
   if (!admin) throw new Error("BILLING_CONFIGURATION_REQUIRED");
-  const metadataProfessionalId = subscription.metadata.professional_id;
-  let professionalId = metadataProfessionalId || null;
-  if (!professionalId) {
-    const { data, error } = await admin
-      .from("professional_subscriptions")
-      .select("professional_id")
-      .eq("stripe_customer_id", stripeId(subscription.customer))
-      .maybeSingle();
-    if (error) throw new Error("BILLING_STORAGE_FAILED");
-    professionalId = data?.professional_id || null;
-  }
-  if (!professionalId) throw new Error("BILLING_PROFESSIONAL_NOT_FOUND");
-
+  const customerId = stripeId(subscription.customer);
+  if (!customerId) throw new Error("STRIPE_SUBSCRIPTION_REFERENCE_REQUIRED");
   const periodEnd = subscription.items.data[0]?.current_period_end;
-  const isActive = ["active", "trialing"].includes(subscription.status);
-  const { error } = await admin
-    .from("professional_subscriptions")
-    .update({
-      status: isActive ? "active" : "cancelled",
-      current_period_ends_at:
-        isActive && periodEnd
-          ? new Date(periodEnd * 1_000).toISOString()
-          : null,
-      stripe_customer_id: stripeId(subscription.customer),
-      stripe_subscription_id: subscription.id,
-      stripe_status: subscription.status,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("professional_id", professionalId);
+  const { error } = await admin.rpc("sync_stripe_subscription_event", {
+    p_event_id: event.id,
+    p_event_type: event.type,
+    p_event_created_at: new Date(event.created * 1_000).toISOString(),
+    p_subscription_id: subscription.id,
+    p_customer_id: customerId,
+    p_stripe_status: subscription.status,
+    p_current_period_ends_at: periodEnd
+      ? new Date(periodEnd * 1_000).toISOString()
+      : null,
+    p_metadata_professional_id: subscription.metadata.professional_id || null,
+  });
   if (error) throw new Error("BILLING_STORAGE_FAILED");
 }

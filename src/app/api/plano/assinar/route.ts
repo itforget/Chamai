@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { randomBytes } from "node:crypto";
 import { createStripeClient, siteUrl, stripePriceId } from "@/lib/stripe";
 import {
   isSubscriptionCurrent,
@@ -7,6 +8,13 @@ import {
 } from "@/modules/billing/subscription";
 
 export const runtime = "nodejs";
+
+function checkoutIntegrationIdentifier() {
+  const suffix = [...randomBytes(8)]
+    .map((byte) => String.fromCharCode(97 + (byte % 26)))
+    .join("");
+  return `chamai_professional_plan_${suffix}`;
+}
 
 export async function POST() {
   try {
@@ -45,7 +53,8 @@ export async function POST() {
       !price.active ||
       price.currency !== "brl" ||
       price.unit_amount !== 8_000 ||
-      price.recurring?.interval !== "month"
+      price.recurring?.interval !== "month" ||
+      price.recurring.interval_count !== 1
     ) {
       return Response.json(
         { error: "O plano mensal está configurado incorretamente." },
@@ -67,6 +76,7 @@ export async function POST() {
     const url = siteUrl();
     const checkout = await stripe.checkout.sessions.create({
       mode: "subscription",
+      integration_identifier: checkoutIntegrationIdentifier(),
       customer: customerId,
       client_reference_id: professional.id,
       line_items: [{ price: price.id, quantity: 1 }],

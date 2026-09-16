@@ -22,6 +22,7 @@ beforeAll(async () => {
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;
+    create role service_role nologin;
     create schema auth;
     create schema cron;
     create schema extensions;
@@ -475,6 +476,92 @@ describe("agenda no PostgreSQL", () => {
     expect(result.rows[0]).toEqual({
       status: "pending",
       rescheduled_from_id: original.rows[0].id,
+    });
+  });
+
+  it("processa webhooks da Stripe uma vez e preserva o estado mais recente", async () => {
+    const customerId = "cus_stripe_test";
+    const subscriptionId = "sub_stripe_test";
+    const checkout = await db.query<{ processed: boolean }>(
+      `select public.record_stripe_checkout_event(
+        $1, $2, $3::timestamptz, $4::uuid, $5, $6
+      ) as processed`,
+      [
+        "evt_checkout_1",
+        "checkout.session.completed",
+        "2026-09-16T12:00:00.000Z",
+        professionalId,
+        customerId,
+        subscriptionId,
+      ],
+    );
+    expect(checkout.rows[0].processed).toBe(true);
+
+    const active = await db.query<{ processed: boolean }>(
+      `select public.sync_stripe_subscription_event(
+        $1, $2, $3::timestamptz, $4, $5, $6, $7::timestamptz, $8::uuid
+      ) as processed`,
+      [
+        "evt_subscription_active",
+        "customer.subscription.updated",
+        "2026-09-16T12:01:00.000Z",
+        subscriptionId,
+        customerId,
+        "active",
+        "2026-10-16T12:01:00.000Z",
+        professionalId,
+      ],
+    );
+    expect(active.rows[0].processed).toBe(true);
+
+    const duplicate = await db.query<{ processed: boolean }>(
+      `select public.sync_stripe_subscription_event(
+        $1, $2, $3::timestamptz, $4, $5, $6, $7::timestamptz, $8::uuid
+      ) as processed`,
+      [
+        "evt_subscription_active",
+        "customer.subscription.updated",
+        "2026-09-16T12:01:00.000Z",
+        subscriptionId,
+        customerId,
+        "active",
+        "2026-10-16T12:01:00.000Z",
+        professionalId,
+      ],
+    );
+    expect(duplicate.rows[0].processed).toBe(false);
+
+    await db.query(
+      `select public.sync_stripe_subscription_event(
+        $1, $2, $3::timestamptz, $4, $5, $6, null, $7::uuid
+      )`,
+      [
+        "evt_subscription_stale",
+        "customer.subscription.deleted",
+        "2026-09-16T12:00:30.000Z",
+        subscriptionId,
+        customerId,
+        "canceled",
+        professionalId,
+      ],
+    );
+
+    const subscription = await db.query<{
+      status: string;
+      stripe_status: string;
+      stripe_customer_id: string;
+      stripe_subscription_id: string;
+    }>(
+      `select status, stripe_status, stripe_customer_id, stripe_subscription_id
+       from public.professional_subscriptions
+       where professional_id = $1`,
+      [professionalId],
+    );
+    expect(subscription.rows[0]).toEqual({
+      status: "active",
+      stripe_status: "active",
+      stripe_customer_id: customerId,
+      stripe_subscription_id: subscriptionId,
     });
   });
 
