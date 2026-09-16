@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
+    // Os containers locais usam 127.0.0.1. Produção mantém o bloqueio de IPs privados.
+    dangerouslyAllowLocalIP: isDevelopment,
+    ...(isDevelopment ? { maximumRedirects: 0 } : {}),
     remotePatterns: [
       {
         protocol: "https",

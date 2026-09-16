@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -10,8 +17,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  Clock3,
-  Heart,
   LogOut,
   MapPin,
   Pencil,
@@ -19,13 +24,11 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Star,
   UserRound,
 } from "lucide-react";
 import {
   addDays,
   availableSlots,
-  durationLabel,
   formatDay,
   formatTime,
   localDate,
@@ -41,13 +44,15 @@ import { createClient } from "@/lib/supabase/client";
 import { useCurrentTime } from "@/modules/availability/use-current-time";
 import { signOut } from "@/modules/accounts/actions";
 import { toggleCustomerFavorite } from "@/modules/bookings/actions";
-import { CategoryIcon } from "./category-icon";
 import { BookingDialog } from "./booking-dialog";
 import { AuthDialog } from "./auth-dialog";
 import { BookingsView } from "./bookings-view";
 import { ProfessionalView } from "./professional-view";
 import { Dialog } from "./dialog";
-import { ServiceSelect } from "./service-select";
+import { MarketplaceSearch } from "./marketplace-search";
+import { MarketplaceCategories } from "./marketplace-categories";
+import { ProfessionalCard } from "./professional-card";
+import { ProfessionalInvitation } from "./professional-invitation";
 import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
 import { ProfessionalProfileDialog } from "./professional-profile-dialog";
 
@@ -163,7 +168,7 @@ export function Marketplace({
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [galleryProfessional, setGalleryProfessional] =
     useState<Professional | null>(null);
-  const [searching, setSearching] = useState(false);
+  const [searching, startSearch] = useTransition();
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const bookings = initial.bookings;
   const schedules = initial.schedules;
@@ -177,10 +182,6 @@ export function Marketplace({
         ),
       ),
     [initial.serviceGroups],
-  );
-  const serviceCount = initial.serviceGroups.reduce(
-    (total, group) => total + group.services.length,
-    0,
   );
   const ownServices = professionals.filter(
     (professional) => professional.userId === initial.viewer?.id,
@@ -459,7 +460,12 @@ export function Marketplace({
     window.requestAnimationFrame(() => {
       const resultsSection = document.getElementById("results");
       resultsSection?.focus({ preventScroll: true });
-      resultsSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+      resultsSection?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
     });
   }
 
@@ -621,42 +627,49 @@ export function Marketplace({
         )}
         {view === "explore" ? (
           <>
-            <section className="relative overflow-hidden bg-forest py-16 text-white md:py-20">
+            <section className="relative bg-forest py-7 text-white sm:py-12 lg:py-14">
               <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] items-center gap-10 lg:grid-cols-2">
                 <div className="relative z-10 max-w-2xl">
-                  <span className="flex items-center gap-2 text-sm font-bold text-coral-dark">
-                    <span className="size-1.5 rounded-full bg-coral motion-safe:animate-pulse" />{" "}
-                    Mais tempo para o que importa
+                  <span className="flex items-center gap-2 text-sm font-bold text-[#efad91]">
+                    <span className="size-1.5 rounded-full bg-coral" /> Mais
+                    tempo para o que importa
                   </span>
-                  <h1>
+                  <h1 className="mt-4 max-w-xl font-display text-[2.125rem] font-extrabold leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
                     Sua casa em boas mãos.
                     <br />
                     <span>Seu tempo de volta.</span>
                   </h1>
-                  <p>
-                    Encontre o profissional certo, no horário que você precisa.
-                    <br className="hidden md:block" /> Serviços em casa, sem
-                    complicar a sua vida.
+                  <p className="mt-3 max-w-lg text-base leading-relaxed text-white/85 sm:mt-5 sm:text-lg">
+                    Encontre profissionais em Brasília. Veja o preço, escolha o
+                    horário e agende.
                   </p>
-                  <div className="mt-7 flex flex-wrap gap-4 text-sm text-white/80">
-                    <span className="inline-flex items-center gap-2 text-[.82rem] font-bold text-white/80">
-                      <CalendarCheck2 className="text-coral" size={17} />
-                      Horários disponíveis
+                  <div className="mt-5 flex flex-wrap gap-x-4 gap-y-3 text-white/85 sm:mt-6 sm:gap-x-5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold sm:gap-2 sm:text-sm">
+                      <CalendarCheck2
+                        aria-hidden="true"
+                        className="text-coral"
+                        size={17}
+                      />
+                      Agenda disponível
                     </span>
-                    <span className="inline-flex items-center gap-2 text-[.82rem] font-bold text-white/80">
-                      <ShieldCheck className="text-coral" size={17} />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold sm:gap-2 sm:text-sm">
+                      <ShieldCheck
+                        aria-hidden="true"
+                        className="text-coral"
+                        size={17}
+                      />
                       Preço antes de agendar
                     </span>
                   </div>
                 </div>
                 <div
-                  className="relative hidden min-h-90 lg:block"
+                  className="relative hidden min-h-80 lg:block"
                   aria-hidden="true"
                 >
-                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
-                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
-                  <div className="absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
-                  <div className="absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
+                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25" />
+                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25" />
+                  <div className="absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
                   <div className="absolute bottom-10.75 left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
                     <div className="mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
                     <div className="relative h-44.5 w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
@@ -689,165 +702,57 @@ export function Marketplace({
                     </div>
                   </div>
                   <Sparkles
-                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral motion-safe:animate-pulse"
+                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral"
                     size={30}
                   />
-                  <div className="absolute bottom-10.5 right-[11%] size-3.25 rounded-full bg-sun motion-safe:animate-ping" />
+                  <div className="absolute bottom-10.5 right-[11%] size-3.25 rounded-full bg-sun" />
                 </div>
               </div>
-              <form
-                className="relative z-50 mx-auto -mb-10 grid w-[min(1180px,calc(100%-40px))] grid-cols-1 rounded-2xl border border-line bg-paper p-2 shadow-card md:z-20 md:grid-cols-2 lg:grid-cols-5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setFilters(draft);
-                  setSearching(true);
-                  router.refresh();
-                  window.setTimeout(() => setSearching(false), 500);
-                  document
-                    .getElementById("results")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r lg:col-span-2">
-                  <Search size={20} />
-                  <span>
-                    <span className="text-xs font-bold text-muted">
-                      Do que você precisa?
-                    </span>
-                    <ServiceSelect
-                      aria-label="Tipo de serviço"
-                      includeAll
-                      serviceGroups={initial.serviceGroups}
-                      value={draft.serviceType}
-                      onValueChange={(serviceType) =>
-                        setDraft({
-                          ...draft,
-                          category: "all",
-                          serviceType,
-                          time: "any",
-                        })
-                      }
-                    />
-                  </span>
-                </label>
-                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
-                  <MapPin size={20} />
-                  <span>
-                    <span className="text-xs font-bold text-muted">Onde?</span>
-                    <select
-                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                      aria-label="Região Administrativa do atendimento"
-                      value={draft.neighborhood}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          neighborhood: e.target.value,
-                          time: "any",
-                        })
-                      }
-                    >
-                      <option value="all">Todas as RAs</option>
-                      {initial.neighborhoods.map((neighborhood) => (
-                        <option key={neighborhood}>{neighborhood}</option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
-                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r">
-                  <CalendarDays size={20} />
-                  <span>
-                    <span className="text-xs font-bold text-muted">
-                      Qual dia?
-                    </span>
-                    <input
-                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                      aria-label="Data do atendimento"
-                      type="date"
-                      value={draft.day}
-                      required
-                      min={localDate()}
-                      max={addDays(localDate(), 60)}
-                      onChange={(e) =>
-                        setDraft({ ...draft, day: e.target.value, time: "any" })
-                      }
-                    />
-                  </span>
-                </label>
-                <label className="grid min-h-16 gap-1 border-b border-line px-3 py-2 last:border-0 lg:border-b-0 lg:border-r ">
-                  <Clock3 size={20} />
-                  <span>
-                    <span className="text-xs font-bold text-muted">
-                      Horário
-                    </span>
-                    <select
-                      className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                      aria-label="Horário desejado"
-                      value={draft.time}
-                      onChange={(e) =>
-                        setDraft({ ...draft, time: e.target.value })
-                      }
-                    >
-                      <option value="any">Qualquer horário</option>
-                      {timeOptions.map((time) => (
-                        <option key={time}>{time}</option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
-                <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark m-1"
-                  disabled={searching}
-                >
-                  <Search size={19} />
-                  {searching ? "Buscando…" : "Buscar"}
-                </button>
-              </form>
+              <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
+                <MarketplaceSearch
+                  value={draft}
+                  defaultDay={defaultDay}
+                  serviceGroups={initial.serviceGroups}
+                  neighborhoods={initial.neighborhoods}
+                  timeOptions={timeOptions}
+                  searching={searching}
+                  onChange={(next) =>
+                    setDraft((current) => ({
+                      ...current,
+                      ...next,
+                      category:
+                        next.serviceType !== current.serviceType
+                          ? "all"
+                          : current.category,
+                    }))
+                  }
+                  onSearch={() => {
+                    startSearch(() => {
+                      setFilters(draft);
+                      router.refresh();
+                    });
+                    window.requestAnimationFrame(() => {
+                      const section = document.getElementById("results");
+                      section?.focus({ preventScroll: true });
+                      section?.scrollIntoView({
+                        behavior: window.matchMedia(
+                          "(prefers-reduced-motion: reduce)",
+                        ).matches
+                          ? "auto"
+                          : "smooth",
+                        block: "start",
+                      });
+                    });
+                  }}
+                />
+              </div>
             </section>
             <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
-              <section className="py-20" aria-label="Categorias de serviços">
-                <div className="mb-7 flex items-end justify-between gap-4">
-                  <div>
-                    <h2>Um cuidado para cada necessidade</h2>
-                    <p className="max-w-lg text-muted">
-                      {serviceCount} serviços em todas as{" "}
-                      {initial.neighborhoods.length} Regiões Administrativas do
-                      DF
-                    </p>
-                  </div>
-                  <button
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-bold whitespace-nowrap text-forest transition hover:bg-mint hover:text-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2"
-                    type="button"
-                    onClick={() => showCategory("all")}
-                  >
-                    Ver todos <ArrowRight size={16} />
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-                  {initial.categories.map((category) => (
-                    <button
-                      className={`group grid min-h-32 content-between rounded-xl border border-line bg-cream-2 p-4 text-left transition hover:-translate-y-1 hover:border-coral hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${filters.category === category.id ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
-                      aria-pressed={filters.category === category.id}
-                      key={category.id}
-                      type="button"
-                      onClick={() => showCategory(category.id)}
-                    >
-                      <span
-                        className={`grid size-12 place-items-center rounded-xl bg-mint text-forest`}
-                      >
-                        <CategoryIcon category={category.id} size={29} />
-                      </span>
-                      <span className="flex items-end justify-between gap-2">
-                        <strong>{category.label}</strong>
-                        <ArrowRight
-                          aria-hidden="true"
-                          className="shrink-0 transition-transform group-hover:translate-x-1"
-                          size={16}
-                        />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
+              <MarketplaceCategories
+                categories={initial.categories}
+                selected={filters.category}
+                onSelect={showCategory}
+              />
               <section
                 className="scroll-mt-24 pb-16"
                 id="results"
@@ -858,8 +763,10 @@ export function Marketplace({
                     <span className="mb-2 flex items-center gap-2 text-sm font-bold text-coral-dark">
                       <MapPin size={13} /> Em Brasília, DF
                     </span>
-                    <h2>Gente boa, perto de você.</h2>
-                    <p>
+                    <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-balance text-forest sm:text-3xl">
+                      Gente boa, perto de você.
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-copy sm:text-base">
                       {results.length}{" "}
                       {results.length === 1
                         ? "profissional disponível"
@@ -955,190 +862,30 @@ export function Marketplace({
                 {results.length ? (
                   <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {results.map(({ pro, slots }) => (
-                      <article
-                        className="rounded-2xl border border-line bg-paper p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-card"
+                      <ProfessionalCard
                         key={pro.id}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-mint font-display font-extrabold text-forest">
-                            {pro.avatarUrl ? (
-                              <Image
-                                src={pro.avatarUrl}
-                                alt={`Foto de ${pro.name}`}
-                                fill
-                                sizes="56px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              pro.initials
-                            )}
-                          </div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f0e9] px-2 py-1 text-xs font-bold text-[#3e6559]">
-                            <span />
-                            Disponível
-                          </span>
-                          <button
-                            className={`grid size-9 place-items-center rounded-full border border-line bg-paper text-muted hover:text-coral-dark ${favorites.includes(pro.id) ? "border-coral text-coral" : ""}`}
-                            aria-label={`${favorites.includes(pro.id) ? "Remover" : "Adicionar"} ${pro.name} ${favorites.includes(pro.id) ? "dos" : "aos"} favoritos`}
-                            aria-pressed={favorites.includes(pro.id)}
-                            onClick={() => toggleFavorite(pro.id)}
-                          >
-                            <Heart
-                              size={19}
-                              fill={
-                                favorites.includes(pro.id)
-                                  ? "currentColor"
-                                  : "none"
-                              }
-                            />
-                          </button>
-                        </div>
-                        <h3>{pro.name}</h3>
-                        <p className="mt-1 text-sm font-bold text-coral-dark">
-                          {serviceNames.get(pro.serviceType)}
-                        </p>
-                        <p className="mt-1 text-sm text-muted">
-                          {pro.title.split(" · ")[0]}
-                        </p>
-                        {pro.gallery?.length ? (
-                          <>
-                            <div className="mt-4 grid grid-cols-3 gap-2">
-                              {pro.gallery.slice(0, 3).map((image) => (
-                                <div
-                                  className="relative aspect-4/3 overflow-hidden rounded-lg bg-cream"
-                                  key={image.id}
-                                >
-                                  <Image
-                                    src={image.url}
-                                    alt={`Trabalho realizado por ${pro.name}`}
-                                    fill
-                                    sizes="(max-width: 768px) 30vw, 120px"
-                                    className="object-cover"
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                            {pro.gallery.length > 3 && (
-                              <button
-                                type="button"
-                                className="mt-2 inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-forest transition hover:text-coral-dark"
-                                onClick={() => setGalleryProfessional(pro)}
-                              >
-                                Ver as {pro.gallery.length} fotos{" "}
-                                <ArrowRight size={15} />
-                              </button>
-                            )}
-                          </>
-                        ) : null}
-                        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                          <span className="inline-flex items-center gap-1 text-[#b68117]">
-                            <Star size={14} fill="currentColor" />
-                            {pro.reviewCount ? pro.rating.toFixed(1) : "Novo"}
-                            <span className="text-muted">
-                              {pro.reviewCount
-                                ? `(${pro.reviewCount} avaliações)`
-                                : "no Chamaí"}
-                            </span>
-                          </span>
-                          <details className="group relative max-w-full">
-                            <summary className="flex cursor-pointer list-none items-center gap-1 text-left [&::-webkit-details-marker]:hidden">
-                              <MapPin className="shrink-0" size={13} />
-                              {filters.neighborhood !== "all" ? (
-                                <span>Atende em {filters.neighborhood}</span>
-                              ) : pro.neighborhoods.length ===
-                                initial.neighborhoods.length ? (
-                                <span>Atende em todo o DF</span>
-                              ) : (
-                                <span className="truncate">
-                                  {pro.neighborhoods.slice(0, 2).join(" · ")}
-                                  {pro.neighborhoods.length > 2 &&
-                                    ` +${pro.neighborhoods.length - 2} RAs`}
-                                </span>
-                              )}
-                            </summary>
-                            {filters.neighborhood === "all" &&
-                              pro.neighborhoods.length > 1 && (
-                                <div className="absolute left-0 top-[calc(100%+6px)] z-10 grid w-64 gap-2 rounded-lg border border-line bg-paper p-3 text-xs text-forest shadow-soft">
-                                  <strong>
-                                    {pro.neighborhoods.length ===
-                                    initial.neighborhoods.length
-                                      ? "Cobertura em todo o DF"
-                                      : `${pro.neighborhoods.length} RAs atendidas`}
-                                  </strong>
-                                  <span className="leading-relaxed">
-                                    {pro.neighborhoods.join(" · ")}
-                                  </span>
-                                </div>
-                              )}
-                          </details>
-                        </div>
-                        <div className="my-4 h-px bg-line" />
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
-                          <Clock3 size={14} />
-                          <span>
-                            {pro.duration === 480
-                              ? "Disponível no dia "
-                              : "Horários em "}
-                            {new Date(
-                              `${filters.day}T12:00:00-03:00`,
-                            ).toLocaleDateString("pt-BR", {
-                              day: "2-digit",
-                              month: "2-digit",
-                            })}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {pro.duration === 480 ? (
-                            <button
-                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint"
-                              onClick={() => setSelected({ pro })}
-                            >
-                              Escolher este dia
-                            </button>
-                          ) : (
-                            slots.slice(0, 3).map((s) => (
-                              <button
-                                className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint"
-                                key={s}
-                                onClick={() => setSelected({ pro, slot: s })}
-                              >
-                                {formatTime(s)}
-                              </button>
-                            ))
-                          )}
-                          {pro.duration !== 480 && slots.length > 3 && (
-                            <button
-                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3 hover:bg-mint border-dashed text-muted"
-                              onClick={() => setSelected({ pro })}
-                            >
-                              +{slots.length - 3}
-                            </button>
-                          )}
-                        </div>
-                        <div className="mt-5 flex items-center justify-between gap-3">
-                          <div>
-                            <strong>{money(pro.price)}</strong>
-                            <span>
-                              {pro.duration === 480
-                                ? " / por dia"
-                                : ` / ${durationLabel(pro.duration)}`}
-                            </span>
-                          </div>
-                          <button
-                            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-coral-dark hover:text-coral"
-                            onClick={() => setSelected({ pro })}
-                          >
-                            Ver e agendar <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      </article>
+                        pro={pro}
+                        slots={slots}
+                        serviceName={
+                          serviceNames.get(pro.serviceType) || pro.title
+                        }
+                        day={filters.day}
+                        neighborhood={filters.neighborhood}
+                        neighborhoodCount={initial.neighborhoods.length}
+                        favorite={favorites.includes(pro.id)}
+                        onFavorite={() => toggleFavorite(pro.id)}
+                        onBook={(slot) => setSelected({ pro, slot })}
+                        onGallery={() => setGalleryProfessional(pro)}
+                      />
                     ))}
                   </div>
                 ) : (
                   <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
                     <Search size={36} />
-                    <h3>Nenhum horário por aqui, ainda.</h3>
-                    <p>
+                    <h3 className="font-display text-xl font-extrabold text-forest">
+                      Nenhum horário por aqui, ainda.
+                    </h3>
+                    <p className="max-w-lg text-sm leading-relaxed text-copy sm:text-base">
                       Experimente outra data, Região Administrativa ou serviço.
                       Novos profissionais poderão aparecer conforme o Chamaí
                       crescer.
@@ -1224,30 +971,10 @@ export function Marketplace({
                   </div>
                 </div>
               </section>
-              <section className="mb-17.5 grid min-h-27.5 items-center gap-5.5 rounded-2xl border border-[#e0d8c6] bg-[#f4ecdc] px-7.75 py-5.5 md:grid-cols-[auto_1fr_auto]">
-                <div className="grid size-13.75 place-items-center rounded-full bg-[#d7e4da]">
-                  <Image
-                    src="/chamai_icon_color_vectorized.svg"
-                    alt=""
-                    width={1254}
-                    height={1254}
-                    className="size-9 object-contain"
-                  />
-                </div>
-                <div>
-                  <h2>Seu talento merece uma agenda cheia.</h2>
-                  <p>
-                    Ofereça seus serviços e conecte-se a novos clientes em
-                    Brasília.
-                  </p>
-                </div>
-                <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
-                  onClick={openProfessional}
-                >
-                  Quero ser profissional <ArrowRight size={17} />
-                </button>
-              </section>
+              <ProfessionalInvitation
+                hasProfessionalProfile={hasProfessionalProfile}
+                onOpen={openProfessional}
+              />
             </div>
           </>
         ) : (
@@ -1358,31 +1085,31 @@ export function Marketplace({
         </div>
       </footer>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-line bg-paper/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-3 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-inset [&_button]:focus-visible:ring-forest-3 md:hidden"
         aria-label="Navegação no celular"
       >
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "explore" ? "text-coral-dark" : "text-muted"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "explore" ? "text-[#9c422c]" : "text-copy"}`}
           onClick={explore}
           aria-current={view === "explore" ? "page" : undefined}
         >
-          <Search size={21} />
+          <Search aria-hidden="true" size={21} />
           Explorar
         </button>
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "bookings" ? "text-coral-dark" : "text-muted"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "bookings" ? "text-[#9c422c]" : "text-copy"}`}
           onClick={() => navigate("bookings")}
           aria-current={view === "bookings" ? "page" : undefined}
         >
-          <CalendarDays size={21} />
+          <CalendarDays aria-hidden="true" size={21} />
           Agenda
         </button>
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-[.61rem] font-bold ${view === "professional" ? "text-coral-dark" : "text-muted"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "professional" ? "text-[#9c422c]" : "text-copy"}`}
           onClick={openProfessional}
           aria-current={view === "professional" ? "page" : undefined}
         >
-          <UserRound size={21} />
+          <UserRound aria-hidden="true" size={21} />
           Profissional
         </button>
       </nav>
