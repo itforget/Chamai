@@ -51,7 +51,6 @@ export const professionalRegistrationInput = z.object({
     .transform(digits)
     .pipe(z.string().regex(/^\d{10,11}$/, "Informe um celular com DDD.")),
   professionalName: z.string().trim().min(3).max(80),
-  neighborhoods: z.array(z.string().trim().min(2).max(80)).min(1).max(100),
   email: z.email().optional(),
   password: z.string().min(8).max(128).optional(),
 });

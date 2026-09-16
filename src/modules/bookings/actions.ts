@@ -41,7 +41,7 @@ function readableError(message: string): string {
   if (message.includes("INVALID_MEDIA_PATH"))
     return "Não foi possível validar o arquivo enviado.";
   if (message.includes("INVALID_PROFESSIONAL_DATA"))
-    return "Confira nome, celular, data de nascimento e regiões atendidas.";
+    return "Confira nome, celular, data de nascimento e nome profissional.";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))
@@ -246,7 +246,7 @@ export async function saveProfessionalProfile(input: unknown): Promise<Result> {
   if (!parsed.success)
     return {
       ok: false,
-      message: "Confira o nome profissional e as regiões atendidas.",
+      message: "Confira os dados do perfil profissional.",
     };
   const p = parsed.data;
   return call("save_professional_profile", {
@@ -255,7 +255,6 @@ export async function saveProfessionalProfile(input: unknown): Promise<Result> {
     p_birth_date: p.birthDate,
     p_phone: p.phone,
     p_name: p.name,
-    p_neighborhoods: p.neighborhoods,
   });
 }
 
@@ -334,6 +333,7 @@ export async function saveProfessionalService(input: unknown): Promise<Result> {
     p_description: service.bio,
     p_price: service.price,
     p_duration: service.duration,
+    p_neighborhoods: service.neighborhoods,
   });
 }
 

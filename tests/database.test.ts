@@ -70,7 +70,7 @@ beforeAll(async () => {
   ]);
   const registered = await db.query<{ save_professional_profile: string }>(`
     select public.save_professional_profile(
-      'Ana de Teste', array['Plano Piloto', 'Água Quente']::text[]
+      'Ana', 'Teste', '1990-03-12', '61988887777', 'Ana de Teste'
     )
   `);
   professionalId = registered.rows[0].save_professional_profile;
@@ -78,7 +78,7 @@ beforeAll(async () => {
     select public.save_professional_service(
       null, 'faxineira_diarista', 'Limpeza residencial de 4 horas',
       'Limpeza de manutenção para validar o fluxo transacional do aplicativo.',
-      18000, 240
+      18000, 240, array['Plano Piloto', 'Água Quente']::text[]
     )
   `);
   serviceId = service.rows[0].save_professional_service;
@@ -94,15 +94,8 @@ describe("agenda no PostgreSQL", () => {
       professionalUser,
     ]);
     await db.query(
-      "select public.save_professional_profile($1, $2, $3::date, $4, $5, $6::text[])",
-      [
-        "Ana",
-        "Profissional",
-        "1990-03-12",
-        "61988887777",
-        "Ana de Teste",
-        ["Plano Piloto", "Água Quente"],
-      ],
+      "select public.save_professional_profile($1, $2, $3::date, $4, $5)",
+      ["Ana", "Profissional", "1990-03-12", "61988887777", "Ana de Teste"],
     );
     const profile = await db.query<{
       first_name: string;
@@ -144,8 +137,8 @@ describe("agenda no PostgreSQL", () => {
       status: "active",
     });
     const regions = await db.query<{ region_name: string }>(
-      "select region_name from public.professional_regions where professional_id = $1",
-      [professionalId],
+      "select region_name from public.professional_service_regions where professional_service_id = $1",
+      [serviceId],
     );
     expect(regions.rows.map((region) => region.region_name)).toEqual(
       expect.arrayContaining(["Plano Piloto", "Água Quente"]),
@@ -174,7 +167,7 @@ describe("agenda no PostgreSQL", () => {
     const result = await db.query<{
       categories: number;
       services: number;
-      regions: number;
+      schedules: number;
     }>(`
       select
         (select count(*)::integer from public.service_categories) categories,
@@ -225,8 +218,8 @@ describe("agenda no PostgreSQL", () => {
       regions: number;
     }>(
       `select profile.first_name, profile.cpf, professional.display_name,
-         (select count(*)::integer from public.professional_regions region
-          where region.professional_id = professional.id) regions
+         (select count(*)::integer from public.weekly_schedules schedule
+          where schedule.professional_id = professional.id) schedules
        from public.user_profiles profile
        join public.professionals professional on professional.user_id = profile.id
        where profile.id = $1`,
@@ -236,7 +229,7 @@ describe("agenda no PostgreSQL", () => {
       first_name: "Carla",
       cpf: "52998224725",
       display_name: "Carla Oliveira",
-      regions: 2,
+      schedules: 6,
     });
 
     const duplicateCpfUser = "88888888-8888-4888-8888-888888888888";
@@ -284,7 +277,18 @@ describe("agenda no PostgreSQL", () => {
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 101, bloco B, 202', '', $3)",
+        "select public.create_booking($1, $2, 'Taguatinga', 'Cliente Teste', 'QNM 1, bloco A, 10', '', $3, null, null)",
+        [
+          serviceId,
+          new Date(Date.parse(startsAt) + 3 * 60 * 60_000).toISOString(),
+          "12121212-1212-4121-8121-121212121212",
+        ],
+      ),
+    ).rejects.toThrow("AREA_NOT_SERVED");
+
+    await expect(
+      db.query(
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 101, bloco B, 202', '', $3, null, null)",
         [
           serviceId,
           new Date(Date.parse(startsAt) + 30 * 60_000).toISOString(),
@@ -348,7 +352,7 @@ describe("agenda no PostgreSQL", () => {
     ]);
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 105, bloco A, 505', '', $3)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 105, bloco A, 505', '', $3, null, null)",
         [serviceId, startsAt, "77777777-7777-4777-8777-777777777777"],
       ),
     ).rejects.toThrow("PROFESSIONAL_PLAN_INACTIVE");
@@ -364,7 +368,7 @@ describe("agenda no PostgreSQL", () => {
     }>(`
       select public.complete_professional_registration(
         'Bruno', 'de Teste', '16899535009', '1990-05-20', '61988887777',
-        'Bruno de Teste', array['Plano Piloto']::text[]
+        'Bruno de Teste'
       )
     `);
     const secondProfessionalId =
@@ -373,13 +377,13 @@ describe("agenda no PostgreSQL", () => {
       select public.save_professional_service(
         null, 'eletricista', 'Instalação elétrica residencial',
         'Instalação elétrica residencial para validar o atendimento entre profissionais.',
-        15000, 60
+        15000, 60, array['Plano Piloto']::text[]
       )
     `);
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 102, bloco C, 303', '', $3)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 102, bloco C, 303', '', $3, null, null)",
         [
           service.rows[0].save_professional_service,
           startsAt,
@@ -392,7 +396,7 @@ describe("agenda no PostgreSQL", () => {
       professionalUser,
     ]);
     await db.query(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Ana de Teste', 'SQN 103, bloco D, 404', '', $3)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Ana de Teste', 'SQN 103, bloco D, 404', '', $3, null, null)",
       [
         service.rows[0].save_professional_service,
         startsAt,

@@ -62,7 +62,6 @@ export const professionalProfileInput = professionalRegistrationInput
   .pick({ firstName: true, lastName: true, birthDate: true, phone: true })
   .extend({
     name: z.string().trim().min(3).max(80),
-    neighborhoods: z.array(neighborhood).min(1).max(100),
   });
 
 export const professionalServiceInput = z.object({
@@ -72,4 +71,12 @@ export const professionalServiceInput = z.object({
   bio: z.string().trim().min(20).max(1200),
   price: z.coerce.number().int().min(1000).max(500000),
   duration: z.coerce.number().int().min(30).max(480).multipleOf(30),
+  neighborhoods: z
+    .array(neighborhood)
+    .min(1, "Escolha ao menos uma Região Administrativa.")
+    .max(35)
+    .refine(
+      (regions) => new Set(regions).size === regions.length,
+      "Remova as Regiões Administrativas repetidas.",
+    ),
 });

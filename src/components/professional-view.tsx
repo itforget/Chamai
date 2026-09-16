@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -10,6 +10,7 @@ import {
   Clock3,
   CreditCard,
   ImagePlus,
+  MapPin,
   Pencil,
   Play,
   Plus,
@@ -62,7 +63,6 @@ type ProfessionalViewProps = {
   viewer: Viewer | null;
   onAuth: () => void;
   onRefresh: () => void;
-  profileEditorRequest?: number;
 };
 
 function formatPlanDate(value?: string) {
@@ -96,12 +96,14 @@ function timeToMinute(value: string) {
 function ServiceEditor({
   service,
   serviceGroups,
+  neighborhoods,
   pending,
   onCancel,
   onSave,
 }: {
   service?: Professional;
   serviceGroups: ServiceGroup[];
+  neighborhoods: string[];
   pending: boolean;
   onCancel: () => void;
   onSave: (form: FormData) => void;
@@ -113,6 +115,9 @@ function ServiceEditor({
     service?.duration === 480 ? "day" : "hours",
   );
   const [hours, setHours] = useState(String((service?.duration || 60) / 60));
+  const [selectedRegions, setSelectedRegions] = useState<string[]>(
+    service?.neighborhoods || [],
+  );
   return (
     <form
       className="rounded-xl border border-line bg-cream p-5 grid gap-4.5"
@@ -235,6 +240,55 @@ function ServiceEditor({
           />
         </fieldset>
       </div>
+      <fieldset className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+        <legend className="px-1 text-sm font-bold text-forest">
+          Regiões Administrativas atendidas
+        </legend>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+          <span>
+            {selectedRegions.length} de {neighborhoods.length} selecionadas
+          </span>
+          <button
+            type="button"
+            className="font-bold text-forest transition hover:text-coral-dark"
+            onClick={() =>
+              setSelectedRegions(
+                selectedRegions.length === neighborhoods.length
+                  ? []
+                  : [...neighborhoods],
+              )
+            }
+          >
+            {selectedRegions.length === neighborhoods.length
+              ? "Limpar seleção"
+              : "Selecionar todas"}
+          </button>
+        </div>
+        <div className="grid max-h-52 gap-2 overflow-auto sm:grid-cols-2">
+          {neighborhoods.map((neighborhood) => (
+            <label
+              className="flex items-center gap-2 text-sm font-bold text-forest"
+              key={neighborhood}
+            >
+              <input
+                className="size-4 accent-coral"
+                name="neighborhoods"
+                type="checkbox"
+                value={neighborhood}
+                checked={selectedRegions.includes(neighborhood)}
+                onChange={(event) =>
+                  setSelectedRegions((regions) =>
+                    event.target.checked
+                      ? [...regions, neighborhood]
+                      : regions.filter((region) => region !== neighborhood),
+                  )
+                }
+              />
+              {neighborhood}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <button
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
         disabled={pending}
@@ -260,7 +314,6 @@ export function ProfessionalView({
   viewer,
   onAuth,
   onRefresh,
-  profileEditorRequest = 0,
 }: ProfessionalViewProps) {
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -295,27 +348,12 @@ export function ProfessionalView({
       interval.end === atMinute(day, 1440).toISOString(),
   );
   const metrics = professionalMetrics(bookings);
-  const regions =
-    services[0]?.neighborhoods ||
-    viewer?.professionalRegions ||
-    selectedRegions;
+  const regions = [
+    ...new Set(services.flatMap((service) => service.neighborhoods)),
+  ];
   const professionalName = services[0]?.name || viewer?.name || "";
   const avatarUrl = services[0]?.avatarUrl;
   const gallery = services[0]?.gallery || [];
-  const regionsRef = useRef(regions);
-
-  useEffect(() => {
-    regionsRef.current = regions;
-  }, [regions]);
-
-  useEffect(() => {
-    if (!profileEditorRequest) return;
-    const openEditor = window.setTimeout(() => {
-      setSelectedRegions([...regionsRef.current]);
-      setEditingProfile(true);
-    }, 0);
-    return () => window.clearTimeout(openEditor);
-  }, [profileEditorRequest]);
 
   function fileExtension(file: File) {
     const extension = file.name.split(".").pop()?.toLowerCase();
@@ -443,8 +481,8 @@ export function ProfessionalView({
         </span>
         <h2>Transforme sua conta em profissional</h2>
         <p className="max-w-xl text-muted">
-          Complete seus dados pessoais e escolha as regiões onde você atende.
-          Depois, cadastre seus serviços, preços e horários.
+          Complete seus dados pessoais. Depois, cadastre serviços, preços,
+          horários e as regiões atendidas por cada serviço.
         </p>
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
@@ -498,6 +536,7 @@ export function ProfessionalView({
           bio: form.get("bio"),
           price: Math.round(Number(form.get("price")) * 100),
           duration: Number(form.get("duration")),
+          neighborhoods: form.getAll("neighborhoods"),
         }),
       service ? "Serviço atualizado." : "Serviço adicionado ao seu catálogo.",
       () => {
@@ -1069,6 +1108,7 @@ export function ProfessionalView({
             <ServiceEditor
               key="new"
               serviceGroups={serviceGroups}
+              neighborhoods={neighborhoods}
               pending={pending}
               onCancel={() => setAddingService(false)}
               onSave={handleServiceSave}
@@ -1079,6 +1119,7 @@ export function ProfessionalView({
               key={editingService.id}
               service={editingService}
               serviceGroups={serviceGroups}
+              neighborhoods={neighborhoods}
               pending={pending}
               onCancel={() => setEditingService(null)}
               onSave={handleServiceSave}
@@ -1105,6 +1146,10 @@ export function ProfessionalView({
                         {service.duration} min
                       </span>
                       <strong>{money(service.price)}</strong>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin size={14} />
+                        {service.neighborhoods.length} RAs atendidas
+                      </span>
                     </div>
                   </div>
                   <div className="flex w-full flex-wrap gap-2 md:w-auto">

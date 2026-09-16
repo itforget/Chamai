@@ -87,7 +87,6 @@ export type Viewer = {
   name: string;
   email: string;
   professionalId?: string;
-  professionalRegions?: string[];
   firstName?: string;
   lastName?: string;
   cpf?: string;

@@ -109,7 +109,6 @@ export async function registerProfessional(input: unknown) {
       p_birth_date: details.birthDate,
       p_phone: details.phone,
       p_display_name: details.professionalName,
-      p_neighborhoods: details.neighborhoods,
     });
     if (error)
       return {
@@ -140,7 +139,6 @@ export async function registerProfessional(input: unknown) {
         phone: details.phone,
         professional_signup: true,
         professional_name: details.professionalName,
-        neighborhoods: details.neighborhoods,
       },
       emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/?professional=1")}`,
     },

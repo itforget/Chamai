@@ -13,20 +13,15 @@ const fieldClass =
 
 export function ProfessionalRegistrationDialog({
   viewer,
-  neighborhoods,
   onClose,
   onLogin,
   onSuccess,
 }: {
   viewer: Viewer | null;
-  neighborhoods: string[];
   onClose: () => void;
   onLogin: () => void;
   onSuccess: () => void;
 }) {
-  const [selectedRegions, setSelectedRegions] = useState(
-    viewer?.professionalRegions || [],
-  );
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -80,7 +75,6 @@ export function ProfessionalRegistrationDialog({
                 birthDate: form.get("birthDate"),
                 phone: form.get("phone"),
                 professionalName: form.get("professionalName"),
-                neighborhoods: form.getAll("neighborhoods"),
                 email: viewer ? undefined : form.get("email"),
                 password: viewer ? undefined : form.get("password"),
               });
@@ -228,53 +222,10 @@ export function ProfessionalRegistrationDialog({
           </label>
         </div>
 
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 font-bold text-forest">
-            Regiões Administrativas atendidas
-          </legend>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-            <span>{selectedRegions.length} selecionadas</span>
-            <button
-              type="button"
-              className="font-bold text-forest transition hover:text-coral-dark"
-              onClick={() =>
-                setSelectedRegions(
-                  selectedRegions.length === neighborhoods.length
-                    ? []
-                    : [...neighborhoods],
-                )
-              }
-            >
-              {selectedRegions.length === neighborhoods.length
-                ? "Limpar seleção"
-                : "Selecionar todas"}
-            </button>
-          </div>
-          <div className="grid max-h-52 gap-2 overflow-auto rounded-xl border border-line p-3 sm:grid-cols-2">
-            {neighborhoods.map((neighborhood) => (
-              <label
-                className="flex items-center gap-2 text-sm font-bold text-forest"
-                key={neighborhood}
-              >
-                <input
-                  className="size-4 accent-coral"
-                  name="neighborhoods"
-                  type="checkbox"
-                  value={neighborhood}
-                  checked={selectedRegions.includes(neighborhood)}
-                  onChange={(event) =>
-                    setSelectedRegions((regions) =>
-                      event.target.checked
-                        ? [...regions, neighborhood]
-                        : regions.filter((region) => region !== neighborhood),
-                    )
-                  }
-                />
-                {neighborhood}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="rounded-xl bg-cream p-4 text-sm text-muted">
+          Ao adicionar um serviço, você escolherá as Regiões Administrativas
+          atendidas por ele.
+        </p>
 
         {message && (
           <p
@@ -286,7 +237,7 @@ export function ProfessionalRegistrationDialog({
         )}
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition enabled:hover:-translate-y-px hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={pending || selectedRegions.length === 0}
+          disabled={pending}
         >
           {pending ? "Criando perfil…" : "Criar perfil profissional"}
           {success ? <Check size={18} /> : <ArrowRight size={18} />}

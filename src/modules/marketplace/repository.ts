@@ -72,7 +72,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       client
         .from("professional_services")
         .select(
-          "id,professional_id,service_type,title,description,price_cents,duration_minutes,buffer_minutes,status,professionals!inner(id,user_id,display_name,avatar_path,active,professional_regions(region_name))",
+          "id,professional_id,service_type,title,description,price_cents,duration_minutes,buffer_minutes,status,professional_service_regions(region_name),professionals!inner(id,user_id,display_name,avatar_path,active)",
         )
         .order("title")
         .limit(1000),
@@ -111,7 +111,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
         ? client
             .from("professionals")
             .select(
-              "id,professional_regions(region_name),professional_subscriptions(status,trial_ends_at,current_period_ends_at,stripe_customer_id,stripe_subscription_id)",
+              "id,professional_subscriptions(status,trial_ends_at,current_period_ends_at,stripe_customer_id,stripe_subscription_id)",
             )
             .eq("user_id", user.id)
             .maybeSingle()
@@ -161,11 +161,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           ),
           email: user.email || "",
           professionalId: ownProfessional.data?.id as string | undefined,
-          professionalRegions: (
-            (ownProfessional.data?.professional_regions || []) as {
-              region_name: string;
-            }[]
-          ).map((region) => region.region_name),
           firstName: ownProfile.data?.first_name || undefined,
           lastName: ownProfile.data?.last_name || undefined,
           cpf: ownProfile.data?.cpf || undefined,
@@ -248,7 +243,6 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           user_id: string;
           display_name: string;
           avatar_path: string | null;
-          professional_regions: { region_name: string }[];
         };
         const ratings = (reviews.data || []).filter(
           (review) => review.professional_id === profile.id,
@@ -271,9 +265,11 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           serviceType: service.service_type as ServiceType,
           title: service.title as string,
           bio: service.description as string,
-          neighborhoods: (profile.professional_regions || []).map(
-            (region) => region.region_name,
-          ),
+          neighborhoods: (
+            (service.professional_service_regions || []) as {
+              region_name: string;
+            }[]
+          ).map((region) => region.region_name),
           price: service.price_cents as number,
           duration: service.duration_minutes as number,
           buffer: service.buffer_minutes as number,

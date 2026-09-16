@@ -48,6 +48,7 @@ import { ProfessionalView } from "./professional-view";
 import { Dialog } from "./dialog";
 import { ServiceSelect } from "./service-select";
 import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
+import { ProfessionalProfileDialog } from "./professional-profile-dialog";
 
 type SearchFilters = {
   category: Category | "all";
@@ -144,7 +145,7 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
   const [professionalRegistration, setProfessionalRegistration] =
     useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [profileEditorRequest, setProfileEditorRequest] = useState(0);
+  const [editingProfile, setEditingProfile] = useState(false);
   const [help, setHelp] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number | null>(
     initialUrlState.maxPrice,
@@ -546,8 +547,8 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                         <button
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
                           onClick={() => {
-                            navigate("professional");
-                            setProfileEditorRequest((request) => request + 1);
+                            setAccountOpen(false);
+                            setEditingProfile(true);
                           }}
                         >
                           <Pencil size={16} />
@@ -1299,7 +1300,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
                 neighborhoods={initial.neighborhoods}
                 serviceGroups={initial.serviceGroups}
                 viewer={initial.viewer}
-                profileEditorRequest={profileEditorRequest}
                 onAuth={openProfessional}
                 onRefresh={refresh}
               />
@@ -1440,7 +1440,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       {professionalRegistration && (
         <ProfessionalRegistrationDialog
           viewer={initial.viewer}
-          neighborhoods={initial.neighborhoods}
           onClose={() => setProfessionalRegistration(false)}
           onLogin={() => {
             setProfessionalRegistration(false);
@@ -1452,6 +1451,14 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
             navigate("professional");
             router.refresh();
           }}
+        />
+      )}
+      {editingProfile && initial.viewer && (
+        <ProfessionalProfileDialog
+          viewer={initial.viewer}
+          profile={ownServices[0]}
+          onClose={() => setEditingProfile(false)}
+          onRefresh={refresh}
         />
       )}
       {help && (
