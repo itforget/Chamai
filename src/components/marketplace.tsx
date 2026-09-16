@@ -1456,7 +1456,6 @@ export function Marketplace({ initial }: { initial: MarketplaceData }) {
       {editingProfile && initial.viewer && (
         <ProfessionalProfileDialog
           viewer={initial.viewer}
-          profile={ownServices[0]}
           onClose={() => setEditingProfile(false)}
           onRefresh={refresh}
         />

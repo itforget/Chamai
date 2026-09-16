@@ -281,15 +281,21 @@ export async function saveProfessionalAvatar(path: string): Promise<Result> {
   return { ok: true, message: "Foto de perfil atualizada." };
 }
 
-export async function addProfessionalGalleryImage(
+export async function addProfessionalServiceGalleryImage(
+  serviceId: string,
   path: string,
 ): Promise<Result> {
+  if (!z.uuid().safeParse(serviceId).success)
+    return { ok: false, message: "Serviço inválido." };
   if (!professionalMediaPath.safeParse(path).success)
     return { ok: false, message: "Arquivo de galeria inválido." };
-  return call("add_professional_gallery_image", { p_storage_path: path });
+  return call("add_professional_service_gallery_image", {
+    p_service_id: serviceId,
+    p_storage_path: path,
+  });
 }
 
-export async function deleteProfessionalGalleryImage(
+export async function deleteProfessionalServiceGalleryImage(
   id: string,
 ): Promise<Result> {
   if (!z.uuid().safeParse(id).success)
@@ -298,10 +304,8 @@ export async function deleteProfessionalGalleryImage(
   if (!client)
     return { ok: false, message: "A remoção de foto está indisponível." };
   const { data, error } = await client.rpc(
-    "delete_professional_gallery_image",
-    {
-      p_image_id: id,
-    },
+    "delete_professional_service_gallery_image",
+    { p_image_id: id },
   );
   if (error) return { ok: false, message: readableError(error.message) };
   if (typeof data === "string") {
@@ -318,7 +322,7 @@ export async function deleteProfessionalGalleryImage(
     }
   }
   revalidatePath("/");
-  return { ok: true, message: "Foto removida da galeria." };
+  return { ok: true, message: "Foto removida do serviço." };
 }
 
 export async function saveProfessionalService(input: unknown): Promise<Result> {

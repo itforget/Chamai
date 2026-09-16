@@ -1,16 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useTransition } from "react";
-import { Check, ImagePlus, Trash2 } from "lucide-react";
+import { Check, ImagePlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  addProfessionalGalleryImage,
-  deleteProfessionalGalleryImage,
   saveProfessionalAvatar,
   saveProfessionalProfile,
 } from "@/modules/bookings/actions";
-import type { Professional, Viewer } from "@/modules/marketplace/types";
+import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 
 const fieldClass =
@@ -18,12 +15,10 @@ const fieldClass =
 
 export function ProfessionalProfileDialog({
   viewer,
-  profile,
   onClose,
   onRefresh,
 }: {
   viewer: Viewer;
-  profile?: Professional;
   onClose: () => void;
   onRefresh: () => void;
 }) {
@@ -40,7 +35,7 @@ export function ProfessionalProfileDialog({
       : null;
   }
 
-  async function uploadMedia(file: File, folder: "avatar" | "gallery") {
+  async function uploadAvatar(file: File) {
     const extension = fileExtension(file);
     if (
       !extension ||
@@ -58,7 +53,7 @@ export function ProfessionalProfileDialog({
       setMessage("O envio de fotos está temporariamente indisponível.");
       return;
     }
-    const path = `${viewer.id}/${folder}/${crypto.randomUUID()}.${extension}`;
+    const path = `${viewer.id}/avatar/${crypto.randomUUID()}.${extension}`;
     setMediaPending(true);
     setMessage("");
     try {
@@ -66,10 +61,7 @@ export function ProfessionalProfileDialog({
         .from("professional-media")
         .upload(path, file, { contentType: file.type, upsert: false });
       if (error) throw error;
-      const result =
-        folder === "avatar"
-          ? await saveProfessionalAvatar(path)
-          : await addProfessionalGalleryImage(path);
+      const result = await saveProfessionalAvatar(path);
       if (!result.ok) {
         await client.storage.from("professional-media").remove([path]);
         setMessage(result.message);
@@ -82,18 +74,6 @@ export function ProfessionalProfileDialog({
     } finally {
       setMediaPending(false);
     }
-  }
-
-  function removeGalleryImage(id: string) {
-    setMediaPending(true);
-    setMessage("");
-    void deleteProfessionalGalleryImage(id)
-      .then((result) => {
-        setMessage(result.message);
-        if (result.ok) onRefresh();
-      })
-      .catch(() => setMessage("Não foi possível remover esta foto."))
-      .finally(() => setMediaPending(false));
   }
 
   return (
@@ -174,7 +154,7 @@ export function ProfessionalProfileDialog({
             required
             minLength={3}
             maxLength={80}
-            defaultValue={profile?.name || viewer.name}
+            defaultValue={viewer.name}
           />
         </label>
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -187,73 +167,27 @@ export function ProfessionalProfileDialog({
         </label>
         <section className="grid gap-3 rounded-xl bg-cream p-4">
           <div>
-            <h3>Fotos do seu trabalho</h3>
+            <h3>Foto de perfil</h3>
             <p className="text-sm text-muted">
-              Foto de perfil e até 6 imagens da galeria. JPG, PNG ou WebP de até
-              5 MB.
+              JPG, PNG ou WebP de até 5 MB. As fotos dos serviços são
+              adicionadas ao criar ou editar cada serviço.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint">
-              <ImagePlus size={17} />
-              {profile?.avatarUrl
-                ? "Trocar foto de perfil"
-                : "Adicionar foto de perfil"}
-              <input
-                className="sr-only"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={mediaPending}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.currentTarget.value = "";
-                  if (file) void uploadMedia(file, "avatar");
-                }}
-              />
-            </label>
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
-              <ImagePlus size={17} />
-              Adicionar à galeria ({profile?.gallery?.length || 0}/6)
-              <input
-                className="sr-only"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={mediaPending || (profile?.gallery?.length || 0) >= 6}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.currentTarget.value = "";
-                  if (file) void uploadMedia(file, "gallery");
-                }}
-              />
-            </label>
-          </div>
-          {profile?.gallery?.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {profile.gallery.map((image) => (
-                <div
-                  className="relative aspect-[4/3] overflow-hidden rounded-lg bg-paper"
-                  key={image.id}
-                >
-                  <Image
-                    src={image.url}
-                    alt="Foto do seu trabalho"
-                    fill
-                    sizes="180px"
-                    className="object-cover"
-                  />
-                  <button
-                    className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft"
-                    type="button"
-                    aria-label="Remover foto da galeria"
-                    disabled={mediaPending}
-                    onClick={() => removeGalleryImage(image.id)}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <label className="inline-flex w-fit min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint">
+            <ImagePlus size={17} />
+            {mediaPending ? "Enviando…" : "Adicionar ou trocar foto"}
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={mediaPending}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void uploadAvatar(file);
+              }}
+            />
+          </label>
         </section>
         {message && (
           <p

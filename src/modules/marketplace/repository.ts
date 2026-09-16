@@ -86,8 +86,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
         : Promise.resolve({ data: [], error: null }),
       client.from("reviews").select("professional_id,rating").limit(1000),
       client
-        .from("professional_gallery_images")
-        .select("id,professional_id,storage_path,sort_order")
+        .from("professional_service_gallery_images")
+        .select("id,professional_service_id,storage_path,sort_order")
         .order("sort_order")
         .order("created_at")
         .limit(6000),
@@ -201,7 +201,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     const categoryByService = new Map(
       services.map((service) => [service.id, service.categoryId]),
     );
-    const galleryByProfessional = new Map<
+    const galleryByService = new Map<
       string,
       NonNullable<Professional["gallery"]>
     >();
@@ -209,9 +209,9 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       const { data } = client.storage
         .from("professional-media")
         .getPublicUrl(image.storage_path);
-      const gallery = galleryByProfessional.get(image.professional_id) || [];
+      const gallery = galleryByService.get(image.professional_service_id) || [];
       gallery.push({ id: image.id, url: data.publicUrl });
-      galleryByProfessional.set(image.professional_id, gallery);
+      galleryByService.set(image.professional_service_id, gallery);
     }
 
     const busy: MarketplaceData["busy"] = [];
@@ -285,7 +285,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
             .map((part) => part[0])
             .join(""),
           avatarUrl,
-          gallery: galleryByProfessional.get(profile.id) || [],
+          gallery: galleryByService.get(service.id) || [],
         };
       },
     );

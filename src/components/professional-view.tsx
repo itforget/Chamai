@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -27,11 +27,9 @@ import {
 } from "@/modules/availability/engine";
 import {
   deleteProfessionalService,
-  addProfessionalGalleryImage,
-  deleteProfessionalGalleryImage,
-  saveProfessionalProfile,
+  addProfessionalServiceGalleryImage,
+  deleteProfessionalServiceGalleryImage,
   saveProfessionalService,
-  saveProfessionalAvatar,
   setDayBlock,
   setProfessionalServiceStatus,
   setSchedule,
@@ -100,13 +98,15 @@ function ServiceEditor({
   pending,
   onCancel,
   onSave,
+  onDeleteGalleryImage,
 }: {
   service?: Professional;
   serviceGroups: ServiceGroup[];
   neighborhoods: string[];
   pending: boolean;
   onCancel: () => void;
-  onSave: (form: FormData) => void;
+  onSave: (form: FormData, galleryFiles: File[]) => void;
+  onDeleteGalleryImage: (imageId: string) => void;
 }) {
   const [serviceType, setServiceType] = useState<ServiceType>(
     service?.serviceType || serviceGroups[0]?.services[0]?.id || "",
@@ -118,12 +118,72 @@ function ServiceEditor({
   const [selectedRegions, setSelectedRegions] = useState<string[]>(
     service?.neighborhoods || [],
   );
+  const [galleryFiles, setGalleryFiles] = useState<
+    { id: string; file: File; url: string }[]
+  >([]);
+  const [galleryError, setGalleryError] = useState("");
+  const previewUrls = useRef(new Set<string>());
+  const existingGallery = service?.gallery || [];
+  const galleryCount = existingGallery.length + galleryFiles.length;
+
+  useEffect(
+    () => () => {
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    },
+    [],
+  );
+
+  function addGalleryFiles(files: FileList | null) {
+    const available = 6 - galleryCount;
+    if (!files || available <= 0) {
+      setGalleryError("Este serviço já atingiu o limite de 6 fotos.");
+      return;
+    }
+    const valid = Array.from(files).filter((file) => {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      return (
+        ["jpg", "jpeg", "png", "webp"].includes(extension || "") &&
+        ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+        file.size <= 5 * 1024 * 1024
+      );
+    });
+    if (valid.length !== files.length) {
+      setGalleryError("Use imagens JPG, PNG ou WebP de até 5 MB.");
+    } else if (valid.length > available) {
+      setGalleryError(
+        `Você pode adicionar mais ${available} foto${available === 1 ? "" : "s"}.`,
+      );
+    } else {
+      setGalleryError("");
+    }
+    const next = valid.slice(0, available).map((file) => {
+      const url = URL.createObjectURL(file);
+      previewUrls.current.add(url);
+      return { id: crypto.randomUUID(), file, url };
+    });
+    setGalleryFiles((current) => [...current, ...next]);
+  }
+
+  function removePendingGalleryFile(id: string) {
+    setGalleryFiles((current) => {
+      const removed = current.find((item) => item.id === id);
+      if (removed) {
+        URL.revokeObjectURL(removed.url);
+        previewUrls.current.delete(removed.url);
+      }
+      return current.filter((item) => item.id !== id);
+    });
+  }
+
   return (
     <form
       className="rounded-xl border border-line bg-cream p-5 grid gap-4.5"
       onSubmit={(event) => {
         event.preventDefault();
-        onSave(new FormData(event.currentTarget));
+        onSave(
+          new FormData(event.currentTarget),
+          galleryFiles.map((item) => item.file),
+        );
       }}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -131,15 +191,13 @@ function ServiceEditor({
           <h3>{service ? "Editar serviço" : "Novo serviço"}</h3>
           <p>Defina uma oferta clara para o cliente encontrar e agendar.</p>
         </div>
-        {service && (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-            onClick={onCancel}
-          >
-            Cancelar
-          </button>
-        )}
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+          onClick={onCancel}
+        >
+          Cancelar
+        </button>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <label className="grid gap-1.5 text-sm font-bold text-forest">
@@ -289,6 +347,97 @@ function ServiceEditor({
           ))}
         </div>
       </fieldset>
+      <section className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <div>
+            <h4 className="font-bold text-forest">Fotos deste serviço</h4>
+            <p className="text-sm text-muted">
+              Mostre resultados do seu trabalho. Até 6 fotos, JPG, PNG ou WebP
+              de até 5 MB.
+            </p>
+          </div>
+          <span className="shrink-0 text-sm font-bold text-muted">
+            {galleryCount}/6 fotos
+          </span>
+        </div>
+        <label className="inline-flex w-fit min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
+          <ImagePlus size={17} />
+          Adicionar fotos
+          <input
+            className="sr-only"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            disabled={pending || galleryCount >= 6}
+            onChange={(event) => {
+              addGalleryFiles(event.target.files);
+              event.currentTarget.value = "";
+            }}
+          />
+        </label>
+        {galleryError && (
+          <p className="text-sm text-coral-dark">{galleryError}</p>
+        )}
+        {galleryCount > 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {existingGallery.map((image) => (
+              <div
+                className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
+                key={image.id}
+              >
+                <Image
+                  src={image.url}
+                  alt={`Foto do serviço ${service?.title || ""}`}
+                  fill
+                  sizes="180px"
+                  className="object-cover"
+                />
+                <button
+                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  type="button"
+                  aria-label="Remover foto do serviço"
+                  disabled={pending}
+                  onClick={() => onDeleteGalleryImage(image.id)}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+            {galleryFiles.map((image) => (
+              <div
+                className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
+                key={image.id}
+              >
+                <Image
+                  src={image.url}
+                  alt={`Prévia de ${image.file.name}`}
+                  fill
+                  unoptimized
+                  sizes="180px"
+                  className="object-cover"
+                />
+                <span className="absolute bottom-2 left-2 rounded-full bg-paper/95 px-2 py-1 text-xs font-bold text-forest">
+                  Nova
+                </span>
+                <button
+                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  type="button"
+                  aria-label={`Remover prévia de ${image.file.name}`}
+                  disabled={pending}
+                  onClick={() => removePendingGalleryFile(image.id)}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {galleryFiles.length > 0 && (
+          <p className="text-sm text-muted">
+            As novas fotos serão enviadas ao salvar o serviço.
+          </p>
+        )}
+      </section>
       <button
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
         disabled={pending}
@@ -318,13 +467,10 @@ export function ProfessionalView({
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const [day, setDay] = useState(addDays(localDate(), 1));
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [editingService, setEditingService] = useState<Professional | null>(
     null,
   );
   const [addingService, setAddingService] = useState(false);
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [mediaPending, setMediaPending] = useState(false);
   const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const professionalId = viewer?.professionalId;
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft[]>(() =>
@@ -353,8 +499,6 @@ export function ProfessionalView({
   ];
   const professionalName = services[0]?.name || viewer?.name || "";
   const avatarUrl = services[0]?.avatarUrl;
-  const gallery = services[0]?.gallery || [];
-
   function fileExtension(file: File) {
     const extension = file.name.split(".").pop()?.toLowerCase();
     return extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
@@ -362,7 +506,7 @@ export function ProfessionalView({
       : null;
   }
 
-  async function uploadMedia(file: File, folder: "avatar" | "gallery") {
+  async function uploadServiceGalleryImage(serviceId: string, file: File) {
     const extension = fileExtension(file);
     if (
       !extension ||
@@ -378,47 +522,34 @@ export function ProfessionalView({
     const client = createClient();
     if (!client || !viewer) {
       setMessage("O envio de fotos está temporariamente indisponível.");
-      return;
+      return false;
     }
-    const path = `${viewer.id}/${folder}/${crypto.randomUUID()}.${extension}`;
-    setMediaPending(true);
-    setMessage("");
+    const path = `${viewer.id}/gallery/${crypto.randomUUID()}.${extension}`;
     try {
       const { error } = await client.storage
         .from("professional-media")
         .upload(path, file, { contentType: file.type, upsert: false });
       if (error) {
-        setMessage("Não foi possível enviar esta foto. Tente novamente.");
-        return;
+        return false;
       }
-      const result =
-        folder === "avatar"
-          ? await saveProfessionalAvatar(path)
-          : await addProfessionalGalleryImage(path);
+      const result = await addProfessionalServiceGalleryImage(serviceId, path);
       if (!result.ok) {
         await client.storage.from("professional-media").remove([path]);
         setMessage(result.message);
-        return;
+        return false;
       }
-      setMessage(result.message);
-      onRefresh();
+      return true;
     } catch {
       setMessage("Não foi possível enviar esta foto. Tente novamente.");
-    } finally {
-      setMediaPending(false);
+      return false;
     }
   }
 
-  function removeGalleryImage(id: string) {
-    setMediaPending(true);
-    setMessage("");
-    void deleteProfessionalGalleryImage(id)
-      .then((result) => {
-        setMessage(result.message);
-        if (result.ok) onRefresh();
-      })
-      .catch(() => setMessage("Não foi possível remover esta foto."))
-      .finally(() => setMediaPending(false));
+  function removeServiceGalleryImage(id: string) {
+    run(
+      () => deleteProfessionalServiceGalleryImage(id),
+      "Foto removida do serviço.",
+    );
   }
   function run(
     work: () => Promise<{ ok: boolean; message: string }>,
@@ -525,11 +656,11 @@ export function ProfessionalView({
     run(() => setSchedule(windows), "Horários de atendimento atualizados.");
   }
 
-  function handleServiceSave(form: FormData) {
+  function handleServiceSave(form: FormData, galleryFiles: File[]) {
     const service = editingService;
-    run(
-      () =>
-        saveProfessionalService({
+    startTransition(async () => {
+      try {
+        const result = await saveProfessionalService({
           id: service?.id ?? null,
           serviceType: form.get("serviceType"),
           title: form.get("title"),
@@ -537,13 +668,36 @@ export function ProfessionalView({
           price: Math.round(Number(form.get("price")) * 100),
           duration: Number(form.get("duration")),
           neighborhoods: form.getAll("neighborhoods"),
-        }),
-      service ? "Serviço atualizado." : "Serviço adicionado ao seu catálogo.",
-      () => {
+        });
+        if (!result.ok || !result.id) {
+          setMessage(
+            result.ok
+              ? "Não foi possível identificar o serviço salvo."
+              : result.message,
+          );
+          return;
+        }
+        const uploads = await Promise.all(
+          galleryFiles.map((file) =>
+            uploadServiceGalleryImage(result.id!, file),
+          ),
+        );
+        const uploaded = uploads.filter(Boolean).length;
+        const success = service
+          ? "Serviço atualizado."
+          : "Serviço adicionado ao seu catálogo.";
+        setMessage(
+          uploaded === galleryFiles.length
+            ? success
+            : `${success} ${uploaded} de ${galleryFiles.length} fotos foram enviadas.`,
+        );
         setEditingService(null);
         setAddingService(false);
-      },
-    );
+        onRefresh();
+      } catch {
+        setMessage("Não foi possível salvar o serviço. Tente novamente.");
+      }
+    });
   }
 
   return (
@@ -839,247 +993,6 @@ export function ProfessionalView({
             </span>
           </div>
         </section>
-        {editingProfile && (
-          <form
-            className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              run(
-                () =>
-                  saveProfessionalProfile({
-                    firstName: form.get("firstName"),
-                    lastName: form.get("lastName"),
-                    birthDate: form.get("birthDate"),
-                    phone: form.get("phone"),
-                    name: form.get("name"),
-                    neighborhoods: form.getAll("neighborhoods"),
-                  }),
-                "Perfil atualizado.",
-                () => setEditingProfile(false),
-              );
-            }}
-          >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-              <div>
-                <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-                  SEU PERFIL
-                </span>
-                <h2>Dados pessoais e cobertura</h2>
-                <p>
-                  As regiões escolhidas valem para todos os serviços ativos.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-                onClick={() => setEditingProfile(false)}
-              >
-                Cancelar
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
-                Nome
-                <input
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                  name="firstName"
-                  autoComplete="given-name"
-                  defaultValue={
-                    viewer.firstName || viewer.name.split(" ")[0] || ""
-                  }
-                  required
-                  minLength={2}
-                  maxLength={50}
-                />
-              </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
-                Sobrenome
-                <input
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                  name="lastName"
-                  autoComplete="family-name"
-                  defaultValue={
-                    viewer.lastName || viewer.name.split(" ").slice(1).join(" ")
-                  }
-                  required
-                  minLength={2}
-                  maxLength={80}
-                />
-              </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
-                Celular
-                <input
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  defaultValue={viewer.phone || ""}
-                  required
-                  placeholder="(61) 99999-9999"
-                />
-              </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
-                Data de nascimento
-                <input
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                  name="birthDate"
-                  type="date"
-                  defaultValue={viewer.birthDate || ""}
-                  required
-                />
-              </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
-                E-mail da conta
-                <input
-                  className="min-h-11 w-full rounded-lg border border-line bg-cream px-3 py-2.5 text-muted"
-                  value={viewer.email}
-                  readOnly
-                />
-              </label>
-            </div>
-            <label className="grid gap-1.5 text-sm font-bold text-forest">
-              Nome profissional
-              <input
-                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-                name="name"
-                defaultValue={professionalName}
-                required
-                minLength={3}
-                maxLength={80}
-              />
-            </label>
-            <section
-              className="grid gap-3 rounded-xl bg-cream p-4"
-              aria-labelledby="media-title"
-            >
-              <div>
-                <h3 id="media-title">Fotos do seu trabalho</h3>
-                <p className="text-sm">
-                  Use uma foto de perfil e até 6 imagens da sua galeria. JPG,
-                  PNG ou WebP de até 5 MB.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint">
-                  <ImagePlus size={17} />
-                  {avatarUrl
-                    ? "Trocar foto de perfil"
-                    : "Adicionar foto de perfil"}
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={mediaPending}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.currentTarget.value = "";
-                      if (file) void uploadMedia(file, "avatar");
-                    }}
-                  />
-                </label>
-                <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
-                  <ImagePlus size={17} />
-                  Adicionar à galeria ({gallery.length}/6)
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={mediaPending || gallery.length >= 6}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.currentTarget.value = "";
-                      if (file) void uploadMedia(file, "gallery");
-                    }}
-                  />
-                </label>
-              </div>
-              {gallery.length ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {gallery.map((image) => (
-                    <div
-                      className="relative aspect-[4/3] overflow-hidden rounded-lg bg-paper"
-                      key={image.id}
-                    >
-                      <Image
-                        src={image.url}
-                        alt="Foto do seu trabalho"
-                        fill
-                        sizes="180px"
-                        className="object-cover"
-                      />
-                      <button
-                        className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-                        type="button"
-                        aria-label="Remover foto da galeria"
-                        disabled={mediaPending}
-                        onClick={() => removeGalleryImage(image.id)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </section>
-            <fieldset>
-              <legend>Regiões Administrativas atendidas</legend>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  {selectedRegions.length} de {neighborhoods.length}{" "}
-                  selecionadas
-                </span>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-                  onClick={() =>
-                    setSelectedRegions(
-                      selectedRegions.length === neighborhoods.length
-                        ? []
-                        : [...neighborhoods],
-                    )
-                  }
-                >
-                  {selectedRegions.length === neighborhoods.length
-                    ? "Limpar seleção"
-                    : "Selecionar todas"}
-                </button>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto rounded-xl border border-line p-3">
-                {neighborhoods.map((neighborhood) => (
-                  <label
-                    className="flex items-center gap-2 text-sm font-bold text-forest"
-                    key={neighborhood}
-                  >
-                    <input
-                      className="size-4 accent-coral"
-                      name="neighborhoods"
-                      type="checkbox"
-                      value={neighborhood}
-                      checked={selectedRegions.includes(neighborhood)}
-                      onChange={(event) =>
-                        setSelectedRegions(
-                          event.target.checked
-                            ? [...selectedRegions, neighborhood]
-                            : selectedRegions.filter(
-                                (region) => region !== neighborhood,
-                              ),
-                        )
-                      }
-                    />
-                    {neighborhood}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <button
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-              disabled={pending}
-            >
-              Salvar perfil <Check size={17} />
-            </button>
-          </form>
-        )}
         <section className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div>
@@ -1112,6 +1025,7 @@ export function ProfessionalView({
               pending={pending}
               onCancel={() => setAddingService(false)}
               onSave={handleServiceSave}
+              onDeleteGalleryImage={removeServiceGalleryImage}
             />
           )}
           {editingService && (
@@ -1123,6 +1037,7 @@ export function ProfessionalView({
               pending={pending}
               onCancel={() => setEditingService(null)}
               onSave={handleServiceSave}
+              onDeleteGalleryImage={removeServiceGalleryImage}
             />
           )}
           <div className="grid gap-3">

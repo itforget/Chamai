@@ -569,6 +569,34 @@ describe("agenda no PostgreSQL", () => {
     });
   });
 
+  it("vincula cada foto à oferta que o profissional escolheu", async () => {
+    const path = `${professionalUser}/gallery/99999999-9999-4999-8999-999999999999.webp`;
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+      professionalUser,
+    ]);
+    await db.query(
+      "insert into storage.objects (bucket_id, name, owner_id) values ('professional-media', $1, $2)",
+      [path, professionalUser],
+    );
+    const image = await db.query<{
+      add_professional_service_gallery_image: string;
+    }>("select public.add_professional_service_gallery_image($1, $2)", [
+      serviceId,
+      path,
+    ]);
+    const gallery = await db.query<{
+      professional_service_id: string;
+      storage_path: string;
+    }>(
+      "select professional_service_id, storage_path from public.professional_service_gallery_images where id = $1",
+      [image.rows[0].add_professional_service_gallery_image],
+    );
+    expect(gallery.rows[0]).toEqual({
+      professional_service_id: serviceId,
+      storage_path: path,
+    });
+  });
+
   it("permite pausar e excluir um serviço sem apagar o histórico", async () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
       professionalUser,
