@@ -655,29 +655,29 @@ export function Marketplace({
                 >
                   <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
                   <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25 motion-safe:animate-pulse" />
-                  <div className="absolute bottom-3 right-6 h-40 w-[105px] rotate-[26deg] rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
-                  <div className="absolute left-4 top-[46px] h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
-                  <div className="absolute bottom-[43px] left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
+                  <div className="absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
+                  <div className="absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9] motion-safe:animate-pulse" />
+                  <div className="absolute bottom-10.75 left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
                     <div className="mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
-                    <div className="relative h-[178px] w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
-                      <div className="absolute left-[35px] top-[34px] grid h-[65px] w-[58px] grid-cols-2 gap-[3px] rounded-[5px] border-6 border-[#d8a95a] bg-[#b9d5ce]">
+                    <div className="relative h-44.5 w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
+                      <div className="absolute left-8.75 top-8.5 grid h-16.25 w-14.5 grid-cols-2 gap-0.75 rounded-[5px] border-6 border-[#d8a95a] bg-[#b9d5ce]">
                         <span className="bg-[#dceae4]" />
                         <span className="bg-[#dceae4]" />
                         <span className="bg-[#dceae4]" />
                         <span className="bg-[#dceae4]" />
                       </div>
-                      <div className="absolute bottom-0 right-[35px] h-[104px] w-[61px] rounded-t-[30px] border-6 border-b-0 border-[#c65e41] bg-[#e57b58]">
+                      <div className="absolute bottom-0 right-8.75 h-26 w-15.25 rounded-t-[30px] border-6 border-b-0 border-[#c65e41] bg-[#e57b58]">
                         <span className="absolute left-3 top-13 size-1.5 rounded-full bg-[#f7d68a]" />
                       </div>
                       <div className="absolute -bottom-2 -left-7 h-17.5 w-14.5">
-                        <i className="absolute left-0.5 top-0 h-[39px] w-[25px] origin-bottom-right rotate-5 rounded-[100%_0_100%_0] bg-[#5f9980]" />
-                        <i className="absolute left-5.5 top-2.25 h-[39px] w-[25px] origin-bottom-right rotate-60 rounded-[100%_0_100%_0] bg-[#5f9980]" />
-                        <i className="absolute left-2 top-6.25 h-[39px] w-[25px] origin-bottom-right -rotate-42 rounded-[100%_0_100%_0] bg-[#5f9980]" />
-                        <b className="absolute bottom-0 left-3 h-[29px] w-9 bg-[#c56a4c] [clip-path:polygon(0_0,100%_0,86%_100%,14%_100%)]" />
+                        <i className="absolute left-0.5 top-0 h-9.75 w-6.25 origin-bottom-right rotate-5 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="absolute left-5.5 top-2.25 h-9.75 w-6.25 origin-bottom-right rotate-60 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="absolute left-2 top-6.25 h-9.75 w-6.25 origin-bottom-right -rotate-42 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <b className="absolute bottom-0 left-3 h-7.25 w-9 bg-[#c56a4c] [clip-path:polygon(0_0,100%_0,86%_100%,14%_100%)]" />
                       </div>
                     </div>
                   </div>
-                  <div className="absolute bottom-[43px] left-[13px] z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-[15px] py-[11px] text-[.73rem] text-forest shadow-soft">
+                  <div className="absolute bottom-10.75 left-3.25 z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-3.75 py-2.75 text-[.73rem] text-forest shadow-soft">
                     <span className="grid size-8 place-items-center rounded-full bg-forest-2 text-white">
                       <Check size={19} />
                     </span>
@@ -692,7 +692,7 @@ export function Marketplace({
                     className="pointer-events-none absolute left-[21%] top-1.5 text-coral motion-safe:animate-pulse"
                     size={30}
                   />
-                  <div className="absolute bottom-[42px] right-[11%] size-[13px] rounded-full bg-sun motion-safe:animate-ping" />
+                  <div className="absolute bottom-10.5 right-[11%] size-3.25 rounded-full bg-sun motion-safe:animate-ping" />
                 </div>
               </div>
               <form
@@ -795,7 +795,7 @@ export function Marketplace({
                   </span>
                 </label>
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark m-1 justify-center"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark m-1"
                   disabled={searching}
                 >
                   <Search size={19} />
@@ -1005,7 +1005,7 @@ export function Marketplace({
                             <div className="mt-4 grid grid-cols-3 gap-2">
                               {pro.gallery.slice(0, 3).map((image) => (
                                 <div
-                                  className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cream"
+                                  className="relative aspect-4/3 overflow-hidden rounded-lg bg-cream"
                                   key={image.id}
                                 >
                                   <Image
@@ -1108,7 +1108,7 @@ export function Marketplace({
                           )}
                           {pro.duration !== 480 && slots.length > 3 && (
                             <button
-                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint border-dashed text-muted"
+                              className="rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3 hover:bg-mint border-dashed text-muted"
                               onClick={() => setSelected({ pro })}
                             >
                               +{slots.length - 3}
@@ -1224,8 +1224,8 @@ export function Marketplace({
                   </div>
                 </div>
               </section>
-              <section className="mb-17.5 grid min-h-27.5 items-center gap-[22px] rounded-2xl border border-[#e0d8c6] bg-[#f4ecdc] px-[31px] py-[22px] md:grid-cols-[auto_1fr_auto]">
-                <div className="grid size-[55px] place-items-center rounded-full bg-[#d7e4da]">
+              <section className="mb-17.5 grid min-h-27.5 items-center gap-5.5 rounded-2xl border border-[#e0d8c6] bg-[#f4ecdc] px-7.75 py-5.5 md:grid-cols-[auto_1fr_auto]">
+                <div className="grid size-13.75 place-items-center rounded-full bg-[#d7e4da]">
                   <Image
                     src="/chamai_icon_color_vectorized.svg"
                     alt=""
@@ -1416,7 +1416,7 @@ export function Marketplace({
           <div className="grid grid-cols-2 gap-3 p-5 md:grid-cols-3 md:p-6">
             {galleryProfessional.gallery?.map((image) => (
               <div
-                className="relative aspect-[4/3] overflow-hidden rounded-xl bg-cream"
+                className="relative aspect-4/3 overflow-hidden rounded-xl bg-cream"
                 key={image.id}
               >
                 <Image
@@ -1474,7 +1474,7 @@ export function Marketplace({
           title="Precisou de uma mão? Chamaí."
           onClose={() => setHelp(false)}
         >
-          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
+          <div className="grid gap-4.5 p-5 md:p-6">
             <p>
               O Chamaí conecta moradores de Brasília a profissionais que atendem
               em casa.
