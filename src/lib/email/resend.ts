@@ -1,4 +1,6 @@
 import "server-only";
+import { BookingConfirmationEmail } from "@/emails/booking-confirmation";
+import { resend } from "./client";
 
 type ConfirmationEmail = {
   id: string;
@@ -11,18 +13,10 @@ type ConfirmationEmail = {
   address: string;
 };
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;",
-    };
-    return entities[character];
-  });
-}
+type EmailDelivery = {
+  sent: boolean;
+  configured: boolean;
+};
 
 function appointmentDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -33,31 +27,44 @@ function appointmentDate(value: string) {
 }
 
 export async function sendBookingConfirmationEmail(booking: ConfirmationEmail) {
-  const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from || !booking.customerEmail) return { sent: false };
+  if (!resend || !from || !booking.customerEmail)
+    return { sent: false, configured: Boolean(resend && from) };
 
   const date = appointmentDate(booking.startsAt);
-  const customer = escapeHtml(booking.customerName);
-  const professional = escapeHtml(booking.professionalName);
-  const service = escapeHtml(booking.serviceTitle);
-  const address = escapeHtml(
-    `${booking.address}, ${booking.neighborhood}, Brasília–DF`,
-  );
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": `booking-confirmed-${booking.id}`,
-    },
-    body: JSON.stringify({
-      from,
-      to: [booking.customerEmail],
-      subject: `Agendamento confirmado: ${booking.serviceTitle}`,
-      text: `Olá, ${booking.customerName}. ${booking.professionalName} confirmou ${booking.serviceTitle} para ${date}. Endereço: ${booking.address}, ${booking.neighborhood}, Brasília–DF.`,
-      html: `<main style="font-family:Arial,sans-serif;color:#183d33;line-height:1.5"><h1>Seu agendamento foi confirmado</h1><p>Olá, ${customer}.</p><p><strong>${professional}</strong> confirmou o serviço <strong>${service}</strong>.</p><p><strong>Quando:</strong> ${escapeHtml(date)}<br><strong>Onde:</strong> ${address}</p><p>Você pode acompanhar os detalhes em Chamaí.</p></main>`,
-    }),
-  });
-  return { sent: response.ok };
+  try {
+    const { data, error } = await resend.emails.send(
+      {
+        from,
+        to: [booking.customerEmail],
+        subject: `Agendamento confirmado: ${booking.serviceTitle}`,
+        react: BookingConfirmationEmail({
+          customerName: booking.customerName,
+          professionalName: booking.professionalName,
+          serviceTitle: booking.serviceTitle,
+          appointmentDate: date,
+          address: `${booking.address}, ${booking.neighborhood}, Brasília–DF`,
+        }),
+      },
+      { idempotencyKey: `booking-confirmed-${booking.id}` },
+    );
+    if (error) {
+      console.error("Resend rejected booking confirmation", {
+        bookingId: booking.id,
+        error: error.message,
+      });
+      return { sent: false, configured: true } satisfies EmailDelivery;
+    }
+    console.info("Resend sent booking confirmation", {
+      bookingId: booking.id,
+      emailId: data?.id,
+    });
+    return { sent: true, configured: true } satisfies EmailDelivery;
+  } catch (error) {
+    console.error("Resend booking confirmation failed", {
+      bookingId: booking.id,
+      error,
+    });
+    return { sent: false, configured: true } satisfies EmailDelivery;
+  }
 }

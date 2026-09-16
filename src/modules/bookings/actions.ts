@@ -213,7 +213,9 @@ export async function confirmBooking(id: string): Promise<Result> {
     ok: true,
     message: email.sent
       ? "Agendamento confirmado e cliente avisado por e-mail."
-      : "Agendamento confirmado. O aviso por e-mail será enviado quando o Resend estiver configurado.",
+      : email.configured
+        ? "Agendamento confirmado, mas não foi possível enviar o e-mail ao cliente."
+        : "Agendamento confirmado. Configure o Resend para avisar o cliente por e-mail.",
   };
 }
 
