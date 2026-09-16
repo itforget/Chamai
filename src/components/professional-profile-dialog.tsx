@@ -10,6 +10,7 @@ import {
 import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { StatusMessage } from "./status-message";
+import { BirthDateInput } from "./birth-date-input";
 
 const fieldClass =
   "min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15";
@@ -27,8 +28,6 @@ export function ProfessionalProfileDialog({
   const [messageIsSuccess, setMessageIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
   const [mediaPending, setMediaPending] = useState(false);
-  const maxBirthDate = new Date();
-  maxBirthDate.setFullYear(maxBirthDate.getFullYear() - 18);
 
   function fileExtension(file: File) {
     const extension = file.name.split(".").pop()?.toLowerCase();
@@ -145,13 +144,8 @@ export function ProfessionalProfileDialog({
           </label>
           <label className="grid gap-1.5 text-sm font-bold text-forest">
             Data de nascimento
-            <input
+            <BirthDateInput
               className={fieldClass}
-              name="birthDate"
-              type="date"
-              required
-              min="1926-01-01"
-              max={maxBirthDate.toISOString().slice(0, 10)}
               defaultValue={viewer.birthDate || ""}
             />
           </label>

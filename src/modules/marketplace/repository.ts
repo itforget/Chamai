@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { formatCpf } from "@/lib/cpf";
 import { addDays, localDate } from "../availability/engine";
 import type {
   Booking,
@@ -163,7 +164,9 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           professionalId: ownProfessional.data?.id as string | undefined,
           firstName: ownProfile.data?.first_name || undefined,
           lastName: ownProfile.data?.last_name || undefined,
-          cpf: ownProfile.data?.cpf || undefined,
+          cpf: ownProfile.data?.cpf
+            ? formatCpf(ownProfile.data.cpf)
+            : undefined,
           birthDate: ownProfile.data?.birth_date || undefined,
           phone: ownProfile.data?.phone || undefined,
           subscription: subscription
