@@ -10,9 +10,9 @@ import { GoogleIcon } from "./auth-dialog";
 import { StatusMessage } from "./status-message";
 import { BirthDateInput } from "./birth-date-input";
 import { CpfInput } from "./cpf-input";
+import { PasswordInput } from "./password-input";
 
-const fieldClass =
-  "min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15";
+const fieldClass = "ui-field";
 
 export function ProfessionalRegistrationDialog({
   viewer,
@@ -64,7 +64,7 @@ export function ProfessionalRegistrationDialog({
       wide
     >
       <form
-        className="grid gap-5 p-5 md:p-6"
+        className="grid gap-5 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -94,7 +94,11 @@ export function ProfessionalRegistrationDialog({
         }}
       >
         <div className="flex items-start gap-3 rounded-xl bg-mint p-4 text-sm text-forest">
-          <BriefcaseBusiness className="mt-0.5 shrink-0" size={20} />
+          <BriefcaseBusiness
+            className="mt-0.5 shrink-0"
+            size={20}
+            aria-hidden="true"
+          />
           <p>
             O primeiro mês para divulgar seus serviços é gratuito. Depois, o
             plano profissional custa R$ 80 por mês. Nenhuma cobrança é feita
@@ -106,7 +110,7 @@ export function ProfessionalRegistrationDialog({
           <>
             <button
               type="button"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-paper px-5 py-2.5 font-bold text-forest transition enabled:hover:-translate-y-px hover:bg-cream disabled:cursor-not-allowed disabled:opacity-60"
+              className="ui-button ui-button-secondary w-full"
               disabled={pending}
               onClick={continueWithGoogle}
             >
@@ -116,8 +120,11 @@ export function ProfessionalRegistrationDialog({
             <div className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               <span>ou cadastre com e-mail</span>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
+            <fieldset className="grid gap-4 sm:grid-cols-2">
+              <legend className="mb-3 font-display text-lg font-extrabold text-forest">
+                Seu acesso
+              </legend>
+              <label className="ui-label">
                 E-mail
                 <input
                   className={fieldClass}
@@ -128,12 +135,11 @@ export function ProfessionalRegistrationDialog({
                   placeholder="voce@exemplo.com"
                 />
               </label>
-              <label className="grid gap-1.5 text-sm font-bold text-forest">
+              <label className="ui-label">
                 Senha
-                <input
+                <PasswordInput
                   className={fieldClass}
                   name="password"
-                  type="password"
                   autoComplete="new-password"
                   required
                   minLength={8}
@@ -141,12 +147,15 @@ export function ProfessionalRegistrationDialog({
                   placeholder="Pelo menos 8 caracteres"
                 />
               </label>
-            </div>
+            </fieldset>
           </>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-3 font-display text-lg font-extrabold text-forest">
+            Seus dados profissionais
+          </legend>
+          <label className="ui-label">
             Nome
             <input
               className={fieldClass}
@@ -158,7 +167,7 @@ export function ProfessionalRegistrationDialog({
               defaultValue={viewer?.firstName || nameParts[0] || ""}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Sobrenome
             <input
               className={fieldClass}
@@ -170,18 +179,18 @@ export function ProfessionalRegistrationDialog({
               defaultValue={viewer?.lastName || nameParts.slice(1).join(" ")}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             CPF
             <CpfInput className={fieldClass} defaultValue={viewer?.cpf} />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Data de nascimento
             <BirthDateInput
               className={fieldClass}
               defaultValue={viewer?.birthDate}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Celular com DDD
             <input
               className={fieldClass}
@@ -196,7 +205,7 @@ export function ProfessionalRegistrationDialog({
               placeholder="(61) 99999-9999"
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Nome exibido aos clientes
             <input
               className={fieldClass}
@@ -208,10 +217,12 @@ export function ProfessionalRegistrationDialog({
               placeholder="Ex.: Ana Silva"
             />
           </label>
-        </div>
+        </fieldset>
 
-        <p className="rounded-xl bg-cream p-4 text-sm text-muted">
-          Ao adicionar um serviço, você escolherá as Regiões Administrativas
+        <p className="rounded-xl border border-line bg-cream p-4 text-sm leading-relaxed text-copy">
+          Seus dados pessoais não aparecem para os clientes. Apenas o nome
+          profissional, os serviços e a foto ficam no perfil público. Ao
+          adicionar um serviço, você escolherá as Regiões Administrativas
           atendidas por ele.
         </p>
 
@@ -221,19 +232,16 @@ export function ProfessionalRegistrationDialog({
             tone={success ? "success" : "error"}
           />
         )}
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition enabled:hover:-translate-y-px hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={pending}
-        >
-          {pending ? "Criando perfil…" : "Criar perfil profissional"}
+        <button className="ui-button ui-button-primary" disabled={pending}>
+          {pending
+            ? "Salvando perfil…"
+            : viewer
+              ? "Salvar perfil profissional"
+              : "Criar perfil profissional"}
           {success ? <Check size={18} /> : <ArrowRight size={18} />}
         </button>
         {!viewer && (
-          <button
-            type="button"
-            className="font-bold text-forest transition hover:text-coral-dark"
-            onClick={onLogin}
-          >
+          <button type="button" className="ui-text-button" onClick={onLogin}>
             Já tenho uma conta. Entrar
           </button>
         )}

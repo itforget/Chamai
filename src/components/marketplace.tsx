@@ -55,6 +55,7 @@ import { ProfessionalCard } from "./professional-card";
 import { ProfessionalInvitation } from "./professional-invitation";
 import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
 import { ProfessionalProfileDialog } from "./professional-profile-dialog";
+import { EmptyState } from "./empty-state";
 
 type SearchFilters = {
   category: Category | "all";
@@ -978,19 +979,14 @@ export function Marketplace({
             </div>
           </>
         ) : (
-          <div className="mx-auto w-[min(1180px,calc(100%-40px))] py-12">
+          <div className="mx-auto w-[min(1180px,calc(100%-32px))] py-8 sm:w-[min(1180px,calc(100%-40px))] sm:py-12">
             <div className="mb-8 max-w-2xl">
-              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-                {view === "bookings"
-                  ? "TUDO NO SEU TEMPO"
-                  : "SEU TRABALHO, SUA AGENDA"}
-              </span>
-              <h1>
+              <h1 className="font-display text-[30px] font-extrabold leading-tight text-forest sm:text-[40px]">
                 {view === "bookings"
                   ? "Meus agendamentos"
                   : "Painel do profissional"}
               </h1>
-              <p>
+              <p className="mt-3 text-base leading-relaxed text-copy sm:text-lg">
                 {view === "bookings"
                   ? "Seus próximos cuidados e o histórico de cada atendimento."
                   : "Gerencie sua disponibilidade, acompanhe os clientes e veja seu desempenho."}
@@ -998,17 +994,18 @@ export function Marketplace({
             </div>
             {view === "bookings" ? (
               !initial.viewer ? (
-                <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
-                  <UserRound size={36} />
-                  <h3>Seus cuidados em um só lugar.</h3>
-                  <p>Entre na sua conta para ver seus agendamentos.</p>
+                <EmptyState
+                  icon={UserRound}
+                  title="Seus agendamentos, em um só lugar"
+                  description="Entre na sua conta para acompanhar os próximos atendimentos e consultar seu histórico."
+                >
                   <button
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                    className="ui-button ui-button-primary"
                     onClick={openAuth}
                   >
                     Entrar na minha conta
                   </button>
-                </div>
+                </EmptyState>
               ) : (
                 <BookingsView
                   bookings={bookings.filter(
@@ -1139,8 +1136,9 @@ export function Marketplace({
         <Dialog
           title={`Trabalhos de ${galleryProfessional.name}`}
           onClose={() => setGalleryProfessional(null)}
+          wide
         >
-          <div className="grid grid-cols-2 gap-3 p-5 md:grid-cols-3 md:p-6">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6">
             {galleryProfessional.gallery?.map((image) => (
               <div
                 className="relative aspect-4/3 overflow-hidden rounded-xl bg-cream"
@@ -1150,7 +1148,7 @@ export function Marketplace({
                   src={image.url}
                   alt={`Trabalho realizado por ${galleryProfessional.name}`}
                   fill
-                  sizes="(max-width: 768px) 45vw, 220px"
+                  sizes="(max-width: 640px) calc(100vw - 66px), 300px"
                   className="object-cover"
                 />
               </div>
@@ -1197,16 +1195,13 @@ export function Marketplace({
         />
       )}
       {help && (
-        <Dialog
-          title="Precisou de uma mão? Chamaí."
-          onClose={() => setHelp(false)}
-        >
-          <div className="grid gap-4.5 p-5 md:p-6">
-            <p>
+        <Dialog title="Como funciona o Chamaí" onClose={() => setHelp(false)}>
+          <div className="grid gap-5 p-5 sm:p-6">
+            <p className="text-base leading-relaxed text-copy">
               O Chamaí conecta moradores de Brasília a profissionais que atendem
               em casa.
             </p>
-            <ol className="grid list-decimal gap-2 pl-5">
+            <ol className="grid list-decimal gap-4 rounded-2xl border border-line bg-cream p-5 pl-10 text-sm leading-relaxed text-copy marker:font-bold marker:text-forest">
               <li>
                 <strong>Busque</strong> pelo serviço, região, dia e horário.
               </li>
@@ -1222,20 +1217,20 @@ export function Marketplace({
                 a conclusão.
               </li>
             </ol>
-            <div className="flex items-start gap-2.5 rounded-xl bg-[#e6f0e9] p-3.5 text-[.79rem] text-[#3e6559]">
-              <ShieldCheck size={22} />
+            <div className="flex items-start gap-3 rounded-xl bg-mint p-4 text-sm leading-relaxed text-forest">
+              <ShieldCheck className="shrink-0" size={22} aria-hidden="true" />
               <p>
                 O preço mostrado é do serviço descrito. Nesta versão, o
                 pagamento é combinado diretamente com o profissional.
               </p>
             </div>
-            <p className="text-muted">
+            <p className="text-sm leading-relaxed text-copy">
               Os profissionais cadastram seus próprios serviços e agendas. O
               Chamaí ainda não oferece verificação de documentos nem pagamento
               online.
             </p>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+              className="ui-button ui-button-primary"
               onClick={() => {
                 setHelp(false);
                 explore();

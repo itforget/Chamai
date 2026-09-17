@@ -68,7 +68,7 @@ export function MarketplaceSearch({
               includeAll
               serviceGroups={serviceGroups}
               value={value.serviceType}
-              className="min-h-12 rounded-xl text-base focus-visible:ring-2 focus-visible:ring-forest-3 focus-visible:ring-offset-2"
+              className="min-h-12 appearance-none rounded-xl text-base focus-visible:ring-2 focus-visible:ring-forest-3 focus-visible:ring-offset-2"
               onValueChange={(serviceType) =>
                 onChange({ ...value, serviceType, time: "any" })
               }

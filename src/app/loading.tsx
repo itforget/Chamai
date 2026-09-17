@@ -3,7 +3,8 @@ import Image from "next/image";
 export default function Loading() {
   return (
     <main
-      className="grid min-h-screen place-content-center justify-items-center bg-cream text-forest"
+      id="main-content"
+      className="grid min-h-dvh place-content-center justify-items-center gap-6 bg-cream px-5 text-center text-forest"
       aria-busy="true"
     >
       <Image
@@ -11,10 +12,18 @@ export default function Loading() {
         alt="Chamaí"
         width={2172}
         height={724}
-        priority
+        preload
         className="h-10 w-auto"
       />
-      <p className="text-muted">Preparando seu próximo cuidado…</p>
+      <div
+        className="w-44 overflow-hidden rounded-full bg-mint"
+        aria-hidden="true"
+      >
+        <div className="h-1 w-2/3 rounded-full bg-forest-3 motion-safe:animate-pulse" />
+      </div>
+      <p className="text-base text-copy" role="status">
+        Preparando seu próximo cuidado…
+      </p>
     </main>
   );
 }

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
+  ChevronDown,
   Clock3,
   MapPin,
   Navigation,
@@ -18,6 +19,7 @@ import {
 import type { Booking, BookingStatus } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { StatusMessage, type StatusTone } from "./status-message";
+import { EmptyState } from "./empty-state";
 
 const statusLabels: Record<BookingStatus, string> = {
   pending: "Aguardando confirmação",
@@ -103,14 +105,14 @@ export function BookingsView({
   }
 
   return (
-    <div className="">
+    <div className="min-w-0">
       <div
-        className="mb-6 flex gap-5 border-b border-line"
+        className="mb-6 flex w-fit max-w-full gap-1 rounded-2xl border border-line bg-cream-2 p-1"
         aria-label="Filtrar agendamentos"
         role="tablist"
       >
         <button
-          className={`border-b-2 px-1 py-3 text-sm font-bold ${tab === "upcoming" ? "border-coral text-coral-dark" : "border-transparent text-muted"}`}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold sm:px-4 ${tab === "upcoming" ? "bg-paper text-forest shadow-soft" : "text-copy hover:bg-paper/60"}`}
           onClick={() => setTab("upcoming")}
           onKeyDown={moveTab}
           aria-controls="bookings-tabpanel"
@@ -122,8 +124,8 @@ export function BookingsView({
           role="tab"
           tabIndex={tab === "upcoming" ? 0 : -1}
         >
-          Próximos atendimentos{" "}
-          <span>
+          Próximos<span className="hidden sm:inline"> atendimentos</span>
+          <span className="grid min-w-6 place-items-center rounded-full bg-mint px-1.5 py-0.5 text-xs text-forest">
             {
               bookings.filter((b) =>
                 ["pending", "confirmed", "in_progress"].includes(b.status),
@@ -132,7 +134,7 @@ export function BookingsView({
           </span>
         </button>
         <button
-          className={`border-b-2 px-1 py-3 text-sm font-bold ${tab === "history" ? "border-coral text-coral-dark" : "border-transparent text-muted"}`}
+          className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 py-2 text-sm font-bold ${tab === "history" ? "bg-paper text-forest shadow-soft" : "text-copy hover:bg-paper/60"}`}
           onClick={() => setTab("history")}
           onKeyDown={moveTab}
           aria-controls="bookings-tabpanel"
@@ -148,6 +150,7 @@ export function BookingsView({
         </button>
       </div>
       <div
+        className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3"
         aria-labelledby={`bookings-tab-${tab}`}
         id="bookings-tabpanel"
         role="tabpanel"
@@ -155,46 +158,49 @@ export function BookingsView({
       >
         {message && <StatusMessage message={message} tone={messageTone} />}
         {!shown.length ? (
-          <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
-            <div className="grid size-14 place-items-center rounded-full bg-mint text-forest">
-              <CalendarDays size={34} />
-            </div>
-            <h3>
-              {tab === "upcoming"
-                ? "Sua agenda está livre por aqui."
-                : "Cada cuidado conta uma história."}
-            </h3>
-            <p>
-              {professional
-                ? "Seus atendimentos aparecerão aqui quando um cliente agendar."
+          <EmptyState
+            icon={CalendarDays}
+            title={
+              tab === "upcoming"
+                ? "Nenhum atendimento agendado"
+                : "Seu histórico começa aqui"
+            }
+            description={
+              professional
+                ? "Os pedidos dos clientes aparecerão aqui. Mantenha seus serviços e horários disponíveis para receber agendamentos."
                 : tab === "upcoming"
-                  ? "Encontre alguém para cuidar da sua casa e reserve o melhor horário."
-                  : "Seus atendimentos concluídos e cancelados aparecerão aqui."}
-            </p>
+                  ? "Encontre um profissional e escolha o melhor horário para cuidar da sua casa."
+                  : "Seus atendimentos concluídos e cancelados aparecerão aqui."
+            }
+          >
             {!professional && (
               <button
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                className="ui-button ui-button-primary"
                 onClick={onExplore}
               >
                 Encontrar um profissional <ArrowRight size={17} />
               </button>
             )}
-          </div>
+          </EmptyState>
         ) : (
           <div className="grid gap-4">
             {shown.map((booking) => (
               <article
-                className="grid gap-4 rounded-xl border border-line bg-paper p-5 shadow-soft md:grid-cols-[64px_1fr_auto]"
+                className="grid min-w-0 gap-4 rounded-[20px] border border-line bg-paper p-5 shadow-soft sm:p-6 md:grid-cols-[64px_1fr] xl:grid-cols-[64px_1fr_auto]"
                 key={booking.id}
               >
-                <div className="grid size-16 place-content-center rounded-xl bg-mint text-center text-forest">
-                  <strong>
+                <time
+                  dateTime={booking.start}
+                  aria-label={formatDay(booking.start)}
+                  className="grid size-16 place-content-center rounded-2xl bg-mint text-center text-forest"
+                >
+                  <strong className="font-display text-2xl font-extrabold leading-tight">
                     {new Date(booking.start).toLocaleDateString("pt-BR", {
                       day: "2-digit",
                       timeZone: "America/Sao_Paulo",
                     })}
                   </strong>
-                  <span>
+                  <span className="text-xs font-bold">
                     {new Date(booking.start)
                       .toLocaleDateString("pt-BR", {
                         month: "short",
@@ -202,18 +208,24 @@ export function BookingsView({
                       })
                       .replace(".", "")}
                   </span>
-                </div>
+                </time>
                 <div className="min-w-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3>{booking.serviceTitle}</h3>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h3 className="font-display text-lg font-extrabold leading-snug text-forest sm:text-xl">
+                      {booking.serviceTitle}
+                    </h3>
                     <span
                       className={`rounded-full px-2 py-1 text-xs font-bold ${booking.status === "pending" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "confirmed" ? "bg-[#e6f0e9] text-[#3e6559]" : booking.status === "in_progress" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "completed" ? "bg-[#e7effa] text-[#315987]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
                     >
                       {statusLabels[booking.status]}
                     </span>
                   </div>
-                  <p>{booking.professionalName}</p>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
+                  <p className="mt-1 text-sm text-copy">
+                    {professional
+                      ? booking.customerName || "Cliente"
+                      : booking.professionalName}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-copy">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock3 size={15} />
                       {formatTime(booking.start)} – {formatTime(booking.end)}
@@ -222,11 +234,22 @@ export function BookingsView({
                       <MapPin size={15} />
                       {booking.neighborhood}
                     </span>
-                    <strong>{money(booking.price)}</strong>
+                    <strong className="font-display text-lg font-extrabold text-forest">
+                      {money(booking.price)}
+                    </strong>
                   </div>
-                  <details>
-                    <summary>Detalhes do atendimento</summary>
-                    <p>{booking.address}</p>
+                  <details className="group mt-3 border-t border-line text-sm text-copy">
+                    <summary className="flex min-h-11 items-center rounded-lg py-2 font-bold text-forest">
+                      Detalhes do atendimento
+                      <ChevronDown
+                        size={16}
+                        aria-hidden="true"
+                        className="ml-auto group-open:rotate-180"
+                      />
+                    </summary>
+                    <p className="wrap-break-word pb-2 leading-relaxed">
+                      {booking.address}
+                    </p>
                     {professional &&
                       booking.locationLatitude !== undefined &&
                       booking.locationLongitude !== undefined && (
@@ -258,19 +281,19 @@ export function BookingsView({
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-2 md:flex-col">
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 md:col-start-2 xl:col-start-auto xl:flex-col xl:items-stretch xl:border-t-0 xl:pt-0">
                   {["pending", "confirmed"].includes(booking.status) &&
                     !professional && (
                       <>
                         <button
-                          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                          className="ui-button ui-button-secondary min-h-11 px-3 py-2"
                           disabled={pending}
                           onClick={() => onReschedule?.(booking)}
                         >
                           Reagendar
                         </button>
                         <button
-                          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
+                          className="ui-text-button text-action"
                           disabled={pending}
                           onClick={() => {
                             setTarget(booking);
@@ -284,7 +307,7 @@ export function BookingsView({
                     )}
                   {professional && booking.status === "pending" && (
                     <button
-                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-coral px-3 py-1.5 text-sm font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
+                      className="ui-button ui-button-primary min-h-11 px-3 py-2"
                       disabled={pending}
                       onClick={() => {
                         startTransition(async () => {
@@ -309,7 +332,7 @@ export function BookingsView({
                   )}
                   {professional && booking.status === "confirmed" && (
                     <button
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark min-h-9 px-3 py-1.5 text-sm"
+                      className="ui-button ui-button-primary min-h-11 px-3 py-2"
                       disabled={pending}
                       onClick={() => change(booking, "in_progress")}
                     >
@@ -318,7 +341,7 @@ export function BookingsView({
                   )}
                   {professional && booking.status === "in_progress" && (
                     <button
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark min-h-9 px-3 py-1.5 text-sm"
+                      className="ui-button ui-button-primary min-h-11 px-3 py-2"
                       disabled={pending}
                       onClick={() => change(booking, "completed")}
                     >
@@ -329,7 +352,7 @@ export function BookingsView({
                     booking.status === "completed" &&
                     !booking.rating && (
                       <button
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint min-h-9 px-3 py-1.5 text-sm"
+                        className="ui-button ui-button-secondary min-h-11 px-3 py-2"
                         onClick={() => {
                           setTarget(booking);
                           setIntent("review");
@@ -354,7 +377,10 @@ export function BookingsView({
           }
           onClose={() => setTarget(null)}
         >
-          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
+          <div className="grid gap-5 p-5 sm:p-6">
+            {message && messageTone === "error" && (
+              <StatusMessage message={message} tone="error" />
+            )}
             <p>
               {target.professionalName} · {formatDay(target.start)}, às{" "}
               {formatTime(target.start)}
@@ -366,14 +392,14 @@ export function BookingsView({
                   um novo agendamento quando quiser.
                 </p>
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral-dark text-white hover:bg-[#b64d34]"
+                  className="ui-button ui-button-danger"
                   disabled={pending}
                   onClick={() => change(target, "cancelled")}
                 >
                   {pending ? "Cancelando…" : "Sim, cancelar agendamento"}
                 </button>
                 <button
-                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                  className="ui-button ui-button-secondary"
                   onClick={() => setTarget(null)}
                 >
                   Manter agendamento
@@ -414,12 +440,13 @@ export function BookingsView({
                 }}
               >
                 <div
-                  className="flex gap-1"
+                  className="flex flex-wrap gap-1 text-[#8a6510]"
                   role="group"
                   aria-label="Nota do atendimento"
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
+                      className="grid size-12 place-items-center rounded-xl hover:bg-[#fff4d6]"
                       type="button"
                       key={n}
                       aria-label={`${n} ${n === 1 ? "estrela" : "estrelas"}`}
@@ -433,11 +460,11 @@ export function BookingsView({
                     </button>
                   ))}
                 </div>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                <label className="ui-label">
                   Conte sua experiência{" "}
                   <span className="text-muted">(opcional)</span>
                   <textarea
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    className="ui-field"
                     name="review"
                     maxLength={1000}
                     rows={3}
@@ -445,7 +472,7 @@ export function BookingsView({
                   />
                 </label>
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                  className="ui-button ui-button-primary"
                   disabled={pending}
                 >
                   Enviar avaliação <Check size={18} />

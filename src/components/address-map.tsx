@@ -379,7 +379,7 @@ export function AddressMap({
 
   return (
     <div className="grid gap-4">
-      <div className="rounded-xl bg-cream p-3 text-sm text-forest">
+      <div className="rounded-2xl border border-line bg-cream p-4 text-sm leading-relaxed text-forest">
         <strong>1. Posicione o pin na sua residência</strong>
         <p className="mt-1 font-normal text-muted">
           O mapa abre em Brasília, DF. Arraste-o ou toque no local exato para
@@ -387,7 +387,7 @@ export function AddressMap({
         </p>
       </div>
 
-      <div className="relative h-80 overflow-hidden rounded-xl border border-line bg-[#f2f3f0] shadow-soft">
+      <div className="relative h-64 overflow-hidden rounded-2xl border border-line bg-[#f2f3f0] sm:h-80">
         <div
           aria-label="Mapa de Brasília, Distrito Federal. Use os controles do mapa para preencher os campos de endereço."
           className="h-full w-full"
@@ -414,7 +414,7 @@ export function AddressMap({
               />
             </div>
             <button
-              className="absolute right-3 top-3 z-10 inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-bold text-forest shadow-soft transition hover:bg-mint disabled:cursor-wait disabled:opacity-70"
+              className="ui-button ui-button-secondary absolute right-3 top-3 z-10 min-h-11 px-3 py-2 shadow-soft"
               type="button"
               disabled={locationState === "locating"}
               onClick={() => locateRef.current()}
@@ -448,10 +448,10 @@ export function AddressMap({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm font-bold text-forest sm:col-span-2">
+        <label className="ui-label sm:col-span-2">
           Endereço
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("address", event.target.value)
             }
@@ -459,10 +459,10 @@ export function AddressMap({
             value={addressFields.address}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Logradouro
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("street", event.target.value)
             }
@@ -470,10 +470,10 @@ export function AddressMap({
             value={addressFields.street}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Número
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("number", event.target.value)
             }
@@ -481,10 +481,10 @@ export function AddressMap({
             value={addressFields.number}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Bairro
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("district", event.target.value)
             }
@@ -492,10 +492,10 @@ export function AddressMap({
             value={addressFields.district}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Cidade/UF
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("cityState", event.target.value)
             }
@@ -503,10 +503,10 @@ export function AddressMap({
             value={addressFields.cityState}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           CEP
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("postalCode", event.target.value)
             }
@@ -514,10 +514,10 @@ export function AddressMap({
             value={addressFields.postalCode}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Região Administrativa
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 font-normal text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             onChange={(event) =>
               updateAddressField("region", event.target.value)
             }

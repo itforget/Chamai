@@ -22,7 +22,7 @@ export function ServiceSelect({
   return (
     <select
       {...props}
-      className={`min-h-11 w-full appearance-none rounded-lg border border-line bg-paper px-3 py-2.5 pr-10 text-ink outline-none transition hover:border-forest-3 focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 disabled:cursor-not-allowed disabled:bg-cream-2 disabled:text-muted ${className}`}
+      className={`ui-field pr-10 hover:border-forest-3 ${className}`}
       value={value}
       onChange={(event) =>
         onValueChange(event.target.value as ServiceType | "all")

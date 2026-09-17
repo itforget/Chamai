@@ -51,6 +51,28 @@ import { BookingsView } from "./bookings-view";
 import { ServiceSelect } from "./service-select";
 import { StatusMessage, type StatusTone } from "./status-message";
 import { createClient } from "@/lib/supabase/client";
+import { EmptyState } from "./empty-state";
+import { Dialog } from "./dialog";
+
+const professionalTabs = [
+  { id: "overview", label: "Visão geral", icon: BarChart3 },
+  { id: "services", label: "Meus serviços", icon: Plus },
+  { id: "bookings", label: "Agendamentos", icon: CalendarDays },
+  { id: "availability", label: "Disponibilidade", icon: Clock3 },
+] as const;
+
+const weekDays = [
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
+];
+const weekOrder = [1, 2, 3, 4, 5, 6, 0];
+
+type ProfessionalTab = (typeof professionalTabs)[number]["id"];
 
 type ProfessionalViewProps = {
   services: Professional[];
@@ -178,7 +200,7 @@ function ServiceEditor({
 
   return (
     <form
-      className="rounded-xl border border-line bg-cream p-5 grid gap-4.5"
+      className="grid gap-5 p-5 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         onSave(
@@ -187,21 +209,11 @@ function ServiceEditor({
         );
       }}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div>
-          <h3>{service ? "Editar serviço" : "Novo serviço"}</h3>
-          <p>Defina uma oferta clara para o cliente encontrar e agendar.</p>
-        </div>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
-          onClick={onCancel}
-        >
-          Cancelar
-        </button>
-      </div>
+      <p className="text-sm leading-relaxed text-copy">
+        Defina o que está incluso, o preço e a área de atendimento.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Tipo de serviço
           <ServiceSelect
             name="serviceType"
@@ -213,10 +225,10 @@ function ServiceEditor({
             }}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Nome que o cliente verá
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             name="title"
             required
             minLength={5}
@@ -226,10 +238,10 @@ function ServiceEditor({
           />
         </label>
       </div>
-      <label className="grid gap-1.5 text-sm font-bold text-forest">
+      <label className="ui-label">
         Descrição do serviço
         <textarea
-          className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+          className="ui-field"
           name="bio"
           required
           minLength={20}
@@ -240,10 +252,10 @@ function ServiceEditor({
         />
       </label>
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Valor do serviço (R$)
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             type="number"
             name="price"
             required
@@ -253,18 +265,20 @@ function ServiceEditor({
             defaultValue={service ? service.price / 100 : ""}
           />
         </label>
-        <fieldset className="grid gap-1.5 text-sm font-bold text-forest">
+        <fieldset className="ui-label">
           <legend>Duração estimada</legend>
           <div className="flex gap-2">
             <button
-              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "day" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+              className="ui-choice"
+              aria-pressed={durationMode === "day"}
               type="button"
               onClick={() => setDurationMode("day")}
             >
               Por dia
             </button>
             <button
-              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold transition ${durationMode === "hours" ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+              className="ui-choice"
+              aria-pressed={durationMode === "hours"}
               type="button"
               onClick={() => setDurationMode("hours")}
             >
@@ -279,7 +293,7 @@ function ServiceEditor({
             <label className="grid gap-1 text-sm font-normal text-muted">
               Quantas horas?
               <input
-                className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                className="ui-field"
                 type="number"
                 min="0.5"
                 max="8"
@@ -326,11 +340,11 @@ function ServiceEditor({
         <div className="grid max-h-52 gap-2 overflow-auto sm:grid-cols-2">
           {neighborhoods.map((neighborhood) => (
             <label
-              className="flex items-center gap-2 text-sm font-bold text-forest"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-cream px-3 py-2 text-sm font-bold text-forest"
               key={neighborhood}
             >
               <input
-                className="size-4 accent-coral"
+                className="size-5 shrink-0 accent-forest"
                 name="neighborhoods"
                 type="checkbox"
                 value={neighborhood}
@@ -361,7 +375,7 @@ function ServiceEditor({
             {galleryCount}/6 fotos
           </span>
         </div>
-        <label className="inline-flex w-fit min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
+        <label className="ui-button ui-button-secondary w-fit cursor-pointer focus-within:ring-2 focus-within:ring-forest-3">
           <ImagePlus size={17} />
           Adicionar fotos
           <input
@@ -394,7 +408,7 @@ function ServiceEditor({
                   className="object-cover"
                 />
                 <button
-                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="absolute right-2 top-2 grid size-11 place-items-center rounded-xl bg-paper/95 text-action shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                   type="button"
                   aria-label="Remover foto do serviço"
                   disabled={pending}
@@ -421,7 +435,7 @@ function ServiceEditor({
                   Nova
                 </span>
                 <button
-                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-paper/95 text-coral-dark shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="absolute right-2 top-2 grid size-11 place-items-center rounded-xl bg-paper/95 text-action shadow-soft transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                   type="button"
                   aria-label={`Remover prévia de ${image.file.name}`}
                   disabled={pending}
@@ -439,16 +453,21 @@ function ServiceEditor({
           </p>
         )}
       </section>
-      <button
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-        disabled={pending}
-      >
+      <button className="ui-button ui-button-primary" disabled={pending}>
         <Check size={18} />
         {pending
           ? "Salvando…"
           : service
             ? "Salvar alterações"
             : "Adicionar serviço"}
+      </button>
+      <button
+        type="button"
+        className="ui-button ui-button-secondary"
+        disabled={pending}
+        onClick={onCancel}
+      >
+        Cancelar
       </button>
     </form>
   );
@@ -465,6 +484,8 @@ export function ProfessionalView({
   onAuth,
   onRefresh,
 }: ProfessionalViewProps) {
+  const [activeTab, setActiveTab] = useState<ProfessionalTab>("overview");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
@@ -473,10 +494,9 @@ export function ProfessionalView({
     null,
   );
   const [addingService, setAddingService] = useState(false);
-  const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const professionalId = viewer?.professionalId;
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft[]>(() =>
-    days.map((_, weekday) => {
+    weekDays.map((_, weekday) => {
       const schedule = schedules.find(
         (item) =>
           item.professionalId === professionalId && item.weekday === weekday,
@@ -496,11 +516,38 @@ export function ProfessionalView({
       interval.end === atMinute(day, 1440).toISOString(),
   );
   const metrics = professionalMetrics(bookings);
+  const activeServicesCount = services.filter(
+    (service) => service.status === "active",
+  ).length;
   const regions = [
     ...new Set(services.flatMap((service) => service.neighborhoods)),
   ];
   const professionalName = services[0]?.name || viewer?.name || "";
   const avatarUrl = services[0]?.avatarUrl;
+  const workingDaysCount = scheduleDraft.filter((item) => item.enabled).length;
+
+  function moveTab(event: React.KeyboardEvent<HTMLButtonElement>) {
+    const index = professionalTabs.findIndex((tab) => tab.id === activeTab);
+    const nextIndex =
+      event.key === "ArrowRight"
+        ? (index + 1) % professionalTabs.length
+        : event.key === "ArrowLeft"
+          ? (index - 1 + professionalTabs.length) % professionalTabs.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? professionalTabs.length - 1
+              : -1;
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    setActiveTab(professionalTabs[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
+  function closeServiceEditor() {
+    setAddingService(false);
+    setEditingService(null);
+  }
 
   function setFeedback(nextMessage: string, tone: StatusTone) {
     setMessage(nextMessage);
@@ -614,37 +661,28 @@ export function ProfessionalView({
 
   if (!viewer)
     return (
-      <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
-        <CalendarDays size={36} />
-        <h3>Organize sua agenda e seus serviços.</h3>
-        <p>Entre na sua conta para acessar ou criar o painel profissional.</p>
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-          onClick={onAuth}
-        >
+      <EmptyState
+        icon={CalendarDays}
+        title="Sua agenda de trabalho, em um só lugar"
+        description="Entre na sua conta para acompanhar pedidos, organizar seus horários e divulgar seus serviços."
+      >
+        <button className="ui-button ui-button-primary" onClick={onAuth}>
           Entrar na minha conta
         </button>
-      </div>
+      </EmptyState>
     );
 
   if (!professionalId)
     return (
-      <div className="grid justify-items-center gap-4 rounded-2xl border border-line bg-paper p-8 text-center shadow-card">
-        <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-          COMECE SEU PERFIL
-        </span>
-        <h2>Transforme sua conta em profissional</h2>
-        <p className="max-w-xl text-muted">
-          Complete seus dados pessoais. Depois, cadastre serviços, preços,
-          horários e as regiões atendidas por cada serviço.
-        </p>
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-          onClick={onAuth}
-        >
+      <EmptyState
+        icon={Plus}
+        title="Comece seu perfil profissional"
+        description="Complete seus dados pessoais. Depois, cadastre seus serviços, preços, horários e regiões atendidas."
+      >
+        <button className="ui-button ui-button-primary" onClick={onAuth}>
           Completar cadastro <Plus size={18} />
         </button>
-      </div>
+      </EmptyState>
     );
 
   const subscription = viewer.subscription;
@@ -729,343 +767,288 @@ export function ProfessionalView({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-      <aside className="h-fit rounded-2xl border border-line bg-paper p-5 shadow-soft grid gap-4.5">
-        <div className="flex items-center gap-3">
-          <div className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-mint font-display font-extrabold text-forest">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={`Foto de ${professionalName}`}
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
-            ) : (
-              professionalName
-                .split(" ")
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")
-            )}
-          </div>
-          <div>
-            <h3>{professionalName}</h3>
-            <p>Conta profissional</p>
-          </div>
-        </div>
-        <div className="grid gap-1.5 rounded-lg bg-cream p-3 text-sm">
-          <strong>
-            {services.filter((service) => service.status === "active").length}{" "}
-            serviços ativos
-          </strong>
-          <span>{regions.length} Regiões Administrativas atendidas</span>
-        </div>
-        <section
-          aria-labelledby="subscription-title"
-          className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-[#b9d5c7] bg-[#f1f8f3]" : "border-[#f1c4b5] bg-[#fff5f1]"}`}
-        >
-          <div className="flex items-start gap-2.5">
-            <span
-              className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-[#fce2da] text-coral-dark"}`}
-            >
-              <CreditCard size={18} />
-            </span>
+    <div className="grid min-w-0 gap-6">
+      <div
+        role="tablist"
+        aria-label="Seções do painel profissional"
+        className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-cream-2 p-1 sm:flex sm:flex-wrap sm:w-fit"
+      >
+        {professionalTabs.map((tab, index) => (
+          <button
+            key={tab.id}
+            type="button"
+            id={`professional-tab-${tab.id}`}
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`professional-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={moveTab}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors sm:px-4 ${activeTab === tab.id ? "bg-paper text-forest shadow-soft" : "text-copy hover:bg-paper/60"}`}
+          >
+            <tab.icon size={17} aria-hidden="true" className="shrink-0" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {message && <StatusMessage message={message} tone={messageTone} />}
+      <div
+        id="professional-panel-overview"
+        role="tabpanel"
+        aria-labelledby="professional-tab-overview"
+        tabIndex={0}
+        hidden={activeTab !== "overview"}
+        className={
+          activeTab === "overview"
+            ? "grid min-w-0 gap-6 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3 lg:grid-cols-[320px_minmax(0,1fr)]"
+            : "hidden"
+        }
+      >
+        <aside className="ui-panel order-2 grid min-w-0 gap-6 self-start lg:order-1 lg:p-5">
+          <div className="flex items-center gap-3">
+            <div className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-mint font-display text-lg font-extrabold text-forest">
+              {avatarUrl ? (
+                <Image
+                  src={avatarUrl}
+                  alt={`Foto de ${professionalName}`}
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
+              ) : (
+                professionalName
+                  .split(" ")
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+              )}
+            </div>
             <div className="min-w-0">
+              <h3 className="font-display text-lg font-extrabold leading-snug text-forest">
+                {professionalName}
+              </h3>
+              <p className="mt-1 text-sm text-copy">Seu perfil profissional</p>
+            </div>
+          </div>
+          <div className="grid gap-2 rounded-xl border border-line bg-cream p-4 text-sm text-copy">
+            <strong>
+              {activeServicesCount}{" "}
+              {activeServicesCount === 1 ? "serviço ativo" : "serviços ativos"}
+            </strong>
+            <span>{regions.length} Regiões Administrativas atendidas</span>
+          </div>
+          <section
+            aria-labelledby="subscription-title"
+            className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-[#b9d5c7] bg-[#f1f8f3]" : "border-[#f1c4b5] bg-[#fff5f1]"}`}
+          >
+            <div className="flex items-start gap-2.5">
               <span
-                id="subscription-title"
-                className="block text-xs font-extrabold tracking-[.12em] text-muted"
+                className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-[#fce2da] text-coral-dark"}`}
               >
-                PLANO PROFISSIONAL
+                <CreditCard size={18} />
               </span>
-              <strong className="block text-forest">
+              <div className="min-w-0">
+                <span
+                  id="subscription-title"
+                  className="block text-sm font-bold text-copy"
+                >
+                  Plano profissional
+                </span>
+                <strong className="mt-1 block font-display text-lg font-extrabold text-forest">
+                  {planIsTrial
+                    ? "Primeiro mês gratuito"
+                    : planIsCurrent
+                      ? "Plano Pro ativo"
+                      : "Renovação necessária"}
+                </strong>
+              </div>
+            </div>
+            {subscription ? (
+              <p className="text-sm text-copy">
+                {planIsTrial
+                  ? `${daysRemaining} ${daysRemaining === 1 ? "dia gratuito restante" : "dias gratuitos restantes"}. Depois, R$ 80 por mês.`
+                  : planIsCurrent
+                    ? `Seu plano está ativo até ${formatPlanDate(planEnd)}. Valor: R$ 80 por mês.`
+                    : `O período atual terminou em ${formatPlanDate(planEnd)}. Renove o plano de R$ 80 por mês para continuar recebendo novos agendamentos.`}
+              </p>
+            ) : (
+              <p className="text-sm text-copy">
+                Seu plano profissional está sendo preparado.
+              </p>
+            )}
+            {viewer.billingEnabled && planIsCurrent && !planIsTrial && (
+              <button
+                type="button"
+                className="ui-button ui-button-secondary"
+                disabled={pending}
+                onClick={() => openBilling("/api/plano/gerenciar")}
+              >
+                Gerenciar pagamento
+              </button>
+            )}
+            {viewer.billingEnabled && !planIsCurrent && (
+              <button
+                type="button"
+                className="ui-button ui-button-primary"
+                disabled={pending}
+                onClick={() => openBilling("/api/plano/assinar")}
+              >
+                Assinar por R$ 80/mês
+              </button>
+            )}
+          </section>
+        </aside>
+        <div className="order-1 min-w-0 lg:order-2">
+          <section className="min-w-0" aria-labelledby="metrics-title">
+            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div>
+                <span className="text-sm font-bold text-copy">
+                  Últimos 30 dias
+                </span>
+                <h2
+                  id="metrics-title"
+                  className="ui-section-title mt-1 scroll-mt-28"
+                >
+                  Visão geral
+                </h2>
+              </div>
+              <span
+                className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${planIsCurrent ? "bg-mint text-forest" : "bg-[#f9e5df] text-action"}`}
+              >
+                <CreditCard size={15} aria-hidden="true" />
                 {planIsTrial
                   ? "Primeiro mês gratuito"
                   : planIsCurrent
-                    ? "Plano ativo"
+                    ? "Pro ativo"
                     : "Renovação necessária"}
-              </strong>
-            </div>
-          </div>
-          {subscription ? (
-            <p className="text-sm text-copy">
-              {planIsTrial
-                ? `${daysRemaining} ${daysRemaining === 1 ? "dia gratuito restante" : "dias gratuitos restantes"}. Depois, R$ 80 por mês.`
-                : planIsCurrent
-                  ? `Seu plano está ativo até ${formatPlanDate(planEnd)}. Valor: R$ 80 por mês.`
-                  : `O período atual terminou em ${formatPlanDate(planEnd)}. Renove o plano de R$ 80 por mês para continuar recebendo novos agendamentos.`}
-            </p>
-          ) : (
-            <p className="text-sm text-copy">
-              Seu plano profissional está sendo preparado.
-            </p>
-          )}
-          {viewer.billingEnabled && planIsCurrent && !planIsTrial && (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-forest-3 bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={pending}
-              onClick={() => openBilling("/api/plano/gerenciar")}
-            >
-              Gerenciar pagamento
-            </button>
-          )}
-          {viewer.billingEnabled && !planIsCurrent && (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-3 py-2 text-sm font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={pending}
-              onClick={() => openBilling("/api/plano/assinar")}
-            >
-              Assinar por R$ 80/mês
-            </button>
-          )}
-        </section>
-        <div>
-          <h3 className="flex items-center gap-2">
-            <Clock3 size={17} /> Sua semana de trabalho
-          </h3>
-          <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-            Defina os dias e os horários. A agenda se aplica a todos os seus
-            serviços.
-          </p>
-          <div className="mt-3 grid gap-2">
-            {scheduleDraft.map((item) => (
-              <div
-                className="grid grid-cols-[72px_1fr_1fr] items-center gap-2"
-                key={item.weekday}
-              >
-                <label className="flex items-center gap-2 text-sm font-bold text-forest">
-                  <input
-                    type="checkbox"
-                    checked={item.enabled}
-                    disabled={pending}
-                    onChange={(event) =>
-                      setScheduleDraft((current) =>
-                        current.map((row) =>
-                          row.weekday === item.weekday
-                            ? { ...row, enabled: event.target.checked }
-                            : row,
-                        ),
-                      )
-                    }
-                  />
-                  {days[item.weekday]}
-                </label>
-                <input
-                  className="min-h-9 rounded-lg border border-line bg-paper px-2 text-sm text-ink outline-none focus:border-forest-3"
-                  aria-label={`Início de ${days[item.weekday]}`}
-                  type="time"
-                  step="1800"
-                  value={item.start}
-                  disabled={!item.enabled || pending}
-                  onChange={(event) =>
-                    setScheduleDraft((current) =>
-                      current.map((row) =>
-                        row.weekday === item.weekday
-                          ? { ...row, start: event.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                />
-                <input
-                  className="min-h-9 rounded-lg border border-line bg-paper px-2 text-sm text-ink outline-none focus:border-forest-3"
-                  aria-label={`Fim de ${days[item.weekday]}`}
-                  type="time"
-                  step="1800"
-                  value={item.end}
-                  disabled={!item.enabled || pending}
-                  onChange={(event) =>
-                    setScheduleDraft((current) =>
-                      current.map((row) =>
-                        row.weekday === item.weekday
-                          ? { ...row, end: event.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                />
-              </div>
-            ))}
-            <button
-              type="button"
-              className="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg border border-forest-3 bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={pending}
-              onClick={saveSchedule}
-            >
-              Salvar horários
-            </button>
-          </div>
-        </div>
-        <div className="grid gap-4.5">
-          <h3 className="flex items-center gap-2">
-            <CalendarDays size={17} /> Bloquear um dia
-          </h3>
-          <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-            Reserve dias para folgas ou atendimentos fora do Chamaí.
-          </p>
-          <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
-            aria-label="Dia para bloquear"
-            type="date"
-            value={day}
-            min={localDate()}
-            max={addDays(localDate(), 60)}
-            onChange={(event) => setDay(event.target.value)}
-          />
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
-            disabled={pending || !day}
-            onClick={() =>
-              run(
-                () => setDayBlock(day, !blocked),
-                blocked ? "Dia liberado." : "Dia bloqueado.",
-              )
-            }
-          >
-            {blocked ? "Liberar este dia" : "Bloquear este dia"}
-            {blocked && <Check size={16} />}
-          </button>
-        </div>
-        {message && <StatusMessage message={message} tone={messageTone} />}
-      </aside>
-      <div className="min-w-0">
-        <section className="mb-8" aria-labelledby="metrics-title">
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-            <div>
-              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-                ÚLTIMOS 30 DIAS
               </span>
-              <h2 id="metrics-title">Visão geral</h2>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#3e6559]">
+            <p className="mb-4 inline-flex items-center gap-2 text-sm text-copy">
               <BarChart3 size={15} /> Atualizado pela agenda
-            </span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-              <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
-                <CircleCheckBig size={19} />
-              </span>
-              <div className="grid gap-1.5">
-                <strong className="font-display text-2xl leading-none text-forest">
-                  {metrics.attendedLast30Days}
-                </strong>
-                <span className="text-sm leading-snug text-muted">
-                  atendimentos concluídos
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
+                <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
+                  <CircleCheckBig size={19} />
                 </span>
-              </div>
-            </article>
-            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
-                <BarChart3 size={19} />
-              </span>
-              <div className="grid gap-1.5">
-                <strong className="font-display text-2xl leading-none text-forest">
-                  {metrics.completionRate === null
-                    ? "—"
-                    : `${metrics.completionRate}%`}
-                </strong>
-                <span className="text-sm leading-snug text-muted">
-                  taxa de conclusão
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {metrics.attendedLast30Days}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    atendimentos concluídos
+                  </span>
+                </div>
+              </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
+                <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
+                  <BarChart3 size={19} />
                 </span>
-              </div>
-            </article>
-            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
-                <Star size={19} />
-              </span>
-              <div className="grid gap-1.5">
-                <strong className="font-display text-2xl leading-none text-forest">
-                  {metrics.averageRating === null
-                    ? "—"
-                    : metrics.averageRating.toFixed(1)}
-                </strong>
-                <span className="text-sm leading-snug text-muted">
-                  avaliação média · {metrics.reviewsLast30Days} avaliações
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {metrics.completionRate === null
+                      ? "—"
+                      : `${metrics.completionRate}%`}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    taxa de conclusão
+                  </span>
+                </div>
+              </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
+                <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
+                  <Star size={19} />
                 </span>
-              </div>
-            </article>
-            <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
-                <Timer size={19} />
-              </span>
-              <div className="grid gap-1.5">
-                <strong className="font-display text-2xl leading-none text-forest">
-                  {durationMetric(metrics.averageDurationMinutes)}
-                </strong>
-                <span className="text-sm leading-snug text-muted">
-                  duração média agendada
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {metrics.averageRating === null
+                      ? "—"
+                      : new Intl.NumberFormat("pt-BR", {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        }).format(metrics.averageRating)}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    avaliação média · {metrics.reviewsLast30Days} avaliações
+                  </span>
+                </div>
+              </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
+                <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
+                  <Timer size={19} />
                 </span>
-              </div>
-            </article>
-          </div>
-          <div className="mt-4 flex flex-col gap-2 rounded-xl bg-cream p-4 text-sm text-muted sm:flex-row sm:gap-4">
-            <span className="inline-flex items-center gap-2">
-              <CalendarDays size={16} />
-              <strong>{metrics.upcomingNext7Days}</strong> nos próximos 7 dias
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <XCircle size={16} />
-              <strong>{metrics.cancellationsLast30Days}</strong> cancelados no
-              período
-            </span>
-          </div>
-        </section>
-        <section className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-soft grid gap-4.5">
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {durationMetric(metrics.averageDurationMinutes)}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    duração média agendada
+                  </span>
+                </div>
+              </article>
+            </div>
+            <div className="mt-4 flex flex-col gap-2 rounded-xl bg-cream p-4 text-sm text-muted sm:flex-row sm:gap-4">
+              <span className="inline-flex items-center gap-2">
+                <CalendarDays size={16} />
+                <strong>{metrics.upcomingNext7Days}</strong> nos próximos 7 dias
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <XCircle size={16} />
+                <strong>{metrics.cancellationsLast30Days}</strong> cancelados no
+                período
+              </span>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div
+        id="professional-panel-services"
+        role="tabpanel"
+        aria-labelledby="professional-tab-services"
+        tabIndex={0}
+        hidden={activeTab !== "services"}
+        className={
+          activeTab === "services"
+            ? "min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3"
+            : "hidden"
+        }
+      >
+        <section
+          id="professional-services"
+          aria-labelledby="services-title"
+          className="ui-panel grid gap-5"
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div>
-              <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-                SEUS SERVIÇOS
-              </span>
-              <h2>Catálogo de atendimentos</h2>
-              <p>
+              <h2 id="services-title" className="ui-section-title">
+                Meus serviços
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-copy">
                 Pause temporariamente, edite os detalhes ou exclua um serviço
                 sem perder o histórico dos agendamentos.
               </p>
             </div>
             <button
               type="button"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark sm:w-auto"
+              className="ui-button ui-button-primary w-full sm:w-auto"
               onClick={() => {
                 setEditingService(null);
                 setAddingService(true);
+                setMessage("");
               }}
             >
               <Plus size={17} />
               Adicionar serviço
             </button>
           </div>
-          {addingService && (
-            <ServiceEditor
-              key="new"
-              serviceGroups={serviceGroups}
-              neighborhoods={neighborhoods}
-              pending={pending}
-              onCancel={() => setAddingService(false)}
-              onSave={handleServiceSave}
-              onDeleteGalleryImage={removeServiceGalleryImage}
-            />
-          )}
-          {editingService && (
-            <ServiceEditor
-              key={editingService.id}
-              service={editingService}
-              serviceGroups={serviceGroups}
-              neighborhoods={neighborhoods}
-              pending={pending}
-              onCancel={() => setEditingService(null)}
-              onSave={handleServiceSave}
-              onDeleteGalleryImage={removeServiceGalleryImage}
-            />
-          )}
           <div className="grid gap-3">
             {services.length ? (
               services.map((service) => (
                 <article
-                  className={`flex flex-col gap-4 rounded-xl border border-line p-4 md:flex-row md:items-start md:justify-between ${service.status === "paused" ? "bg-cream-2 opacity-80" : ""}`}
+                  className={`flex min-w-0 flex-col gap-4 rounded-2xl border border-line p-4 sm:p-5 ${service.status === "paused" ? "bg-cream-2" : "bg-cream/50"}`}
                   key={service.id}
                 >
                   <div className="min-w-0">
@@ -1074,28 +1057,35 @@ export function ProfessionalView({
                     >
                       {service.status === "active" ? "Ativo" : "Pausado"}
                     </span>
-                    <h3>{service.title}</h3>
-                    <p>{service.bio}</p>
+                    <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-forest sm:text-xl">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-copy wrap-break-word">
+                      {service.bio}
+                    </p>
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
                       <span className="inline-flex items-center gap-1.5">
                         <Clock3 size={14} />
                         {service.duration} min
                       </span>
-                      <strong>{money(service.price)}</strong>
+                      <strong className="font-display text-xl font-extrabold text-forest">
+                        {money(service.price)}
+                      </strong>
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin size={14} />
                         {service.neighborhoods.length} RAs atendidas
                       </span>
                     </div>
                   </div>
-                  <div className="flex w-full flex-wrap gap-2 md:w-auto">
+                  <div className="flex w-full flex-wrap gap-2 border-t border-line pt-3">
                     <button
                       type="button"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
+                      className="ui-button ui-button-secondary"
                       disabled={pending}
                       onClick={() => {
                         setAddingService(false);
                         setEditingService(service);
+                        setMessage("");
                       }}
                     >
                       <Pencil size={16} />
@@ -1103,7 +1093,7 @@ export function ProfessionalView({
                     </button>
                     <button
                       type="button"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
+                      className="ui-button ui-button-secondary"
                       disabled={pending}
                       onClick={() =>
                         run(
@@ -1132,7 +1122,7 @@ export function ProfessionalView({
                     </button>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark text-coral-dark"
+                      className="ui-text-button text-action"
                       disabled={pending}
                       onClick={() => {
                         if (
@@ -1159,13 +1149,265 @@ export function ProfessionalView({
             )}
           </div>
         </section>
-        <BookingsView
-          bookings={bookings}
-          professional
-          onExplore={() => {}}
-          onRefresh={onRefresh}
-        />
       </div>
+      <div
+        id="professional-panel-bookings"
+        role="tabpanel"
+        aria-labelledby="professional-tab-bookings"
+        tabIndex={0}
+        hidden={activeTab !== "bookings"}
+        className={
+          activeTab === "bookings"
+            ? "min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3"
+            : "hidden"
+        }
+      >
+        <section
+          id="professional-bookings"
+          aria-labelledby="professional-bookings-title"
+          className="min-w-0"
+        >
+          <h2
+            id="professional-bookings-title"
+            className="ui-section-title mb-5"
+          >
+            Meus agendamentos
+          </h2>
+          <BookingsView
+            bookings={bookings}
+            professional
+            onExplore={() => {}}
+            onRefresh={onRefresh}
+          />
+        </section>{" "}
+      </div>
+      <div
+        id="professional-panel-availability"
+        role="tabpanel"
+        aria-labelledby="professional-tab-availability"
+        tabIndex={0}
+        hidden={activeTab !== "availability"}
+        className={
+          activeTab === "availability"
+            ? "min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3"
+            : "hidden"
+        }
+      >
+        <section
+          className="ui-panel grid gap-5"
+          aria-labelledby="availability-title"
+        >
+          <div>
+            <h2 id="availability-title" className="ui-section-title">
+              Disponibilidade
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-copy">
+              Organize sua semana de trabalho e reserve dias para folgas ou
+              compromissos.
+            </p>
+          </div>
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-8">
+            <div className="grid min-w-0 gap-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg font-extrabold text-forest">
+                    Sua semana de trabalho
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
+                    Ative os dias em que atende e ajuste os horários. Vale para
+                    todos os seus serviços.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold text-forest">
+                  <CalendarDays size={14} aria-hidden="true" />
+                  {workingDaysCount}{" "}
+                  {workingDaysCount === 1 ? "dia ativo" : "dias ativos"}
+                </span>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-line">
+                {weekOrder.map((weekday) => {
+                  const item = scheduleDraft[weekday];
+                  return (
+                    <div
+                      className={`grid min-w-0 items-center gap-x-5 gap-y-3 border-b border-line px-4 py-4 last:border-b-0 sm:px-5 md:grid-cols-[minmax(0,1fr)_300px] ${item.enabled ? "bg-paper" : "bg-cream/70"}`}
+                      key={item.weekday}
+                    >
+                      <label
+                        className={`group flex min-h-11 items-center gap-3 ${pending ? "cursor-not-allowed" : "cursor-pointer"}`}
+                      >
+                        <input
+                          className="peer sr-only"
+                          type="checkbox"
+                          role="switch"
+                          aria-label={`Atendimento: ${weekDays[item.weekday]}`}
+                          checked={item.enabled}
+                          disabled={pending}
+                          onChange={(event) =>
+                            setScheduleDraft((current) =>
+                              current.map((row) =>
+                                row.weekday === item.weekday
+                                  ? { ...row, enabled: event.target.checked }
+                                  : row,
+                              ),
+                            )
+                          }
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="flex h-6 w-11 shrink-0 items-center rounded-full bg-muted/30 p-0.5 transition-colors peer-checked:bg-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-forest-3 peer-disabled:opacity-50 motion-reduce:transition-none"
+                        >
+                          <span
+                            className={`size-5 rounded-full bg-paper shadow-sm transition-transform motion-reduce:transition-none ${item.enabled ? "translate-x-5" : "translate-x-0"}`}
+                          />
+                        </span>
+                        <span className="grid min-w-0 gap-1">
+                          <span className="text-sm font-bold text-forest">
+                            {weekDays[item.weekday]}
+                          </span>
+                          <span
+                            className={`text-xs ${item.enabled ? "text-forest-3" : "text-muted"}`}
+                          >
+                            {item.enabled
+                              ? "Atendimento ativo"
+                              : "Dia de folga"}
+                          </span>
+                        </span>
+                      </label>
+                      {item.enabled ? (
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,128px),1fr))] gap-3">
+                          <label className="grid min-w-0 gap-1.5">
+                            <span className="text-xs font-medium text-muted">
+                              Início
+                            </span>
+                            <input
+                              className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
+                              aria-label={`Início: ${weekDays[item.weekday]}`}
+                              type="time"
+                              step="1800"
+                              value={item.start}
+                              disabled={pending}
+                              onChange={(event) =>
+                                setScheduleDraft((current) =>
+                                  current.map((row) =>
+                                    row.weekday === item.weekday
+                                      ? { ...row, start: event.target.value }
+                                      : row,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                          <label className="grid min-w-0 gap-1.5">
+                            <span className="text-xs font-medium text-muted">
+                              Fim
+                            </span>
+                            <input
+                              className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
+                              aria-label={`Fim: ${weekDays[item.weekday]}`}
+                              type="time"
+                              step="1800"
+                              value={item.end}
+                              disabled={pending}
+                              onChange={(event) =>
+                                setScheduleDraft((current) =>
+                                  current.map((row) =>
+                                    row.weekday === item.weekday
+                                      ? { ...row, end: event.target.value }
+                                      : row,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                        </div>
+                      ) : (
+                        <span className="hidden text-right text-sm text-muted md:block">
+                          Sem atendimento
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                <p className="max-w-xs text-xs leading-relaxed text-muted">
+                  Os horários só serão atualizados após salvar.
+                </p>
+                <button
+                  type="button"
+                  className="ui-button ui-button-primary shrink-0"
+                  disabled={pending}
+                  onClick={saveSchedule}
+                >
+                  <Check size={17} aria-hidden="true" />
+                  {pending ? "Salvando…" : "Salvar horários"}
+                </button>
+              </div>
+            </div>
+            <div className="grid min-w-0 content-start gap-3 rounded-2xl border border-line bg-cream p-4 sm:p-5">
+              <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-forest">
+                <CalendarDays size={17} /> Bloquear um dia
+              </h3>
+              <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
+                Reserve dias para folgas ou atendimentos fora do Chamaí.
+              </p>
+              <input
+                className="ui-field"
+                aria-label="Dia para bloquear"
+                type="date"
+                value={day}
+                min={localDate()}
+                max={addDays(localDate(), 60)}
+                onChange={(event) => setDay(event.target.value)}
+              />
+              <button
+                type="button"
+                className="ui-button ui-button-secondary"
+                disabled={pending || !day}
+                onClick={() =>
+                  run(
+                    () => setDayBlock(day, !blocked),
+                    blocked ? "Dia liberado." : "Dia bloqueado.",
+                  )
+                }
+              >
+                {blocked ? "Liberar este dia" : "Bloquear este dia"}
+                {blocked && <Check size={16} />}
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      {(addingService || editingService) && (
+        <Dialog
+          title={editingService ? "Editar serviço" : "Adicionar serviço"}
+          onClose={closeServiceEditor}
+          wide
+          closeDisabled={pending}
+        >
+          {message && (
+            <div className="px-5 pt-5 sm:px-6">
+              <StatusMessage message={message} tone={messageTone} />
+            </div>
+          )}
+          <ServiceEditor
+            key={editingService?.id || "new"}
+            service={
+              editingService
+                ? services.find(
+                    (service) => service.id === editingService.id,
+                  ) || editingService
+                : undefined
+            }
+            serviceGroups={serviceGroups}
+            neighborhoods={neighborhoods}
+            pending={pending}
+            onCancel={closeServiceEditor}
+            onSave={handleServiceSave}
+            onDeleteGalleryImage={removeServiceGalleryImage}
+          />
+        </Dialog>
+      )}
     </div>
   );
 }

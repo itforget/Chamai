@@ -20,12 +20,12 @@ export function StatusMessage({
 
   return (
     <p
-      className={`flex items-start gap-2.5 rounded-lg p-3 text-sm ${toneClass[tone]}`}
+      className={`flex items-start gap-3 rounded-xl border border-current/15 p-4 text-sm leading-relaxed ${toneClass[tone]}`}
       role={tone === "error" ? "alert" : "status"}
-      aria-live="polite"
+      aria-live={tone === "error" ? "assertive" : "polite"}
     >
       <Icon className="mt-px shrink-0" size={18} aria-hidden="true" />
-      {message}
+      <span className="min-w-0 wrap-break-word">{message}</span>
     </p>
   );
 }

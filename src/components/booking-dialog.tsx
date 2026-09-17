@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useCallback, useState, useTransition } from "react";
 import {
   ArrowLeft,
@@ -35,6 +36,7 @@ import type {
 } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { AddressMap, type AddressSelection } from "./address-map";
+import { StatusMessage } from "./status-message";
 
 export function BookingDialog({
   professional: pro,
@@ -177,11 +179,11 @@ export function BookingDialog({
       wide
     >
       {confirmed ? (
-        <div className="grid gap-4.5 p-5 md:p-6 justify-items-center text-center">
+        <div className="grid justify-items-center gap-5 p-5 text-center sm:p-6">
           <div className="grid size-17 place-items-center rounded-full bg-mint text-forest">
             <Check size={32} />
           </div>
-          <h3>
+          <h3 className="font-display text-xl font-extrabold leading-snug text-forest">
             {rescheduleBookingId
               ? "Aguardando a confirmação do novo horário."
               : "Aguardando a confirmação."}
@@ -200,46 +202,78 @@ export function BookingDialog({
               {selectedNeighborhood}, Brasília–DF
             </span>
           </div>
-          <p className="text-muted">
+          <p className="max-w-lg text-base leading-relaxed text-copy">
             O horário fica reservado por até 30 minutos. Você receberá um e-mail
             quando o profissional confirmar.
           </p>
-          {error && (
-            <p
-              className="rounded-lg bg-[#fff4d6] p-3 text-sm text-[#8a6510]"
-              role="status"
-            >
-              {error}
-            </p>
-          )}
-          <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-            onClick={onBooked}
-          >
+          {error && <StatusMessage message={error} tone="info" />}
+          <button className="ui-button ui-button-primary" onClick={onBooked}>
             Ver meus agendamentos <ArrowRight size={18} />
           </button>
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-3 border-b border-line px-5 py-4 md:px-6">
-            <div className="grid size-12 shrink-0 place-items-center rounded-full bg-mint font-display font-extrabold text-forest">
-              {pro.initials}
+          <ol
+            aria-label="Etapas do agendamento"
+            className="grid grid-cols-2 gap-3 border-b border-line bg-cream px-5 py-4 text-sm sm:px-6"
+          >
+            {["Dia e horário", "Endereço e confirmação"].map((label, index) => (
+              <li
+                key={label}
+                aria-current={step === index + 1 ? "step" : undefined}
+                className={`flex items-center gap-2 ${step === index + 1 ? "font-bold text-forest" : "text-copy"}`}
+              >
+                <span
+                  className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${step >= index + 1 ? "bg-forest text-white" : "bg-cream-2 text-copy"}`}
+                >
+                  {index + 1}
+                </span>
+                <span>
+                  {isDailyService && index === 0 ? "Escolha do dia" : label}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="flex items-start gap-3 border-b border-line px-5 py-5 sm:px-6">
+            <div className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-mint font-display text-lg font-extrabold text-forest">
+              {pro.avatarUrl ? (
+                <Image
+                  src={pro.avatarUrl}
+                  alt={`Foto de ${pro.name}`}
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
+              ) : (
+                pro.initials
+              )}
             </div>
-            <div>
-              <h3>{pro.name}</h3>
-              <p>{pro.title}</p>
-              <span className="inline-flex items-center gap-1 text-[#b68117]">
-                <Star size={13} fill="currentColor" />
+            <div className="min-w-0">
+              <h3 className="font-display text-lg font-extrabold leading-snug text-forest">
+                {pro.name}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-copy">
+                {pro.title}
+              </p>
+              <span className="mt-2 inline-flex items-center gap-1 text-sm text-copy">
+                <Star
+                  size={14}
+                  className="text-[#8a6510]"
+                  fill={pro.reviewCount ? "currentColor" : "none"}
+                  aria-hidden="true"
+                />
                 {pro.reviewCount
-                  ? `${pro.rating.toFixed(1)} · ${pro.reviewCount} avaliações`
+                  ? `${new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(pro.rating)} · ${pro.reviewCount} ${pro.reviewCount === 1 ? "avaliação" : "avaliações"}`
                   : "Novo no Chamaí"}
               </span>
             </div>
           </div>
-          <div className="grid gap-4.5 p-5 md:p-6 grid gap-4.5">
+          <div className="grid gap-5 p-5 sm:p-6">
             {step === 1 ? (
               <>
-                <p className="text-muted">{pro.bio}</p>
+                <p className="text-base leading-relaxed text-copy wrap-break-word">
+                  {pro.bio}
+                </p>
                 <div className="flex flex-wrap items-center gap-3 rounded-xl bg-cream p-4 text-sm">
                   <span className="inline-flex items-center gap-2">
                     <Clock3 size={17} />
@@ -251,12 +285,14 @@ export function BookingDialog({
                     <MapPin size={17} />
                     {neighborhood === "all" ? "RA a confirmar" : neighborhood}
                   </span>
-                  <strong>{money(pro.price)}</strong>
+                  <strong className="ml-auto font-display text-2xl font-extrabold text-forest">
+                    {money(pro.price)}
+                  </strong>
                 </div>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                <label className="ui-label">
                   Escolha o dia
                   <input
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    className="ui-field"
                     type="date"
                     value={day}
                     min={localDate()}
@@ -277,11 +313,11 @@ export function BookingDialog({
                     <p className="mb-2 text-sm font-bold">
                       Horários disponíveis
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2 ">
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
                       {slots.map((s) => (
                         <button
                           key={s}
-                          className={`rounded-lg border border-line bg-paper px-3 py-2 text-sm font-bold text-forest transition hover:border-forest-3 hover:bg-mint ${slot === s ? "border-coral bg-[#fff6f2] ring-2 ring-coral/20" : ""}`}
+                          className="ui-choice"
                           aria-pressed={slot === s}
                           onClick={() => {
                             setSelectedSlot(s);
@@ -301,20 +337,18 @@ export function BookingDialog({
                       : "Sem horários neste dia. Experimente outra data."}
                   </p>
                 )}
-                <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-                  <ShieldCheck size={14} /> O horário fica reservado e aguarda a
-                  confirmação do profissional por até 30 minutos.
+                <p className="flex items-start gap-2 text-sm leading-relaxed text-copy">
+                  <ShieldCheck
+                    className="mt-0.5 shrink-0"
+                    size={16}
+                    aria-hidden="true"
+                  />{" "}
+                  O horário fica reservado e aguarda a confirmação do
+                  profissional por até 30 minutos.
                 </p>
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
-                  >
-                    {error}
-                  </p>
-                )}
+                {error && <StatusMessage message={error} tone="error" />}
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                  className="ui-button ui-button-primary"
                   disabled={!slot || (!isDailyService && !slots.includes(slot))}
                   onClick={() => {
                     if (!viewer) onAuth();
@@ -347,10 +381,10 @@ export function BookingDialog({
                     {selectedNeighborhood || "RA a confirmar"}, Brasília–DF
                   </span>
                 </div>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                <label className="ui-label">
                   Seu nome completo
                   <input
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    className="ui-field"
                     name="customerName"
                     required
                     minLength={3}
@@ -360,13 +394,14 @@ export function BookingDialog({
                     placeholder="Como o profissional deve chamar você"
                   />
                 </label>
-                <div className="grid gap-1.5 text-sm font-bold text-forest">
+                <div className="ui-label">
                   <span>Endereço do atendimento</span>
                   {savedAddresses.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {savedAddresses.map((item) => (
                         <button
-                          className={`rounded-lg border px-3 py-2 text-sm font-bold transition ${savedAddress?.id === item.id ? "border-coral bg-[#fff6f2] text-coral-dark" : "border-line bg-paper text-forest hover:bg-mint"}`}
+                          className="ui-choice"
+                          aria-pressed={savedAddress?.id === item.id}
                           key={item.id}
                           type="button"
                           onClick={() => {
@@ -401,11 +436,11 @@ export function BookingDialog({
                     }
                   />
                 </div>
-                <label className="grid gap-1.5 text-sm font-bold text-forest">
+                <label className="ui-label">
                   Ponto de referência{" "}
                   <span className="text-muted">(opcional)</span>
                   <textarea
-                    className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                    className="ui-field"
                     name="notes"
                     rows={2}
                     maxLength={1000}
@@ -415,7 +450,7 @@ export function BookingDialog({
                 <div className="grid gap-2 rounded-xl bg-cream p-4 text-sm text-forest">
                   <label className="flex items-center gap-2 font-bold">
                     <input
-                      className="size-4 accent-coral"
+                      className="size-5 shrink-0 accent-forest"
                       type="checkbox"
                       checked={saveAddress}
                       onChange={(event) => setSaveAddress(event.target.checked)}
@@ -426,7 +461,7 @@ export function BookingDialog({
                     <label className="grid gap-1.5 font-bold">
                       Nome do endereço
                       <input
-                        className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+                        className="ui-field"
                         name="addressLabel"
                         required={saveAddress}
                         minLength={2}
@@ -439,27 +474,22 @@ export function BookingDialog({
                 <div className="flex flex-col gap-2 rounded-xl bg-forest p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <strong>Valor informado pelo profissional</strong>
-                    <p>
+                    <p className="mt-1 text-sm font-normal leading-relaxed text-mint">
                       O Chamaí não processa pagamentos. Combine diretamente no
                       atendimento.
                     </p>
                   </div>
-                  <strong>{money(pro.price)}</strong>
+                  <strong className="shrink-0 font-display text-3xl font-extrabold">
+                    {money(pro.price)}
+                  </strong>
                 </div>
                 <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
                   Sem cobrança online nesta versão. Você pode cancelar o pedido
                   antes do início do serviço.
                 </p>
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]"
-                  >
-                    {error}
-                  </p>
-                )}
+                {error && <StatusMessage message={error} tone="error" />}
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
+                  className="ui-button ui-button-primary"
                   disabled={
                     pending ||
                     !address ||
@@ -471,7 +501,7 @@ export function BookingDialog({
                   <Check size={18} />
                 </button>
                 <button
-                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+                  className="ui-text-button"
                   type="button"
                   disabled={pending}
                   onClick={() => setStep(1)}

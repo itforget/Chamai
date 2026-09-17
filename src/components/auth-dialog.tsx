@@ -5,6 +5,7 @@ import { authenticate } from "@/modules/accounts/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Dialog } from "./dialog";
 import { StatusMessage } from "./status-message";
+import { PasswordInput } from "./password-input";
 
 export function GoogleIcon() {
   return (
@@ -99,13 +100,13 @@ export function AuthDialog({
         recoveringPassword
           ? "Recupere sua senha"
           : signup
-            ? "Seu próximo cuidado começa aqui."
-            : "Que bom ter você por aqui."
+            ? "Crie sua conta"
+            : "Entre na sua conta"
       }
       onClose={onClose}
     >
       <form
-        className="grid gap-4.5 p-5 md:p-6"
+        className="grid gap-5 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -131,16 +132,18 @@ export function AuthDialog({
           });
         }}
       >
-        <p className="text-muted">
+        <p className="text-base leading-relaxed text-copy">
           {recoveringPassword
             ? "Informe seu e-mail para receber o link de recuperação."
-            : "Entre para agendar e acompanhar seus serviços em Brasília."}
+            : signup
+              ? "Encontre profissionais em Brasília e acompanhe seus agendamentos em um só lugar."
+              : "Acesse seus agendamentos, favoritos e perfil."}
         </p>
         {!recoveringPassword && (
           <>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 w-full border border-line bg-paper text-forest hover:bg-cream"
+              className="ui-button ui-button-secondary w-full"
               disabled={pending}
               onClick={signInWithGoogle}
             >
@@ -153,10 +156,10 @@ export function AuthDialog({
           </>
         )}
         {signup && !recoveringPassword && (
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Seu nome
             <input
-              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+              className="ui-field"
               name="name"
               autoComplete="name"
               required
@@ -166,10 +169,10 @@ export function AuthDialog({
             />
           </label>
         )}
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           E-mail
           <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            className="ui-field"
             name="email"
             type="email"
             autoComplete="email"
@@ -178,12 +181,11 @@ export function AuthDialog({
           />
         </label>
         {!recoveringPassword && (
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Senha
-            <input
-              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+            <PasswordInput
+              className="ui-field"
               name="password"
-              type="password"
               autoComplete={signup ? "new-password" : "current-password"}
               minLength={8}
               maxLength={128}
@@ -198,10 +200,7 @@ export function AuthDialog({
             tone={messageIsSuccess ? "success" : "error"}
           />
         )}
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 bg-coral text-white hover:bg-coral-dark"
-          disabled={pending}
-        >
+        <button className="ui-button ui-button-primary" disabled={pending}>
           {pending
             ? "Aguarde…"
             : recoveringPassword
@@ -214,7 +213,7 @@ export function AuthDialog({
         {!signup && !recoveringPassword && (
           <button
             type="button"
-            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+            className="ui-text-button"
             onClick={() => {
               setRecoveringPassword(true);
               setMessage("");
@@ -225,7 +224,7 @@ export function AuthDialog({
         )}
         <button
           type="button"
-          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+          className="ui-text-button"
           onClick={() => {
             if (recoveringPassword) setRecoveringPassword(false);
             else setSignup(!signup);
@@ -239,6 +238,29 @@ export function AuthDialog({
               ? "Já tenho conta. Entrar"
               : "Ainda não tenho conta. Cadastrar"}
         </button>
+        {signup && !recoveringPassword && (
+          <p className="border-t border-line pt-4 text-sm font-normal leading-relaxed text-copy">
+            Conheça os{" "}
+            <a
+              className="font-bold text-forest underline underline-offset-4"
+              href="/termos"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Termos de Uso
+            </a>{" "}
+            e a{" "}
+            <a
+              className="font-bold text-forest underline underline-offset-4"
+              href="/privacidade"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Política de Privacidade
+            </a>{" "}
+            do Chamaí.
+          </p>
+        )}
       </form>
     </Dialog>
   );

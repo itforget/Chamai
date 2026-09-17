@@ -1,19 +1,26 @@
 "use client";
-export default function ErrorPage({ reset }: { reset: () => void }) {
+import { CircleAlert, RotateCcw } from "lucide-react";
+import { PageShell } from "@/components/page-shell";
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto my-6 flex min-h-77.5 w-[min(1180px,calc(100%-40px))] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
-      <h1 className="font-display text-2xl font-bold">
-        Não conseguimos abrir o Chamaí.
-      </h1>
-      <p className="max-w-xl text-muted">
-        Não foi possível carregar esta página. Tente novamente em instantes.
-      </p>
-      <button
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:-translate-y-px hover:bg-coral-dark"
-        onClick={reset}
-      >
-        Tentar novamente
-      </button>
-    </main>
+    <PageShell>
+      <div className="ui-panel grid justify-items-center gap-5 py-8 text-center sm:py-10">
+        <span className="grid size-16 place-items-center rounded-2xl bg-[#f8e4de] text-action">
+          <CircleAlert size={28} aria-hidden="true" />
+        </span>
+        <h1 className="font-display text-2xl font-extrabold leading-snug sm:text-3xl">
+          Não conseguimos abrir o Chamaí.
+        </h1>
+        <p className="max-w-md text-base leading-relaxed text-copy">
+          Não foi possível carregar esta página. Tente novamente em instantes.
+        </p>
+        <button
+          className="ui-button ui-button-primary w-full sm:w-auto"
+          onClick={retry}
+        >
+          <RotateCcw size={18} aria-hidden="true" /> Tentar novamente
+        </button>
+      </div>
+    </PageShell>
   );
 }

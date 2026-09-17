@@ -12,8 +12,7 @@ import { Dialog } from "./dialog";
 import { StatusMessage } from "./status-message";
 import { BirthDateInput } from "./birth-date-input";
 
-const fieldClass =
-  "min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15";
+const fieldClass = "ui-field";
 
 export function ProfessionalProfileDialog({
   viewer,
@@ -87,7 +86,7 @@ export function ProfessionalProfileDialog({
   return (
     <Dialog title="Editar perfil profissional" onClose={onClose} wide>
       <form
-        className="grid gap-5 p-5 md:p-6"
+        className="grid gap-5 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -105,8 +104,12 @@ export function ProfessionalProfileDialog({
           });
         }}
       >
+        <p className="text-base leading-relaxed text-copy">
+          Mantenha seus dados atualizados. Seu nome profissional e sua foto
+          ajudam os clientes a reconhecer você.
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Nome
             <input
               className={fieldClass}
@@ -118,7 +121,7 @@ export function ProfessionalProfileDialog({
               defaultValue={viewer.firstName || ""}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Sobrenome
             <input
               className={fieldClass}
@@ -130,7 +133,7 @@ export function ProfessionalProfileDialog({
               defaultValue={viewer.lastName || ""}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Celular
             <input
               className={fieldClass}
@@ -142,7 +145,7 @@ export function ProfessionalProfileDialog({
               placeholder="(61) 99999-9999"
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-bold text-forest">
+          <label className="ui-label">
             Data de nascimento
             <BirthDateInput
               className={fieldClass}
@@ -150,7 +153,7 @@ export function ProfessionalProfileDialog({
             />
           </label>
         </div>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Nome exibido aos clientes
           <input
             className={fieldClass}
@@ -161,7 +164,7 @@ export function ProfessionalProfileDialog({
             defaultValue={viewer.name}
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           E-mail da conta
           <input
             className={`${fieldClass} bg-cream text-muted`}
@@ -169,15 +172,17 @@ export function ProfessionalProfileDialog({
             readOnly
           />
         </label>
-        <section className="grid gap-3 rounded-xl bg-cream p-4">
+        <section className="ui-form-section">
           <div>
-            <h3>Foto de perfil</h3>
+            <h3 className="font-display text-lg font-extrabold text-forest">
+              Foto de perfil
+            </h3>
             <p className="text-sm text-muted">
               JPG, PNG ou WebP de até 5 MB. As fotos dos serviços são
               adicionadas ao criar ou editar cada serviço.
             </p>
           </div>
-          <label className="inline-flex w-fit min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-forest-3 bg-paper px-4 py-2 text-sm font-bold text-forest transition hover:bg-mint">
+          <label className="ui-button ui-button-secondary w-fit cursor-pointer focus-within:ring-2 focus-within:ring-forest-3">
             <ImagePlus size={17} />
             {mediaPending ? "Enviando…" : "Adicionar ou trocar foto"}
             <input
@@ -199,10 +204,7 @@ export function ProfessionalProfileDialog({
             tone={messageIsSuccess ? "success" : "error"}
           />
         )}
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={pending}
-        >
+        <button className="ui-button ui-button-primary" disabled={pending}>
           <Check size={17} /> {pending ? "Salvando…" : "Salvar perfil"}
         </button>
       </form>

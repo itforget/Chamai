@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { StatusMessage } from "@/components/status-message";
+import { PageShell } from "@/components/page-shell";
+import { PasswordInput } from "@/components/password-input";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -13,9 +15,9 @@ export default function ResetPasswordPage() {
   const [pending, startTransition] = useTransition();
 
   return (
-    <main className="grid min-h-screen place-items-center bg-cream px-5 py-10">
+    <PageShell>
       <form
-        className="grid w-full max-w-md gap-4.5 rounded-2xl border border-line bg-paper p-6 shadow-card"
+        className="ui-panel grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -48,33 +50,30 @@ export default function ResetPasswordPage() {
           });
         }}
       >
-        <span className="flex items-center gap-2 text-[.69rem] font-extrabold tracking-[.14em] text-coral-dark">
-          ACESSO SEGURO
-        </span>
         <div>
-          <h1>Crie uma nova senha</h1>
-          <p className="mt-1 text-muted">
+          <h1 className="font-display text-2xl font-extrabold leading-snug text-forest sm:text-3xl">
+            Crie uma nova senha
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-copy">
             Escolha uma senha com pelo menos oito caracteres.
           </p>
         </div>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Nova senha
-          <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+          <PasswordInput
+            className="ui-field"
             name="password"
-            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={128}
             required
           />
         </label>
-        <label className="grid gap-1.5 text-sm font-bold text-forest">
+        <label className="ui-label">
           Confirme a nova senha
-          <input
-            className="min-h-11 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-ink outline-none transition focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15"
+          <PasswordInput
+            className="ui-field"
             name="confirmation"
-            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={128}
@@ -90,21 +89,18 @@ export default function ResetPasswordPage() {
         {complete ? (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:bg-coral-dark"
+            className="ui-button ui-button-primary"
             onClick={() => router.replace("/")}
           >
             Ir para o Chamaí <Check size={18} />
           </button>
         ) : (
-          <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-coral px-5 py-2.5 font-bold text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={pending}
-          >
+          <button className="ui-button ui-button-primary" disabled={pending}>
             {pending ? "Salvando…" : "Salvar nova senha"}
             <ArrowRight size={18} />
           </button>
         )}
       </form>
-    </main>
+    </PageShell>
   );
 }

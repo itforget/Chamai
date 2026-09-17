@@ -9,14 +9,86 @@
   --color-paper: #fffefb;
   --color-ink: #17362f;
   --color-copy: #3f514c;
-  --color-muted: #71807c;
+  --color-muted: #5b6c65;
   --color-line: #dedfd7;
   --color-coral: #ee7856;
   --color-coral-dark: #d96140;
+  --color-action: #9c422c;
   --color-mint: #dcece3;
   --color-sun: #f4d37b;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-display: var(--font-manrope), system-ui, sans-serif;
   --shadow-card: 0 18px 50px rgb(24 63 53 / 10%);
   --shadow-soft: 0 8px 24px rgb(24 63 53 / 7%);
+}
+
+@layer base {
+  :where(button, a, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-forest-3);
+    outline-offset: 3px;
+  }
+
+  :where(button:not(:disabled), summary) {
+    cursor: pointer;
+  }
+
+  :where(h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer components {
+  .ui-field {
+    @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-paper px-3.5 py-3 text-base font-normal text-ink outline-none transition-colors placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 disabled:cursor-not-allowed disabled:bg-cream-2 disabled:text-muted;
+  }
+
+  .ui-label {
+    @apply grid min-w-0 gap-2 text-sm font-bold text-forest;
+  }
+
+  .ui-button {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ui-button-primary {
+    @apply bg-coral text-ink hover:bg-[#f58c6c];
+  }
+
+  .ui-button-secondary {
+    @apply border border-line bg-paper text-forest hover:border-forest-3 hover:bg-mint;
+  }
+
+  .ui-button-danger {
+    @apply bg-action text-white hover:bg-[#823622];
+  }
+
+  .ui-text-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-bold text-forest transition-colors enabled:hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ui-choice {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm font-bold text-forest transition-colors hover:border-forest-3 hover:bg-mint;
+  }
+
+  .ui-choice[aria-pressed="true"] {
+    @apply border-forest bg-mint ring-1 ring-forest;
+  }
+
+  .ui-panel {
+    @apply rounded-[20px] border border-line bg-paper p-5 shadow-soft sm:p-6;
+  }
+
+  .ui-section-title {
+    @apply font-display text-xl font-extrabold leading-snug text-forest sm:text-2xl;
+  }
+
+  .ui-form-section {
+    @apply grid min-w-0 gap-4 rounded-2xl border border-line bg-cream p-4 sm:p-5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.ui-field, .ui-button, .ui-text-button, .ui-choice) {
+    transition: none;
+  }
 }
