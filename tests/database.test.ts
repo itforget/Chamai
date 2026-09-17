@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const professionalUser = "11111111-1111-4111-8111-111111111111";
@@ -18,7 +19,7 @@ function nextMondayAtTen(): string {
 }
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: { btree_gist } });
+  db = new PGlite({ extensions: { btree_gist, pgcrypto } });
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;
@@ -26,6 +27,49 @@ beforeAll(async () => {
     create schema auth;
     create schema cron;
     create schema extensions;
+    create extension pgcrypto with schema extensions;
+    -- PGlite não inclui supabase_vault. Esta fixture reproduz sua interface
+    -- com pgcrypto; o Vault real é validado separadamente nos containers.
+    create schema vault;
+    create table vault.test_encryption_key as
+      select encode(extensions.gen_random_bytes(32), 'hex') as value;
+    create table vault.secrets (
+      id uuid primary key default gen_random_uuid(),
+      secret text not null,
+      name text unique,
+      description text
+    );
+    create view vault.decrypted_secrets as
+      select id, name, description,
+        extensions.pgp_sym_decrypt(decode(secret, 'base64'),
+          (select value from vault.test_encryption_key)) as decrypted_secret
+      from vault.secrets;
+    create function vault.create_secret(
+      new_secret text, new_name text default null,
+      new_description text default null, new_key_id uuid default null
+    ) returns uuid language plpgsql as $$
+    declare result uuid;
+    begin
+      insert into vault.secrets(secret, name, description)
+      values (encode(extensions.pgp_sym_encrypt(new_secret,
+        (select value from vault.test_encryption_key), 'cipher-algo=aes256'), 'base64'),
+        new_name, new_description) returning id into result;
+      return result;
+    end;
+    $$;
+    create function vault.update_secret(
+      secret_id uuid, new_secret text default null, new_name text default null,
+      new_description text default null, new_key_id uuid default null
+    ) returns void language plpgsql as $$
+    begin
+      update vault.secrets set
+        secret = case when new_secret is null then secret else
+          encode(extensions.pgp_sym_encrypt(new_secret,
+            (select value from vault.test_encryption_key), 'cipher-algo=aes256'), 'base64') end,
+        name = coalesce(new_name, name), description = coalesce(new_description, description)
+      where id = secret_id;
+    end;
+    $$;
     create schema storage;
     create table storage.buckets (
       id text primary key,
@@ -61,8 +105,12 @@ beforeAll(async () => {
     .filter((file) => file.endsWith(".sql"))
     .sort();
   for (const migration of migrations) {
+    const sql = await readFile(new URL(migration, migrationsDirectory), "utf8");
     await db.exec(
-      await readFile(new URL(migration, migrationsDirectory), "utf8"),
+      sql.replace(
+        "create extension if not exists supabase_vault with schema vault;",
+        "-- Interface Vault provida pela fixture PGlite acima.",
+      ),
     );
   }
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
@@ -195,20 +243,22 @@ describe("agenda no PostgreSQL", () => {
   it("cria a conta profissional completa a partir do cadastro", async () => {
     const signupUser = "77777777-7777-4777-8777-777777777777";
     await db.query(
-      `insert into auth.users (id, raw_user_meta_data)
-       values ($1, $2::jsonb)`,
+      `insert into auth.users (id, email, raw_user_meta_data)
+       values ($1, $2, $3::jsonb || jsonb_build_object(
+         'protected_cpf', public.protect_signup_cpf($4, $2)))`,
       [
         signupUser,
+        "carla@example.com",
         JSON.stringify({
           professional_signup: true,
           first_name: "Carla",
           last_name: "Oliveira",
-          cpf: "52998224725",
           birth_date: "1992-06-15",
           phone: "61999998888",
           professional_name: "Carla Oliveira",
           neighborhoods: ["Plano Piloto", "Taguatinga"],
         }),
+        "52998224725",
       ],
     );
     const result = await db.query<{
@@ -217,7 +267,7 @@ describe("agenda no PostgreSQL", () => {
       display_name: string;
       regions: number;
     }>(
-      `select profile.first_name, profile.cpf, professional.display_name,
+      `select profile.first_name, private.read_user_cpf(profile.id) cpf, professional.display_name,
          (select count(*)::integer from public.weekly_schedules schedule
           where schedule.professional_id = professional.id) schedules
        from public.user_profiles profile
@@ -235,20 +285,22 @@ describe("agenda no PostgreSQL", () => {
     const duplicateCpfUser = "88888888-8888-4888-8888-888888888888";
     await expect(
       db.query(
-        `insert into auth.users (id, raw_user_meta_data)
-         values ($1, $2::jsonb)`,
+        `insert into auth.users (id, email, raw_user_meta_data)
+         values ($1, $2, $3::jsonb || jsonb_build_object(
+           'protected_cpf', public.protect_signup_cpf($4, $2)))`,
         [
           duplicateCpfUser,
+          "marina@example.com",
           JSON.stringify({
             professional_signup: true,
             first_name: "Marina",
             last_name: "Santos",
-            cpf: "52998224725",
             birth_date: "1991-08-10",
             phone: "61988887777",
             professional_name: "Marina Santos",
             neighborhoods: ["Plano Piloto"],
           }),
+          "52998224725",
         ],
       ),
     ).rejects.toThrow("CPF_ALREADY_REGISTERED");

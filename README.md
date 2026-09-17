@@ -112,6 +112,39 @@ A instância pública de geocodificação é indicada apenas para um MVP de baix
 volume. Antes de escalar, use uma instância própria ou outro provedor compatível
 com OpenStreetMap. O mapa e o formulário exibem a atribuição exigida pelos dados.
 
+A rota de endereço exige sessão válida, aceita no máximo 1 KiB por pedido e
+limita cada usuário a 20 consultas por minuto por instância. Há no máximo oito
+consultas distintas em andamento/fila, com prazo total de 15 segundos. Pedidos
+simultâneos do mesmo ponto compartilham a consulta. Os limites são locais à
+instância; para escala horizontal, complemente-os com proteção compartilhada
+no gateway/WAF e controle global da taxa do provedor.
+
+## Proteção do CPF
+
+A migration `20260917175016_protect_cpf_data.sql` transfere os CPFs existentes
+para o Supabase Vault e elimina as cópias legíveis do perfil e dos metadados
+de autenticação, na mesma transação. Não use `db reset` para aplicar essa mudança
+em um banco com dados: aplique as migrations pendentes pelo seu fluxo de CLI.
+
+O [Supabase Vault](https://supabase.com/docs/guides/database/vault) armazena cada
+CPF com criptografia autenticada. A relação com o usuário
+fica em uma tabela privada, sem acesso dos clientes, e a unicidade usa
+HMAC-SHA-256 com chave privada no Vault. A RPC `get_my_cpf()` não recebe ID e
+retorna exclusivamente o CPF do usuário autenticado, para apresentação com máscara.
+
+O cadastro profissional por e-mail exige `SUPABASE_SERVICE_ROLE_KEY` somente no
+servidor. Antes de chamar o Auth, o servidor solicita um payload protegido,
+vinculado ao e-mail e válido por cinco minutos. O trigger consome esse payload
+e o remove antes de gravar o usuário. Não há fallback para CPF legível em
+metadados se a proteção estiver indisponível.
+
+O Vault continua acessível a administradores autorizados do banco; esta proteção
+não é criptografia ponta a ponta. Preserve backups e as chaves gerenciadas do
+Vault. Não remova os segredos `chamai_cpf_*` nem troque as chaves de índice sem
+uma migration de rotação/reindexação. Tokens emitidos antes da limpeza dos
+metadados podem conservar o conteúdo antigo até a sessão ser renovada; sair e
+entrar novamente renova a sessão no ambiente de desenvolvimento.
+
 Novos projetos Supabase podem exigir confirmação de e-mail antes do primeiro
 login. Confira também o **Site URL** e as URLs de redirecionamento em Auth.
 

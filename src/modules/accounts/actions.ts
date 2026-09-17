@@ -1,5 +1,6 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { normalizeCpf, professionalRegistrationInput } from "./validation";
@@ -122,6 +123,23 @@ export async function registerProfessional(input: unknown) {
   if (!details.email || !details.password)
     return { ok: false, message: "Informe seu e-mail e uma senha." };
 
+  const admin = createAdminClient();
+  if (!admin)
+    return {
+      ok: false,
+      message: "O cadastro está temporariamente indisponível. Tente novamente.",
+    };
+  const { data: protectedCpf, error: protectionError } = await admin.rpc(
+    "protect_signup_cpf",
+    { p_cpf: normalizeCpf(details.cpf), p_email: details.email },
+  );
+  if (protectionError || typeof protectedCpf !== "string")
+    return {
+      ok: false,
+      message:
+        "Não foi possível proteger os dados do cadastro. Tente novamente.",
+    };
+
   const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(
     /\/$/,
     "",
@@ -134,7 +152,7 @@ export async function registerProfessional(input: unknown) {
         name: `${details.firstName} ${details.lastName}`,
         first_name: details.firstName,
         last_name: details.lastName,
-        cpf: normalizeCpf(details.cpf),
+        protected_cpf: protectedCpf,
         birth_date: details.birthDate,
         phone: details.phone,
         professional_signup: true,

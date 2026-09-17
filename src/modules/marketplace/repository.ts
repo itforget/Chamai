@@ -53,6 +53,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       favoriteRows,
       ownProfessional,
       ownProfile,
+      ownCpf,
     ] = await Promise.all([
       client
         .from("service_categories")
@@ -120,9 +121,12 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       user
         ? client
             .from("user_profiles")
-            .select("first_name,last_name,cpf,birth_date,phone")
+            .select("first_name,last_name,birth_date,phone")
             .eq("id", user.id)
             .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      user
+        ? client.rpc("get_my_cpf")
         : Promise.resolve({ data: null, error: null }),
     ]);
     if (
@@ -137,7 +141,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       addressRows.error ||
       favoriteRows.error ||
       ownProfessional.error ||
-      ownProfile.error
+      ownProfile.error ||
+      ownCpf.error
     )
       throw new Error("database");
 
@@ -167,9 +172,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           professionalId: ownProfessional.data?.id as string | undefined,
           firstName: ownProfile.data?.first_name || undefined,
           lastName: ownProfile.data?.last_name || undefined,
-          cpf: ownProfile.data?.cpf
-            ? formatCpf(ownProfile.data.cpf)
-            : undefined,
+          cpf: ownCpf.data ? formatCpf(ownCpf.data) : undefined,
           birthDate: ownProfile.data?.birth_date || undefined,
           phone: ownProfile.data?.phone || undefined,
           subscription: subscription
