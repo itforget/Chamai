@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
-
+import { Analytics } from "@vercel/analytics/next";
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
@@ -31,6 +31,7 @@ export default function RootLayout({
         >
           Pular para o conteúdo
         </a>
+        <Analytics />
         {children}
       </body>
     </html>
