@@ -278,6 +278,22 @@ export function Marketplace({
   useEffect(() => {
     const client = createClient();
     if (!client) return;
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (
+        event !== "INITIAL_SESSION" &&
+        event !== "SIGNED_IN" &&
+        event !== "SIGNED_OUT"
+      )
+        return;
+      if ((session?.user.id ?? null) !== (initial.viewer?.id ?? null))
+        router.refresh();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [initial.viewer?.id, router]);
+
+  useEffect(() => {
+    const client = createClient();
+    if (!client) return;
     const channel = client
       .channel("marketplace-availability")
       .on(

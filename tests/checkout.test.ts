@@ -33,20 +33,16 @@ function stripeFixture(subscriptions: Array<{ status: string }> = []) {
     },
     checkout: {
       sessions: {
-        create: vi
-          .fn()
-          .mockResolvedValue({
-            id: "cs-1",
-            status: "open",
-            url: "https://checkout.stripe.com/test",
-          }),
-        retrieve: vi
-          .fn()
-          .mockResolvedValue({
-            id: "cs-1",
-            status: "open",
-            url: "https://checkout.stripe.com/test",
-          }),
+        create: vi.fn().mockResolvedValue({
+          id: "cs-1",
+          status: "open",
+          url: "https://checkout.stripe.com/test",
+        }),
+        retrieve: vi.fn().mockResolvedValue({
+          id: "cs-1",
+          status: "open",
+          url: "https://checkout.stripe.com/test",
+        }),
         list: () => (async function* () {})(),
       },
     },
