@@ -184,8 +184,17 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
               }
             : undefined,
           subscriptionCheckedAt: new Date().toISOString(),
+          billingCustomerPresent: Boolean(
+            ownProfessional.data?.professional_subscriptions &&
+            (
+              ownProfessional.data.professional_subscriptions as unknown as {
+                stripe_customer_id?: string;
+              }
+            ).stripe_customer_id,
+          ),
           billingEnabled: Boolean(
             process.env.STRIPE_SECRET_KEY &&
+            process.env.STRIPE_WEBHOOK_SECRET &&
             process.env.STRIPE_PROFESSIONAL_PRICE_ID &&
             process.env.SUPABASE_SERVICE_ROLE_KEY,
           ),
@@ -325,6 +334,8 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
       status: booking.status as BookingStatus,
       createdAt: booking.created_at,
       rescheduledFromId: booking.rescheduled_from_id ?? undefined,
+      cancellationReason: booking.cancellation_reason ?? undefined,
+      cancelledBy: booking.cancelled_by ?? undefined,
       rating: booking.review_rating ?? undefined,
       review: booking.review_text ?? undefined,
     }));

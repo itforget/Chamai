@@ -879,7 +879,7 @@ export function ProfessionalView({
                 Seu plano profissional está sendo preparado.
               </p>
             )}
-            {viewer.billingEnabled && planIsCurrent && !planIsTrial && (
+            {viewer.billingEnabled && viewer.billingCustomerPresent && (
               <button
                 type="button"
                 className="ui-button ui-button-secondary"

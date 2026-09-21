@@ -79,6 +79,8 @@ export type Booking = {
   status: BookingStatus;
   createdAt: string;
   rescheduledFromId?: string;
+  cancellationReason?: string;
+  cancelledBy?: string;
   rating?: number;
   review?: string;
 };
@@ -95,6 +97,7 @@ export type Viewer = {
   subscription?: ProfessionalSubscription;
   subscriptionCheckedAt?: string;
   billingEnabled?: boolean;
+  billingCustomerPresent?: boolean;
 };
 export type MarketplaceData = {
   categories: Omit<ServiceGroup, "services">[];

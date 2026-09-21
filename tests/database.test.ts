@@ -425,7 +425,7 @@ describe("agenda no PostgreSQL", () => {
       db.query(
         "select public.change_booking_status((select id from public.bookings limit 1), 'cancelled')",
       ),
-    ).rejects.toThrow("INVALID_TRANSITION");
+    ).rejects.toThrow("CANCELLATION_REASON_REQUIRED");
     await db.query(
       "select public.change_booking_status((select id from public.bookings limit 1), 'confirmed')",
     );
@@ -721,5 +721,300 @@ describe("agenda no PostgreSQL", () => {
       [professionalId],
     );
     expect(booking.rows[0].professional_service_id).toBeNull();
+  });
+});
+
+async function inTransaction(run: () => Promise<void>) {
+  await db.exec("begin");
+  try {
+    await run();
+  } finally {
+    await db.exec("rollback");
+  }
+}
+
+async function fixtureBooking() {
+  const result = await db.query<{ id: string }>(
+    `insert into public.bookings (
+      request_id, professional_id, customer_id, professional_name, service_title,
+      starts_at, ends_at, price_cents, neighborhood, address, status, customer_name, customer_email
+    ) values (
+      gen_random_uuid(), $1, $2, 'Ana de Teste', 'Teste de atendimento',
+      now() + interval '2 days', now() + interval '2 days 1 hour',
+      18000, 'Plano Piloto', 'Endereço fictício de teste', 'pending', 'Cliente', 'cliente@example.com'
+    ) returning id`,
+    [professionalId, customerUser],
+  );
+  return result.rows[0].id;
+}
+
+describe("prontidão para lançamento", () => {
+  it("isola agendamentos com o papel authenticated e nega escrita direta", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.exec("grant usage on schema auth to anon, authenticated");
+      await db.exec("set local role authenticated");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        customerUser,
+      ]);
+      expect(
+        (await db.query("select id from public.bookings where id = $1", [id]))
+          .rows,
+      ).toHaveLength(1);
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      expect(
+        (await db.query("select id from public.bookings where id = $1", [id]))
+          .rows,
+      ).toHaveLength(1);
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        "33333333-3333-4333-8333-333333333333",
+      ]);
+      expect(
+        (await db.query("select id from public.bookings where id = $1", [id]))
+          .rows,
+      ).toHaveLength(0);
+      await db.exec("savepoint denied");
+      await expect(
+        db.query(
+          "update public.bookings set status = 'completed' where id = $1",
+          [id],
+        ),
+      ).rejects.toThrow(/permission denied/i);
+      await db.exec("rollback to savepoint denied");
+      await expect(
+        db.query("select public.cancel_booking($1, 'Tentativa indevida')", [
+          id,
+        ]),
+      ).rejects.toThrow("INVALID_TRANSITION");
+    });
+  });
+
+  it("nega dados privados, fila e cobrança a anônimos e outros usuários", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      await inTransaction(async () => {
+        await db.exec("grant usage on schema auth to anon, authenticated");
+        await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+          customerUser,
+        ]);
+        await db.exec("set local role " + role);
+        for (const sql of [
+          "select * from public.booking_notifications",
+          "select * from public.billing_checkout_attempts",
+          "select * from public.claim_booking_notifications(10)",
+          "select public.protect_signup_cpf('52998224725', 'test@example.com')",
+        ]) {
+          await db.exec("savepoint denied");
+          await expect(db.query(sql)).rejects.toThrow(/permission denied/i);
+          await db.exec("rollback to savepoint denied");
+        }
+        if (role === "anon") {
+          await expect(
+            db.query("select * from public.bookings"),
+          ).rejects.toThrow(/permission denied/i);
+        } else {
+          const result = await db.query<{ id: string }>(
+            "select id from public.user_profiles",
+          );
+          expect(result.rows.every((row) => row.id === customerUser)).toBe(
+            true,
+          );
+        }
+      });
+    }
+  });
+
+  it("recusa com motivo, preserva auditoria, libera horário e enfileira avisos", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query(
+        `insert into public.busy_intervals(professional_id, booking_id, kind, starts_at, ends_at)
+        select professional_id, id, 'booking', starts_at, ends_at from public.bookings where id = $1`,
+        [id],
+      );
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      await db.exec("savepoint reason");
+      await expect(
+        db.query("select public.cancel_booking($1, '')", [id]),
+      ).rejects.toThrow("CANCELLATION_REASON_REQUIRED");
+      await db.exec("rollback to savepoint reason");
+      await db.query(
+        "select public.cancel_booking($1, 'Imprevisto na agenda')",
+        [id],
+      );
+      const result = await db.query(
+        "select status, cancellation_reason, cancelled_by from public.bookings where id = $1",
+        [id],
+      );
+      expect(result.rows[0]).toMatchObject({
+        status: "cancelled",
+        cancellation_reason: "Imprevisto na agenda",
+        cancelled_by: professionalUser,
+      });
+      expect(
+        (
+          await db.query(
+            "select id from public.busy_intervals where booking_id = $1",
+            [id],
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query(
+            "select id from public.booking_notifications where booking_id = $1 and kind = 'cancelled'",
+            [id],
+          )
+        ).rows,
+      ).toHaveLength(2);
+    });
+  });
+
+  it("rejeita cancelamento após início e confirmação de pedido expirado", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      await db.query(
+        "update public.bookings set created_at = now() - interval '31 minutes' where id = $1",
+        [id],
+      );
+      await db.exec("savepoint expired");
+      await expect(
+        db.query("select public.change_booking_status($1, 'confirmed')", [id]),
+      ).rejects.toThrow("INVALID_TRANSITION");
+      await db.exec("rollback to savepoint expired");
+      await db.query(
+        "update public.bookings set starts_at = now() - interval '1 hour' where id = $1",
+        [id],
+      );
+      await expect(
+        db.query("select public.cancel_booking($1, 'Imprevisto na agenda')", [
+          id,
+        ]),
+      ).rejects.toThrow("INVALID_TRANSITION");
+    });
+  });
+
+  it("fila recupera falha, exige token da tentativa e não reenvia aviso concluído", async () => {
+    await inTransaction(async () => {
+      await db.exec("delete from public.booking_notifications");
+      const id = await fixtureBooking();
+      const claimed = await db.query<{
+        id: string;
+        lease_token: string;
+        attempts: number;
+      }>("select * from public.claim_booking_notifications(10)");
+      expect(claimed.rows).toHaveLength(1);
+      const job = claimed.rows[0];
+      expect(job.attempts).toBe(1);
+      expect(
+        (await db.query("select * from public.claim_booking_notifications(10)"))
+          .rows,
+      ).toHaveLength(0);
+      await db.query(
+        "select public.finish_booking_notification($1, gen_random_uuid(), true)",
+        [job.id],
+      );
+      expect(
+        (
+          await db.query<{ status: string }>(
+            "select status from public.booking_notifications where id = $1",
+            [job.id],
+          )
+        ).rows[0].status,
+      ).toBe("processing");
+      await db.query(
+        "select public.finish_booking_notification($1, $2, false)",
+        [job.id, job.lease_token],
+      );
+      await db.query(
+        "update public.booking_notifications set available_at = now() where booking_id = $1",
+        [id],
+      );
+      const retried = await db.query<{ id: string; lease_token: string }>(
+        "select * from public.claim_booking_notifications(10)",
+      );
+      expect(retried.rows[0].lease_token).not.toBe(job.lease_token);
+      await db.query(
+        "select public.finish_booking_notification($1, $2, true)",
+        [job.id, retried.rows[0].lease_token],
+      );
+      expect(
+        (await db.query("select * from public.claim_booking_notifications(10)"))
+          .rows,
+      ).toHaveLength(0);
+    });
+  });
+
+  it("suprime aviso de pedido cancelado e interrompe novas tentativas depois de 23h", async () => {
+    await inTransaction(async () => {
+      await db.exec("delete from public.booking_notifications");
+      const id = await fixtureBooking();
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        customerUser,
+      ]);
+      await db.query("select public.cancel_booking($1, '')", [id]);
+      await db.query(
+        "update public.booking_notifications set created_at = now() - interval '24 hours' where kind = 'cancelled'",
+      );
+      expect(
+        (await db.query("select * from public.claim_booking_notifications(10)"))
+          .rows,
+      ).toHaveLength(0);
+      const statuses = await db.query<{ kind: string; status: string }>(
+        "select kind, status from public.booking_notifications",
+      );
+      expect(statuses.rows.find((r) => r.kind === "requested")?.status).toBe(
+        "skipped",
+      );
+      expect(
+        statuses.rows
+          .filter((r) => r.kind === "cancelled")
+          .every((r) => r.status === "failed"),
+      ).toBe(true);
+    });
+  });
+
+  it("reutiliza tentativa de cobrança e só libera o identificador esperado", async () => {
+    await inTransaction(async () => {
+      const first = await db.query<{ attempt_id: string; price_id: string }>(
+        "select * from public.get_checkout_attempt($1, 'cus_test', 'price_test', 'http://localhost:3000')",
+        [professionalId],
+      );
+      const second = await db.query<{ attempt_id: string; price_id: string }>(
+        "select * from public.get_checkout_attempt($1, 'cus_other', 'price_other', 'http://localhost:4000')",
+        [professionalId],
+      );
+      expect(second.rows[0]).toEqual(first.rows[0]);
+      await db.query(
+        "select public.release_checkout_attempt($1, gen_random_uuid())",
+        [professionalId],
+      );
+      expect(
+        (
+          await db.query(
+            "select * from public.billing_checkout_attempts where professional_id=$1",
+            [professionalId],
+          )
+        ).rows,
+      ).toHaveLength(1);
+      await db.query("select public.release_checkout_attempt($1, $2)", [
+        professionalId,
+        first.rows[0].attempt_id,
+      ]);
+      expect(
+        (
+          await db.query(
+            "select * from public.billing_checkout_attempts where professional_id=$1",
+            [professionalId],
+          )
+        ).rows,
+      ).toHaveLength(0);
+    });
   });
 });

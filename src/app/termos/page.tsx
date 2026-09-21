@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Termos de Uso"
-      updatedAt="11 de setembro de 2026"
+      updatedAt="21 de setembro de 2026"
       current="terms"
     >
       <div className="mt-8 grid gap-7 text-[0.97rem] leading-7 text-ink">
@@ -47,7 +47,12 @@ export default function TermsPage() {
             Um agendamento registra a intenção de contratação para o horário
             escolhido. Cliente e profissional devem conferir os detalhes,
             comunicar imprevistos e utilizar as opções de acompanhamento ou
-            cancelamento disponíveis na plataforma.
+            cancelamento disponíveis na plataforma. Pedidos pendentes expiram
+            após 30 minutos. Antes do início do atendimento, o cliente pode
+            cancelar ou reagendar e o profissional pode recusar ou cancelar
+            informando um motivo, que fica disponível no histórico. Os avisos
+            por e-mail complementam o acompanhamento pela plataforma; sua
+            entrega depende também do provedor e da caixa de entrada.
           </p>
         </section>
 
@@ -56,11 +61,21 @@ export default function TermsPage() {
             4. Pagamentos e execução do serviço
           </h2>
           <p className="mt-2">
-            Nesta fase, o Chamaí não processa pagamentos. Valor, forma de
-            pagamento, materiais e detalhes da execução são combinados
-            diretamente entre cliente e profissional. Cada profissional é
-            responsável pela qualidade, regularidade e segurança do serviço que
-            oferece.
+            O pagamento do serviço domiciliar é feito diretamente ao
+            profissional. Valor, forma de pagamento, materiais e detalhes da
+            execução são combinados diretamente entre cliente e profissional.
+            Cada profissional é responsável pela qualidade, regularidade e
+            segurança do serviço que oferece.
+          </p>
+          <p className="mt-2">
+            Separadamente, o plano profissional do Chamaí custa R$ 80 por mês,
+            com cobrança recorrente processada pela Stripe após a contratação. O
+            período de teste e sua data de término são exibidos no painel. O
+            teste não gera cobrança automática sem a contratação do plano. O
+            profissional pode consultar cobranças, atualizar o pagamento e
+            solicitar o cancelamento da assinatura em Gerenciar pagamento. A
+            data de término e os efeitos do cancelamento são apresentados antes
+            da confirmação no portal de pagamento.
           </p>
         </section>
 

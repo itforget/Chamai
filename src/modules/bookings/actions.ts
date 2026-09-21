@@ -10,7 +10,18 @@ import {
   scheduleWindowsInput,
 } from "./validation";
 import { z } from "zod";
-import { sendBookingConfirmationEmail } from "@/lib/email/resend";
+import { after } from "next/server";
+import { dispatchBookingNotifications } from "@/modules/notifications/worker";
+
+function scheduleNotifications() {
+  after(async () => {
+    try {
+      await dispatchBookingNotifications();
+    } catch {
+      console.error("booking_notification_dispatch_failed");
+    }
+  });
+}
 
 type Result = { ok: boolean; message: string; id?: string };
 
@@ -42,6 +53,8 @@ function readableError(message: string): string {
     return "Não foi possível validar o arquivo enviado.";
   if (message.includes("INVALID_PROFESSIONAL_DATA"))
     return "Confira nome, celular, data de nascimento e nome profissional.";
+  if (message.includes("CANCELLATION_REASON_REQUIRED"))
+    return "Informe o motivo do cancelamento (entre 5 e 500 caracteres).";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
   if (message.includes("SCHEDULE_CONFLICT"))
@@ -71,6 +84,16 @@ async function call(
     return { ok: false, message: "Entre na sua conta para continuar." };
   const { data, error } = await client.rpc(name, args);
   if (error) return { ok: false, message: readableError(error.message) };
+  if (
+    [
+      "create_booking",
+      "reschedule_booking",
+      "change_booking_status",
+      "cancel_booking",
+    ].includes(name)
+  ) {
+    scheduleNotifications();
+  }
   revalidatePath("/");
   return {
     ok: true,
@@ -165,58 +188,40 @@ export async function changeBookingStatus(
   return call("change_booking_status", { p_booking_id: id, p_status: status });
 }
 
+export async function cancelBooking(
+  id: string,
+  reason: string,
+): Promise<Result> {
+  const parsed = z
+    .object({ id: z.uuid(), reason: z.string().trim().max(500) })
+    .safeParse({ id, reason });
+  if (!parsed.success)
+    return { ok: false, message: "Confira o motivo do cancelamento." };
+  const result = await call("cancel_booking", {
+    p_booking_id: id,
+    p_reason: parsed.data.reason,
+  });
+  return result.ok
+    ? {
+        ok: true,
+        message: "Agendamento cancelado. O aviso será enviado por e-mail.",
+      }
+    : result;
+}
+
 export async function confirmBooking(id: string): Promise<Result> {
   if (!z.uuid().safeParse(id).success)
     return { ok: false, message: "Agendamento inválido." };
-  const client = await createClient();
-  if (!client)
-    return {
-      ok: false,
-      message: "Este recurso está temporariamente indisponível.",
-    };
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-  if (!user)
-    return { ok: false, message: "Entre na sua conta para continuar." };
-
-  const { error } = await client.rpc("change_booking_status", {
+  const result = await call("change_booking_status", {
     p_booking_id: id,
     p_status: "confirmed",
   });
-  if (error) return { ok: false, message: readableError(error.message) };
-
-  const { data: booking, error: bookingError } = await client
-    .from("bookings")
-    .select(
-      "id,customer_name,customer_email,professional_name,service_title,starts_at,neighborhood,address",
-    )
-    .eq("id", id)
-    .single();
-  if (bookingError || !booking) {
-    revalidatePath("/");
-    return { ok: true, message: "Agendamento confirmado." };
-  }
-
-  const email = await sendBookingConfirmationEmail({
-    id: booking.id,
-    customerName: booking.customer_name,
-    customerEmail: booking.customer_email,
-    professionalName: booking.professional_name,
-    serviceTitle: booking.service_title,
-    startsAt: booking.starts_at,
-    neighborhood: booking.neighborhood,
-    address: booking.address,
-  });
-  revalidatePath("/");
-  return {
-    ok: true,
-    message: email.sent
-      ? "Agendamento confirmado e cliente avisado por e-mail."
-      : email.configured
-        ? "Agendamento confirmado, mas não foi possível enviar o e-mail ao cliente."
-        : "Agendamento confirmado. Configure o Resend para avisar o cliente por e-mail.",
-  };
+  return result.ok
+    ? {
+        ok: true,
+        message: "Agendamento confirmado. O aviso será enviado por e-mail.",
+      }
+    : result;
 }
 
 export async function reviewBooking(

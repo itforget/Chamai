@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
+import { useCurrentTime } from "@/modules/availability/use-current-time";
 import {
   ArrowRight,
   CalendarDays,
@@ -13,6 +14,7 @@ import {
 import { formatDay, formatTime, money } from "@/modules/availability/engine";
 import {
   changeBookingStatus,
+  cancelBooking,
   confirmBooking,
   reviewBooking,
 } from "@/modules/bookings/actions";
@@ -42,11 +44,13 @@ export function BookingsView({
   onRefresh: () => void;
   onReschedule?: (booking: Booking) => void;
 }) {
+  const now = useCurrentTime();
   const [tab, setTab] = useState<"upcoming" | "history">("upcoming");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [target, setTarget] = useState<Booking | null>(null);
   const [intent, setIntent] = useState<"cancel" | "review">("cancel");
   const [rating, setRating] = useState(5);
+  const [cancellationReason, setCancellationReason] = useState("");
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
@@ -66,7 +70,10 @@ export function BookingsView({
   function change(booking: Booking, status: BookingStatus) {
     startTransition(async () => {
       try {
-        const result = await changeBookingStatus(booking.id, status);
+        const result =
+          status === "cancelled"
+            ? await cancelBooking(booking.id, cancellationReason)
+            : await changeBookingStatus(booking.id, status);
         if (!result.ok) {
           setFeedback(result.message, "error");
           return;
@@ -273,6 +280,12 @@ export function BookingsView({
                       {booking.id.slice(0, 8)}
                     </p>
                   </details>
+                  {booking.cancellationReason && (
+                    <p className="mt-3 text-sm text-copy">
+                      <strong>Motivo do cancelamento:</strong>{" "}
+                      {booking.cancellationReason}
+                    </p>
+                  )}
                   {booking.rating && (
                     <p className="inline-flex items-center gap-1 text-[#b68117]">
                       <Star size={14} fill="currentColor" /> Sua avaliação:{" "}
@@ -304,6 +317,25 @@ export function BookingsView({
                           Cancelar
                         </button>
                       </>
+                    )}
+                  {professional &&
+                    ["pending", "confirmed"].includes(booking.status) &&
+                    now &&
+                    Date.parse(booking.start) > now.getTime() && (
+                      <button
+                        className="ui-text-button text-action"
+                        disabled={pending}
+                        onClick={() => {
+                          setTarget(booking);
+                          setIntent("cancel");
+                          setCancellationReason("");
+                          setMessage("");
+                        }}
+                      >
+                        {booking.status === "pending"
+                          ? "Recusar pedido"
+                          : "Cancelar atendimento"}
+                      </button>
                     )}
                   {professional && booking.status === "pending" && (
                     <button
@@ -372,10 +404,13 @@ export function BookingsView({
         <Dialog
           title={
             intent === "cancel"
-              ? "Cancelar este agendamento?"
+              ? professional && target.status === "pending"
+                ? "Recusar este pedido?"
+                : "Cancelar este agendamento?"
               : "Como foi o atendimento?"
           }
           onClose={() => setTarget(null)}
+          closeDisabled={pending}
         >
           <div className="grid gap-5 p-5 sm:p-6">
             {message && messageTone === "error" && (
@@ -391,12 +426,33 @@ export function BookingsView({
                   O horário será liberado para outras pessoas. Você poderá fazer
                   um novo agendamento quando quiser.
                 </p>
+                <label className="ui-label">
+                  Motivo {professional ? "(obrigatório)" : "(opcional)"}
+                  <textarea
+                    className="ui-field"
+                    value={cancellationReason}
+                    onChange={(event) =>
+                      setCancellationReason(event.target.value)
+                    }
+                    maxLength={500}
+                    minLength={professional ? 5 : undefined}
+                    required={professional}
+                    rows={3}
+                  />
+                </label>
                 <button
                   className="ui-button ui-button-danger"
-                  disabled={pending}
+                  disabled={
+                    pending ||
+                    (professional && cancellationReason.trim().length < 5)
+                  }
                   onClick={() => change(target, "cancelled")}
                 >
-                  {pending ? "Cancelando…" : "Sim, cancelar agendamento"}
+                  {pending
+                    ? "Cancelando…"
+                    : professional && target.status === "pending"
+                      ? "Sim, recusar pedido"
+                      : "Sim, cancelar agendamento"}
                 </button>
                 <button
                   className="ui-button ui-button-secondary"

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Política de Privacidade"
-      updatedAt="14 de setembro de 2026"
+      updatedAt="21 de setembro de 2026"
       current="privacy"
     >
       <div className="mt-8 grid gap-7 text-[0.97rem] leading-7 text-ink">
@@ -67,10 +67,12 @@ export default function PrivacyPage() {
             avaliações, prevenir fraudes, atender solicitações e melhorar a
             plataforma. A localização é usada para preencher o endereço e a
             Região Administrativa do atendimento. O Chamaí armazena o endereço
-            selecionado no pedido, mas não grava as coordenadas no agendamento.
-            Um cache temporário pode ser usado para reduzir consultas repetidas
-            ao serviço de endereço. O CPF, a data de nascimento e o celular do
-            profissional são dados privados e não aparecem para clientes.
+            selecionado e, quando fornecidas, suas coordenadas no agendamento e
+            nos endereços salvos. Esses dados permitem ao profissional localizar
+            o atendimento. Um cache temporário pode ser usado para reduzir
+            consultas repetidas ao serviço de endereço. O CPF, a data de
+            nascimento e o celular do profissional são dados privados e não
+            aparecem para clientes.
           </p>
         </section>
 
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
             4. Compartilhamento
           </h2>
           <p className="mt-2">
-            Quando um agendamento é confirmado, compartilhamos com o
+            Quando você solicita um agendamento, compartilhamos com o
             profissional selecionado as informações necessárias para realizar o
             atendimento, como data, horário, endereço, região e observações do
             pedido. Usamos OpenFreeMap e dados do OpenStreetMap para exibir o
@@ -105,7 +107,11 @@ export default function PrivacyPage() {
             </a>
             . Também utilizamos fornecedores de infraestrutura, autenticação,
             e-mail e hospedagem para operar o Chamaí, sempre para as finalidades
-            descritas nesta política.
+            descritas nesta política. O Resend processa e-mails sobre pedidos,
+            confirmações e cancelamentos. A Stripe processa a assinatura dos
+            profissionais; os dados de cartão são informados diretamente à
+            Stripe. O Chamaí registra identificadores e o estado da assinatura,
+            sem armazenar o número completo do cartão.
           </p>
         </section>
 
