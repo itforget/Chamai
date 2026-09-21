@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import {
@@ -55,6 +56,7 @@ import { ProfessionalCard } from "./professional-card";
 import { ProfessionalInvitation } from "./professional-invitation";
 import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
 import { ProfessionalProfileDialog } from "./professional-profile-dialog";
+import { AccountDeletionDialog } from "./account-deletion-dialog";
 import { EmptyState } from "./empty-state";
 
 type SearchFilters = {
@@ -160,6 +162,7 @@ export function Marketplace({
     useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [help, setHelp] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number | null>(
     initialUrlState.maxPrice,
@@ -581,6 +584,16 @@ export function Marketplace({
                         </button>
                       </>
                     )}
+                    <button
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        setDeletingAccount(true);
+                      }}
+                    >
+                      <Trash2 size={16} />
+                      Excluir conta
+                    </button>
                     <span className="my-1 h-px bg-line" />
                     <button
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
@@ -1072,6 +1085,12 @@ export function Marketplace({
             >
               Termos de Uso
             </a>
+            <a
+              className="font-bold text-forest transition hover:text-coral-dark"
+              href="/exclusao-de-dados"
+            >
+              Exclusão de dados
+            </a>
             <button
               className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
               onClick={() => setHelp(true)}
@@ -1192,7 +1211,14 @@ export function Marketplace({
           viewer={initial.viewer}
           onClose={() => setEditingProfile(false)}
           onRefresh={refresh}
+          onDeleteRequest={() => {
+            setEditingProfile(false);
+            setDeletingAccount(true);
+          }}
         />
+      )}
+      {deletingAccount && (
+        <AccountDeletionDialog onClose={() => setDeletingAccount(false)} />
       )}
       {help && (
         <Dialog title="Como funciona o Chamaí" onClose={() => setHelp(false)}>

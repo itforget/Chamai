@@ -13,9 +13,15 @@ test("páginas públicas explicam localização e assinatura", async ({ page }) 
     .first()
     .click();
   await expect(page.getByText(/R\$ 80 por mês/)).toBeVisible();
+  await page
+    .getByRole("link", { name: "Exclusão de dados", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Exclusão de dados da conta" }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(
-    page.getByRole("heading", { name: "Termos de Uso", exact: true }),
+    page.getByRole("heading", { name: "Exclusão de dados da conta" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { createStripeClient } from "@/lib/stripe";
+import { AccountDeletionError, eraseUserAccount } from "./deletion";
 import { normalizeCpf, professionalRegistrationInput } from "./validation";
 
 function registrationErrorMessage(message: string) {
@@ -83,6 +85,50 @@ export async function signOut() {
   const client = await createClient();
   if (client) await client.auth.signOut();
   revalidatePath("/");
+}
+
+export async function deleteOwnAccount(confirmation: string) {
+  if (confirmation !== "EXCLUIR")
+    return { ok: false, message: "Digite EXCLUIR para confirmar." };
+  const client = await createClient();
+  const admin = createAdminClient();
+  if (!client || !admin)
+    return {
+      ok: false,
+      message: "A exclusão está temporariamente indisponível. Tente novamente.",
+    };
+  const {
+    data: { user },
+    error: authError,
+  } = await client.auth.getUser();
+  if (authError || !user)
+    return { ok: false, message: "Entre na sua conta para continuar." };
+
+  try {
+    await eraseUserAccount(admin, createStripeClient(), user.id);
+  } catch (error) {
+    if (error instanceof AccountDeletionError) {
+      return {
+        ok: false,
+        message:
+          error.code === "active_bookings"
+            ? "Conclua ou cancele seus agendamentos em aberto antes de excluir a conta."
+            : error.code === "billing_unavailable"
+              ? "Não foi possível cancelar a assinatura. Tente novamente mais tarde."
+              : "A exclusão está temporariamente indisponível. Tente novamente mais tarde.",
+      };
+    }
+    console.error("account_deletion_failed");
+    return {
+      ok: false,
+      message:
+        "Não foi possível excluir a conta. Tente novamente ou fale com o suporte.",
+    };
+  }
+
+  await client.auth.signOut({ scope: "local" });
+  revalidatePath("/");
+  return { ok: true, message: "Conta excluída." };
 }
 
 export async function registerProfessional(input: unknown) {

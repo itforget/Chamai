@@ -147,6 +147,16 @@ export default function PrivacyPage() {
             </a>
             .
           </p>
+          <p className="mt-2">
+            Para excluir sua conta e os dados associados, siga as{" "}
+            <Link
+              className="font-bold text-forest underline underline-offset-4"
+              href="/exclusao-de-dados"
+            >
+              instruções de exclusão de dados
+            </Link>
+            .
+          </p>
         </section>
 
         <section>

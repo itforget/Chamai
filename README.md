@@ -225,6 +225,21 @@ npx supabase db lint --local --schema public
 npx supabase db advisors --local --type all
 ```
 
+## Exclusão de conta
+
+Pessoas autenticadas encontram **Excluir conta** no menu da conta; profissionais
+também encontram a opção em **Editar perfil**. A exclusão exige digitar
+EXCLUIR e não prossegue enquanto houver agendamentos em aberto. Após a
+confirmação, o servidor remove as fotos do Storage, cancela a assinatura
+profissional na Stripe (quando existir) e exclui o usuário no Supabase Auth.
+As referências do banco apagam os dados associados à conta. A migration
+20260921190000_delete_user_account.sql precisa estar aplicada para esse fluxo.
+
+A página pública /exclusao-de-dados explica o procedimento e oferece um
+contato para quem perdeu o acesso à conta. No painel de desenvolvedor da Meta,
+use a URL pública dessa página no campo **Data Deletion Instructions URL**. O
+Chamaí não implementa um callback automático de exclusão iniciado pela Meta.
+
 ## Escopo desta entrega
 
 O Chamaí funciona como marketplace, agendador e ferramenta de gestão para

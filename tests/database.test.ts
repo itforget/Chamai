@@ -803,6 +803,7 @@ describe("prontidão para lançamento", () => {
           "select * from public.booking_notifications",
           "select * from public.billing_checkout_attempts",
           "select * from public.claim_booking_notifications(10)",
+          "select public.account_deletion_ready()",
           "select public.protect_signup_cpf('52998224725', 'test@example.com')",
         ]) {
           await db.exec("savepoint denied");
@@ -1015,6 +1016,96 @@ describe("prontidão para lançamento", () => {
           )
         ).rows,
       ).toHaveLength(0);
+    });
+  });
+});
+
+describe("exclusão de conta", () => {
+  it("apaga o CPF criptografado junto com a conta", async () => {
+    await inTransaction(async () => {
+      const userId = "77777777-7777-4777-8777-777777777777";
+      const cpf = await db.query<{ vault_secret_id: string }>(
+        "select vault_secret_id from private.user_cpfs where user_id = $1",
+        [userId],
+      );
+      expect(cpf.rows).toHaveLength(1);
+      await db.query("delete from auth.users where id = $1", [userId]);
+      expect(
+        (
+          await db.query(
+            "select user_id from private.user_cpfs where user_id = $1",
+            [userId],
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query("select id from vault.secrets where id = $1", [
+            cpf.rows[0].vault_secret_id,
+          ])
+        ).rows,
+      ).toHaveLength(0);
+    });
+  });
+
+  it("remove agendamentos e dados vinculados ao excluir o cliente", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query(
+        "insert into public.customer_addresses(customer_id, label, address, neighborhood, is_default) values ($1, 'Casa para exclusao', 'SQN 100, bloco A', 'Plano Piloto', false)",
+        [customerUser],
+      );
+      await db.query("delete from auth.users where id = $1", [customerUser]);
+      expect(
+        (await db.query("select id from public.bookings where id = $1", [id]))
+          .rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query(
+            "select id from public.customer_addresses where customer_id = $1",
+            [customerUser],
+          )
+        ).rows,
+      ).toHaveLength(0);
+    });
+  });
+
+  it("remove agendamentos e perfil profissional ao excluir o profissional", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query("delete from auth.users where id = $1", [
+        professionalUser,
+      ]);
+      expect(
+        (await db.query("select id from public.bookings where id = $1", [id]))
+          .rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query("select id from public.professionals where id = $1", [
+            professionalId,
+          ])
+        ).rows,
+      ).toHaveLength(0);
+    });
+  });
+
+  it("preserva agendamento alheio ao apagar somente quem o cancelou", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      const thirdUser = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+      await db.query("insert into auth.users(id) values ($1)", [thirdUser]);
+      await db.query(
+        "update public.bookings set cancelled_by = $1 where id = $2",
+        [thirdUser, id],
+      );
+      await db.query("delete from auth.users where id = $1", [thirdUser]);
+      const booking = await db.query<{ cancelled_by: string | null }>(
+        "select cancelled_by from public.bookings where id = $1",
+        [id],
+      );
+      expect(booking.rows[0].cancelled_by).toBeNull();
     });
   });
 });

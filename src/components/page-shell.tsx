@@ -48,6 +48,12 @@ export function PageShell({
           >
             Privacidade
           </Link>
+          <Link
+            className="inline-flex min-h-11 items-center rounded-lg underline-offset-4 hover:underline"
+            href="/exclusao-de-dados"
+          >
+            Exclusão de dados
+          </Link>
         </footer>
       </div>
     </main>

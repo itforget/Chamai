@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, ImagePlus } from "lucide-react";
+import { Check, ImagePlus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   saveProfessionalAvatar,
@@ -18,10 +18,12 @@ export function ProfessionalProfileDialog({
   viewer,
   onClose,
   onRefresh,
+  onDeleteRequest,
 }: {
   viewer: Viewer;
   onClose: () => void;
   onRefresh: () => void;
+  onDeleteRequest: () => void;
 }) {
   const [message, setMessage] = useState("");
   const [messageIsSuccess, setMessageIsSuccess] = useState(false);
@@ -208,6 +210,22 @@ export function ProfessionalProfileDialog({
           <Check size={17} /> {pending ? "Salvando…" : "Salvar perfil"}
         </button>
       </form>
+      <section className="mx-5 mb-5 grid gap-3 border-t border-line pt-5 sm:mx-6 sm:mb-6">
+        <h3 className="font-display text-lg font-extrabold text-forest">
+          Exclusão da conta
+        </h3>
+        <p className="text-sm text-muted">
+          Você pode excluir sua conta e os dados associados a ela.
+        </p>
+        <button
+          type="button"
+          className="ui-button ui-button-danger w-fit"
+          disabled={pending || mediaPending}
+          onClick={onDeleteRequest}
+        >
+          <Trash2 size={17} aria-hidden="true" /> Excluir conta
+        </button>
+      </section>
     </Dialog>
   );
 }
