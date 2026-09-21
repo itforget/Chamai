@@ -158,13 +158,14 @@ Resend como senha. Defina também o nome do remetente como `Chamaí`.
 ## Autenticação
 
 O cadastro e o login por e-mail/senha usam o Supabase Auth. A confirmação de
-e-mail e o login com Google retornam por `/auth/callback`, onde o código PKCE é
+e-mail e o login com Google ou Facebook retornam por `/auth/callback`, onde o código PKCE é
 trocado por uma sessão armazenada em cookies.
 
 Cada e-mail representa uma única conta e pode recuperar a senha por e-mail. Toda pessoa pode contratar serviços e,
 quando quiser oferecer seus próprios serviços, cria um perfil profissional no
 mesmo login. O perfil profissional libera o painel administrativo sem remover a
-área de agendamentos do cliente. O mesmo fluxo vale para e-mail/senha e Google.
+área de agendamentos do cliente. O mesmo fluxo vale para e-mail/senha, Google e
+Facebook.
 
 Para habilitar o Google no projeto hospedado:
 
@@ -189,7 +190,33 @@ de autenticação, configure um domínio personalizado no Supabase, por exemplo
 cliente OAuth do Google. Esse recurso é um adicional pago do Supabase.
 
 O Client Secret do Google fica apenas no Supabase e nunca deve ser colocado em
-uma variável `` ou enviado ao navegador.
+uma variável `NEXT_PUBLIC_` ou enviado ao navegador.
+
+Para habilitar o Facebook no projeto hospedado:
+
+1. em **Meta for Developers**, crie um app com o caso de uso **Authentication
+   and Account Creation** e configure **Facebook Login**;
+2. confirme que as permissões `public_profile` e `email` estão disponíveis. O
+   login no Supabase exige que o Facebook envie um e-mail confirmado;
+3. em **Facebook Login → Settings → Valid OAuth Redirect URIs**, adicione a
+   **Callback URL** exibida em **Supabase → Authentication → Providers → Facebook**
+   (`https://SEU_PROJECT_REF.supabase.co/auth/v1/callback`). Esta é a URL que a
+   Meta deve chamar, não a rota `/auth/callback` do Chamaí;
+4. em **App Settings → Basic**, informe o domínio, a URL de privacidade
+   (`https://SEU_DOMINIO/privacidade`) e a URL de exclusão de dados
+   (`https://SEU_DOMINIO/exclusao-de-dados`). Informe também os termos
+   (`https://SEU_DOMINIO/termos`) quando solicitados;
+5. copie o **App ID** e o **App Secret** para o provedor Facebook no Supabase e
+   habilite-o. O App Secret fica apenas no Supabase;
+6. em **Supabase → Authentication → URL Configuration**, permita
+   `http://localhost:3000/auth/callback` e
+   `https://SEU_DOMINIO/auth/callback`. Teste com uma conta que tenha papel no
+   app da Meta; para liberar o login a todos, publique o app e conclua as
+   verificações exigidas pela Meta.
+
+Se usar o Supabase Auth local, adicione também
+`http://localhost:54321/auth/v1/callback` às URLs de retorno do Facebook e
+configure o provedor local com o App ID e o App Secret por variáveis de ambiente.
 
 ## Estrutura
 

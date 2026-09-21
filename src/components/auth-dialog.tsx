@@ -30,6 +30,18 @@ export function GoogleIcon() {
   );
 }
 
+export function FacebookIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+      <circle cx="12" cy="12" r="11" fill="#1877F2" />
+      <path
+        fill="white"
+        d="M13.4 20v-6.9h2.3l.4-2.7h-2.7V8.7c0-.8.2-1.3 1.3-1.3h1.5V5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v1.7H8v2.7h2.3V20h3.1Z"
+      />
+    </svg>
+  );
+}
+
 export function AuthDialog({
   onClose,
   onSuccess,
@@ -45,26 +57,26 @@ export function AuthDialog({
   const [messageIsSuccess, setMessageIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  function signInWithGoogle() {
+  function signInWithSocial(provider: "google" | "facebook") {
     startTransition(async () => {
       setMessage("");
       setMessageIsSuccess(false);
       const client = createClient();
       if (!client) {
         setMessage(
-          "O acesso com Google está temporariamente indisponível. Tente novamente.",
+          `O acesso com ${provider === "google" ? "Google" : "Facebook"} está temporariamente indisponível. Tente novamente.`,
         );
         return;
       }
       const { error } = await client.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(professionalIntent ? "/?professional=1" : "/")}`,
         },
       });
       if (error)
         setMessage(
-          "Não foi possível iniciar o login com Google. Tente novamente.",
+          `Não foi possível iniciar o login com ${provider === "google" ? "Google" : "Facebook"}. Tente novamente.`,
         );
     });
   }
@@ -145,10 +157,19 @@ export function AuthDialog({
               type="button"
               className="ui-button ui-button-secondary w-full"
               disabled={pending}
-              onClick={signInWithGoogle}
+              onClick={() => signInWithSocial("google")}
             >
               <GoogleIcon />
               Continuar com Google
+            </button>
+            <button
+              type="button"
+              className="ui-button ui-button-secondary w-full"
+              disabled={pending}
+              onClick={() => signInWithSocial("facebook")}
+            >
+              <FacebookIcon />
+              Continuar com Facebook
             </button>
             <div className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               <span>ou use seu e-mail</span>
