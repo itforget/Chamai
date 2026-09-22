@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <li>
               para profissionais: nome, sobrenome, CPF, data de nascimento,
               celular, nome profissional, regiões atendidas e serviços
-              oferecidos;
+              oferecidos, além da foto de perfil e das imagens dos serviços;
             </li>
             <li>
               dados básicos enviados pelo Google ou Facebook quando você escolhe
@@ -109,7 +109,9 @@ export default function PrivacyPage() {
             </a>
             . Também utilizamos fornecedores de infraestrutura, autenticação,
             e-mail e hospedagem para operar o Chamaí, sempre para as finalidades
-            descritas nesta política. O Resend processa e-mails sobre pedidos,
+            descritas nesta política. As imagens enviadas por profissionais são
+            analisadas pelo Sightengine para detectar possível conteúdo adulto
+            antes de serem publicadas. O Resend processa e-mails sobre pedidos,
             confirmações e cancelamentos. A Stripe processa a assinatura dos
             profissionais; os dados de cartão são informados diretamente à
             Stripe. O Chamaí registra identificadores e o estado da assinatura,

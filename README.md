@@ -66,6 +66,29 @@ Depois, adicione `NEXT_PUBLIC_SUPABASE_URL` e
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ao projeto da Vercel. Nunca coloque uma
 `service_role` ou secret key em variável ``.
 
+## Moderação das imagens profissionais
+
+Fotos de perfil e dos serviços passam pelo modelo `nudity-2.1` do Sightengine
+antes de serem publicadas. Imagens classificadas como atividade sexual,
+exposição sexual, erotismo, muito sugestivas ou contendo brinquedos sexuais são
+recusadas. Se o serviço estiver indisponível ou as credenciais não estiverem
+configuradas, nenhuma imagem nova é publicada.
+
+Crie uma conta gratuita no Sightengine, copie as credenciais da API e configure
+no servidor:
+
+```dotenv
+SIGHTENGINE_API_USER=seu_api_user
+SIGHTENGINE_API_SECRET=seu_api_secret
+SUPABASE_SERVICE_ROLE_KEY=sua_service_role
+```
+
+Adicione as mesmas variáveis na Vercel sem o prefixo `NEXT_PUBLIC_`. Configure
+também os limites de uso no painel do Sightengine. A migration
+`20260922200000_require_professional_image_moderation.sql` bloqueia uploads
+diretos no bucket público; aplique-a com seu fluxo da Supabase CLI. Imagens que
+já estavam publicadas antes dessa migration não são analisadas retroativamente.
+
 ## E-mails de confirmação
 
 Quando o profissional confirma um pedido pendente, o Chamaí envia o aviso ao

@@ -2,11 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Check, ImagePlus, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import {
-  saveProfessionalAvatar,
-  saveProfessionalProfile,
-} from "@/modules/bookings/actions";
+import { saveProfessionalProfile } from "@/modules/bookings/actions";
+import { uploadProfessionalImage } from "@/modules/media/client";
 import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { StatusMessage } from "./status-message";
@@ -30,53 +27,15 @@ export function ProfessionalProfileDialog({
   const [pending, startTransition] = useTransition();
   const [mediaPending, setMediaPending] = useState(false);
 
-  function fileExtension(file: File) {
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    return extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
-      ? extension
-      : null;
-  }
-
   async function uploadAvatar(file: File) {
-    const extension = fileExtension(file);
-    if (
-      !extension ||
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    ) {
-      setMessage("Envie uma imagem JPG, PNG ou WebP.");
-      setMessageIsSuccess(false);
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setMessage("Cada foto pode ter no máximo 5 MB.");
-      setMessageIsSuccess(false);
-      return;
-    }
-    const client = createClient();
-    if (!client) {
-      setMessage("O envio de fotos está temporariamente indisponível.");
-      setMessageIsSuccess(false);
-      return;
-    }
-    const path = `${viewer.id}/avatar/${crypto.randomUUID()}.${extension}`;
     setMediaPending(true);
     setMessage("");
     setMessageIsSuccess(false);
     try {
-      const { error } = await client.storage
-        .from("professional-media")
-        .upload(path, file, { contentType: file.type, upsert: false });
-      if (error) throw error;
-      const result = await saveProfessionalAvatar(path);
-      if (!result.ok) {
-        await client.storage.from("professional-media").remove([path]);
-        setMessage(result.message);
-        setMessageIsSuccess(false);
-        return;
-      }
+      const result = await uploadProfessionalImage(file, "avatar");
       setMessage(result.message);
-      setMessageIsSuccess(true);
-      onRefresh();
+      setMessageIsSuccess(result.ok);
+      if (result.ok) onRefresh();
     } catch {
       setMessage("Não foi possível enviar esta foto. Tente novamente.");
       setMessageIsSuccess(false);
@@ -181,7 +140,8 @@ export function ProfessionalProfileDialog({
             </h3>
             <p className="text-sm text-muted">
               JPG, PNG ou WebP de até 5 MB. As fotos dos serviços são
-              adicionadas ao criar ou editar cada serviço.
+              adicionadas ao criar ou editar cada serviço. Todas as imagens
+              passam por uma verificação automática de conteúdo explícito.
             </p>
           </div>
           <label className="ui-button ui-button-secondary w-fit cursor-pointer focus-within:ring-2 focus-within:ring-forest-3">

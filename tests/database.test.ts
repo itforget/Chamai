@@ -710,25 +710,33 @@ describe("agenda no PostgreSQL", () => {
 
   it("vincula cada foto à oferta que o profissional escolheu", async () => {
     const path = `${professionalUser}/gallery/99999999-9999-4999-8999-999999999999.webp`;
-    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
-      professionalUser,
-    ]);
     await db.query(
       "insert into storage.objects (bucket_id, name, owner_id) values ('professional-media', $1, $2)",
       [path, professionalUser],
     );
+    const permission = await db.query<{ allowed: boolean }>(
+      `select has_function_privilege(
+        'authenticated',
+        'public.add_professional_service_gallery_image(uuid, text)',
+        'execute'
+      ) as allowed`,
+    );
+    expect(permission.rows[0].allowed).toBe(false);
+
+    await db.exec("set role service_role");
     const image = await db.query<{
-      add_professional_service_gallery_image: string;
-    }>("select public.add_professional_service_gallery_image($1, $2)", [
-      serviceId,
-      path,
-    ]);
+      add_moderated_professional_service_gallery_image: string;
+    }>(
+      "select public.add_moderated_professional_service_gallery_image($1, $2, $3)",
+      [professionalUser, serviceId, path],
+    );
+    await db.exec("reset role");
     const gallery = await db.query<{
       professional_service_id: string;
       storage_path: string;
     }>(
       "select professional_service_id, storage_path from public.professional_service_gallery_images where id = $1",
-      [image.rows[0].add_professional_service_gallery_image],
+      [image.rows[0].add_moderated_professional_service_gallery_image],
     );
     expect(gallery.rows[0]).toEqual({
       professional_service_id: serviceId,

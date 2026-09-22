@@ -1,5 +1,18 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowRight, Check, Clock3, Heart, MapPin, Star } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Heart,
+  Images,
+  MapPin,
+  Star,
+} from "lucide-react";
 import {
   durationLabel,
   formatDay,
@@ -32,6 +45,9 @@ export function ProfessionalCard({
   onGallery: () => void;
 }) {
   const gallery = pro.gallery || [];
+  const [activeImage, setActiveImage] = useState(0);
+  const activeImageIndex = gallery.length ? activeImage % gallery.length : 0;
+  const currentImage = gallery[activeImageIndex];
   const buttonFocus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-3 focus-visible:ring-offset-2";
 
@@ -140,45 +156,95 @@ export function ProfessionalCard({
           <p className="mt-1">{pro.neighborhoods.join(" · ")}</p>
         </div>
       </details>
-      {gallery.length ? (
-        <button
-          type="button"
-          aria-label={`Ver fotos dos trabalhos de ${pro.name}`}
-          onClick={onGallery}
-          className={`mt-3 rounded-lg text-left ${buttonFocus}`}
+      {currentImage ? (
+        <section
+          className="mt-3"
+          aria-label={`Fotos dos trabalhos de ${pro.name}`}
+          aria-roledescription="carrossel"
         >
-          <span
-            className={`grid gap-2 ${gallery.length === 1 ? "grid-cols-1" : gallery.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}
-          >
-            {gallery.slice(0, 3).map((image) => (
-              <span
-                key={image.id}
-                className="relative aspect-4/3 overflow-hidden rounded-lg bg-cream"
-              >
-                <Image
-                  src={image.url}
-                  alt={`Trabalho realizado por ${pro.name}`}
-                  fill
-                  sizes={
-                    gallery.length === 1
-                      ? "(max-width: 768px) calc(100vw - 80px), 350px"
-                      : gallery.length === 2
-                        ? "(max-width: 768px) 43vw, 180px"
-                        : "(max-width: 768px) 27vw, 120px"
+          <div className="group relative aspect-4/3 overflow-hidden rounded-xl bg-cream">
+            <button
+              type="button"
+              className={`absolute inset-0 z-10 rounded-xl ${buttonFocus}`}
+              aria-label={`Abrir foto ${activeImageIndex + 1} de ${gallery.length} de ${pro.name}`}
+              onClick={onGallery}
+            >
+              <Image
+                src={currentImage.url}
+                alt={`Trabalho ${activeImageIndex + 1} de ${gallery.length} realizado por ${pro.name}`}
+                fill
+                sizes="(max-width: 768px) calc(100vw - 72px), 360px"
+                className="object-cover transition duration-300 group-hover:scale-[1.02]"
+              />
+            </button>
+            <span className="pointer-events-none absolute right-2 top-2 z-20 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-bold text-white">
+              {activeImageIndex + 1}/{gallery.length}
+            </span>
+            {gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className={`absolute left-2 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-paper/95 text-forest shadow-soft transition hover:bg-white ${buttonFocus}`}
+                  aria-label="Foto anterior"
+                  onClick={() =>
+                    setActiveImage(
+                      (activeImageIndex - 1 + gallery.length) % gallery.length,
+                    )
                   }
-                  className="object-cover"
-                />
-              </span>
-            ))}
-          </span>
-          <span className="mt-2 inline-flex min-h-8 items-center gap-1 text-xs font-bold text-forest">
-            Ver{" "}
-            {gallery.length === 1
-              ? "foto do trabalho"
-              : `as ${gallery.length} fotos`}
-            <ArrowRight aria-hidden="true" size={14} />
-          </span>
-        </button>
+                >
+                  <ChevronLeft aria-hidden="true" size={20} />
+                </button>
+                <button
+                  type="button"
+                  className={`absolute right-2 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-paper/95 text-forest shadow-soft transition hover:bg-white ${buttonFocus}`}
+                  aria-label="Próxima foto"
+                  onClick={() =>
+                    setActiveImage((activeImageIndex + 1) % gallery.length)
+                  }
+                >
+                  <ChevronRight aria-hidden="true" size={20} />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="mt-1 flex min-h-11 items-center justify-between gap-2">
+            {gallery.length > 1 ? (
+              <div className="flex items-center" aria-label="Escolher foto">
+                {gallery.map((image, index) => (
+                  <button
+                    type="button"
+                    key={image.id}
+                    className={`grid size-8 place-items-center rounded-full ${buttonFocus}`}
+                    aria-label={`Mostrar foto ${index + 1}`}
+                    aria-current={
+                      index === activeImageIndex ? "true" : undefined
+                    }
+                    onClick={() => setActiveImage(index)}
+                  >
+                    <span
+                      className={`size-2 rounded-full transition-colors ${index === activeImageIndex ? "bg-forest" : "bg-line"}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              onClick={onGallery}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-forest hover:bg-mint ${buttonFocus}`}
+            >
+              <Images aria-hidden="true" size={15} />
+              {gallery.length === 1
+                ? "Ampliar foto"
+                : `Ver todas (${gallery.length})`}
+            </button>
+          </div>
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            Foto {activeImageIndex + 1} de {gallery.length}
+          </p>
+        </section>
       ) : null}
       <div className="mt-auto pt-5">
         <p className="flex items-center gap-1.5 text-xs font-bold text-copy">

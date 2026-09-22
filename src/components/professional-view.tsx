@@ -22,12 +22,12 @@ import {
 import { money } from "@/modules/availability/engine";
 import {
   deleteProfessionalService,
-  addProfessionalServiceGalleryImage,
   deleteProfessionalServiceGalleryImage,
   saveProfessionalService,
   setProfessionalServiceStatus,
   setSchedule,
 } from "@/modules/bookings/actions";
+import { uploadProfessionalImage } from "@/modules/media/client";
 import {
   durationMetric,
   professionalMetrics,
@@ -43,7 +43,6 @@ import type {
 import { BookingsView } from "./bookings-view";
 import { ServiceSelect } from "./service-select";
 import { StatusMessage, type StatusTone } from "./status-message";
-import { createClient } from "@/lib/supabase/client";
 import { EmptyState } from "./empty-state";
 import { Dialog } from "./dialog";
 
@@ -360,7 +359,8 @@ function ServiceEditor({
             <h4 className="font-bold text-forest">Fotos deste serviço</h4>
             <p className="text-sm text-muted">
               Mostre resultados do seu trabalho. Até 6 fotos, JPG, PNG ou WebP
-              de até 5 MB.
+              de até 5 MB. As imagens passam por verificação automática de
+              conteúdo explícito.
             </p>
           </div>
           <span className="shrink-0 text-sm font-bold text-muted">
@@ -538,56 +538,8 @@ export function ProfessionalView({
     setMessageTone(tone);
   }
 
-  function fileExtension(file: File) {
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    return extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
-      ? extension
-      : null;
-  }
-
   async function uploadServiceGalleryImage(serviceId: string, file: File) {
-    const extension = fileExtension(file);
-    if (
-      !extension ||
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    ) {
-      setFeedback("Envie uma imagem JPG, PNG ou WebP.", "error");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setFeedback("Cada foto pode ter no máximo 5 MB.", "error");
-      return;
-    }
-    const client = createClient();
-    if (!client || !viewer) {
-      setFeedback(
-        "O envio de fotos está temporariamente indisponível.",
-        "error",
-      );
-      return false;
-    }
-    const path = `${viewer.id}/gallery/${crypto.randomUUID()}.${extension}`;
-    try {
-      const { error } = await client.storage
-        .from("professional-media")
-        .upload(path, file, { contentType: file.type, upsert: false });
-      if (error) {
-        return false;
-      }
-      const result = await addProfessionalServiceGalleryImage(serviceId, path);
-      if (!result.ok) {
-        await client.storage.from("professional-media").remove([path]);
-        setFeedback(result.message, "error");
-        return false;
-      }
-      return true;
-    } catch {
-      setFeedback(
-        "Não foi possível enviar esta foto. Tente novamente.",
-        "error",
-      );
-      return false;
-    }
+    return uploadProfessionalImage(file, "gallery", serviceId);
   }
 
   function removeServiceGalleryImage(id: string) {
@@ -728,14 +680,15 @@ export function ProfessionalView({
             uploadServiceGalleryImage(result.id!, file),
           ),
         );
-        const uploaded = uploads.filter(Boolean).length;
+        const uploaded = uploads.filter((upload) => upload.ok).length;
+        const firstFailure = uploads.find((upload) => !upload.ok);
         const success = service
           ? "Serviço atualizado."
           : "Serviço adicionado ao seu catálogo.";
         setFeedback(
           uploaded === galleryFiles.length
             ? success
-            : `${success} ${uploaded} de ${galleryFiles.length} fotos foram enviadas.`,
+            : `${success} ${uploaded} de ${galleryFiles.length} fotos foram enviadas. ${firstFailure?.message || ""}`,
           uploaded === galleryFiles.length ? "success" : "error",
         );
         setEditingService(null);

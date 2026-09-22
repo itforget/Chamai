@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   bookingInput,
@@ -267,43 +268,6 @@ export async function saveProfessionalProfile(input: unknown): Promise<Result> {
   });
 }
 
-const professionalMediaPath = z
-  .string()
-  .regex(
-    /^[0-9a-f-]{36}\/(avatar|gallery)\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/,
-  );
-
-export async function saveProfessionalAvatar(path: string): Promise<Result> {
-  if (!professionalMediaPath.safeParse(path).success)
-    return { ok: false, message: "Arquivo de perfil inválido." };
-  const client = await createClient();
-  if (!client)
-    return { ok: false, message: "O envio de foto está indisponível." };
-  const { data, error } = await client.rpc("save_professional_avatar", {
-    p_storage_path: path,
-  });
-  if (error) return { ok: false, message: readableError(error.message) };
-  if (typeof data === "string" && data !== path) {
-    await client.storage.from("professional-media").remove([data]);
-  }
-  revalidatePath("/");
-  return { ok: true, message: "Foto de perfil atualizada." };
-}
-
-export async function addProfessionalServiceGalleryImage(
-  serviceId: string,
-  path: string,
-): Promise<Result> {
-  if (!z.uuid().safeParse(serviceId).success)
-    return { ok: false, message: "Serviço inválido." };
-  if (!professionalMediaPath.safeParse(path).success)
-    return { ok: false, message: "Arquivo de galeria inválido." };
-  return call("add_professional_service_gallery_image", {
-    p_service_id: serviceId,
-    p_storage_path: path,
-  });
-}
-
 export async function deleteProfessionalServiceGalleryImage(
   id: string,
 ): Promise<Result> {
@@ -312,13 +276,16 @@ export async function deleteProfessionalServiceGalleryImage(
   const client = await createClient();
   if (!client)
     return { ok: false, message: "A remoção de foto está indisponível." };
+  const admin = createAdminClient();
+  if (!admin)
+    return { ok: false, message: "A remoção de foto está indisponível." };
   const { data, error } = await client.rpc(
     "delete_professional_service_gallery_image",
     { p_image_id: id },
   );
   if (error) return { ok: false, message: readableError(error.message) };
   if (typeof data === "string") {
-    const { error: storageError } = await client.storage
+    const { error: storageError } = await admin.storage
       .from("professional-media")
       .remove([data]);
     if (storageError) {
