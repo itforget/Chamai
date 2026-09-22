@@ -106,6 +106,24 @@ function timeToMinute(value: string) {
   return hours * 60 + minutes;
 }
 
+function createScheduleDraft(
+  schedules: Schedule[],
+  professionalId?: string,
+): ScheduleDraft[] {
+  return weekDays.map((_, weekday) => {
+    const schedule = schedules.find(
+      (item) =>
+        item.professionalId === professionalId && item.weekday === weekday,
+    );
+    return {
+      weekday,
+      enabled: Boolean(schedule),
+      start: minuteToTime(schedule?.start ?? 480),
+      end: minuteToTime(schedule?.end ?? 1080),
+    };
+  });
+}
+
 function ServiceEditor({
   service,
   serviceGroups,
@@ -315,7 +333,7 @@ function ServiceEditor({
           </span>
           <button
             type="button"
-            className="font-bold text-forest transition hover:text-coral-dark"
+            className="ui-text-button shrink-0"
             onClick={() =>
               setSelectedRegions(
                 selectedRegions.length === neighborhoods.length
@@ -486,19 +504,11 @@ export function ProfessionalView({
   );
   const [addingService, setAddingService] = useState(false);
   const professionalId = viewer?.professionalId;
+  const [savedScheduleDraft, setSavedScheduleDraft] = useState<ScheduleDraft[]>(
+    () => createScheduleDraft(schedules, professionalId),
+  );
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft[]>(() =>
-    weekDays.map((_, weekday) => {
-      const schedule = schedules.find(
-        (item) =>
-          item.professionalId === professionalId && item.weekday === weekday,
-      );
-      return {
-        weekday,
-        enabled: Boolean(schedule),
-        start: minuteToTime(schedule?.start ?? 480),
-        end: minuteToTime(schedule?.end ?? 1080),
-      };
-    }),
+    createScheduleDraft(schedules, professionalId),
   );
   const metrics = professionalMetrics(bookings);
   const activeServicesCount = services.filter(
@@ -510,6 +520,15 @@ export function ProfessionalView({
   const professionalName = services[0]?.name || viewer?.name || "";
   const avatarUrl = services[0]?.avatarUrl;
   const workingDaysCount = scheduleDraft.filter((item) => item.enabled).length;
+  const scheduleHasChanges = scheduleDraft.some((item, index) => {
+    const saved = savedScheduleDraft[index];
+    return (
+      !saved ||
+      item.enabled !== saved.enabled ||
+      item.start !== saved.start ||
+      item.end !== saved.end
+    );
+  });
 
   function moveTab(event: React.KeyboardEvent<HTMLButtonElement>) {
     const index = professionalTabs.findIndex((tab) => tab.id === activeTab);
@@ -644,6 +663,7 @@ export function ProfessionalView({
       : 0;
 
   function saveSchedule() {
+    const savedDraft = scheduleDraft.map((item) => ({ ...item }));
     const windows = scheduleDraft
       .filter((item) => item.enabled)
       .map((item) => ({
@@ -651,7 +671,11 @@ export function ProfessionalView({
         start: timeToMinute(item.start),
         end: timeToMinute(item.end),
       }));
-    run(() => setSchedule(windows), "Horários de atendimento atualizados.");
+    run(
+      () => setSchedule(windows),
+      "Horários de atendimento atualizados.",
+      () => setSavedScheduleDraft(savedDraft),
+    );
   }
 
   function handleServiceSave(form: FormData, galleryFiles: File[]) {
@@ -908,7 +932,10 @@ export function ProfessionalView({
                         }).format(metrics.averageRating)}
                   </strong>
                   <span className="text-sm leading-snug text-muted">
-                    avaliação média · {metrics.reviewsLast30Days} avaliações
+                    avaliação média · {metrics.reviewsLast30Days}{" "}
+                    {metrics.reviewsLast30Days === 1
+                      ? "avaliação"
+                      : "avaliações"}
                   </span>
                 </div>
               </article>
@@ -1263,19 +1290,41 @@ export function ProfessionalView({
               })}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
-              <p className="max-w-xs text-xs leading-relaxed text-muted">
-                Os horários só serão atualizados após salvar.
+              <p
+                className={`max-w-xs text-xs leading-relaxed ${scheduleHasChanges ? "font-bold text-warning-text" : "text-muted"}`}
+                role="status"
+                aria-live="polite"
+              >
+                {scheduleHasChanges
+                  ? "Alterações ainda não salvas."
+                  : "Seus horários estão atualizados."}
               </p>
               <button
                 type="button"
-                className="ui-button ui-button-primary shrink-0"
-                disabled={pending}
+                className="ui-button ui-button-primary hidden shrink-0 md:inline-flex"
+                disabled={pending || !scheduleHasChanges}
                 onClick={saveSchedule}
               >
                 <Check size={17} aria-hidden="true" />
                 {pending ? "Salvando…" : "Salvar horários"}
               </button>
             </div>
+            {scheduleHasChanges && (
+              <div className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 rounded-2xl bg-paper p-3 shadow-card md:hidden">
+                <p className="text-xs font-bold text-warning-text">
+                  Horários alterados
+                </p>
+                <button
+                  type="button"
+                  className="ui-button ui-button-primary min-h-11 shrink-0 px-4 py-2"
+                  disabled={pending}
+                  onClick={saveSchedule}
+                >
+                  <Check size={17} aria-hidden="true" />
+                  {pending ? "Salvando…" : "Salvar"}
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>
