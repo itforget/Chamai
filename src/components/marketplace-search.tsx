@@ -46,7 +46,7 @@ export function MarketplaceSearch({
 
   return (
     <form
-      className="relative z-20 mt-6 rounded-2xl border border-line bg-paper p-4 text-ink shadow-card sm:mt-8 sm:p-5 lg:mt-10"
+      className="relative z-20 mt-6 rounded-2xl bg-paper p-4 text-ink shadow-card sm:mt-8 sm:p-5 lg:mt-10"
       aria-label="Encontrar serviços"
       aria-busy={searching}
       autoComplete="off"
@@ -108,7 +108,7 @@ export function MarketplaceSearch({
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral px-7 py-3 font-bold text-ink transition-colors hover:bg-[#f58c6c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+          className="ui-button ui-button-primary px-7 disabled:cursor-wait disabled:opacity-70"
           disabled={searching}
         >
           {searching ? (
@@ -203,7 +203,7 @@ export function MarketplaceSearch({
               <span
                 id="search-day-error"
                 role="alert"
-                className="text-sm text-[#9c422c]"
+                className="text-sm text-action"
               >
                 {dateError}
               </span>

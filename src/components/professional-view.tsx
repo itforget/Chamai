@@ -45,6 +45,7 @@ import { ServiceSelect } from "./service-select";
 import { StatusMessage, type StatusTone } from "./status-message";
 import { EmptyState } from "./empty-state";
 import { Dialog } from "./dialog";
+import { StatusBadge } from "./status-badge";
 
 const professionalTabs = [
   { id: "overview", label: "Visão geral", icon: BarChart3 },
@@ -779,11 +780,11 @@ export function ProfessionalView({
           </div>
           <section
             aria-labelledby="subscription-title"
-            className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-[#b9d5c7] bg-[#f1f8f3]" : "border-[#f1c4b5] bg-[#fff5f1]"}`}
+            className={`grid gap-3 rounded-xl border p-4 ${planIsCurrent ? "border-success-text/25 bg-success-bg" : "border-danger-text/25 bg-danger-bg"}`}
           >
             <div className="flex items-start gap-2.5">
               <span
-                className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-[#fce2da] text-coral-dark"}`}
+                className={`grid size-9 shrink-0 place-items-center rounded-lg ${planIsCurrent ? "bg-mint text-forest" : "bg-paper/70 text-coral-dark"}`}
               >
                 <CreditCard size={18} />
               </span>
@@ -852,22 +853,20 @@ export function ProfessionalView({
                   Visão geral
                 </h2>
               </div>
-              <span
-                className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${planIsCurrent ? "bg-mint text-forest" : "bg-[#f9e5df] text-action"}`}
-              >
+              <StatusBadge tone={planIsCurrent ? "success" : "error"}>
                 <CreditCard size={15} aria-hidden="true" />
                 {planIsTrial
                   ? "Primeiro mês gratuito"
                   : planIsCurrent
                     ? "Pro ativo"
                     : "Renovação necessária"}
-              </span>
+              </StatusBadge>
             </div>
             <p className="mb-4 inline-flex items-center gap-2 text-sm text-copy">
               <BarChart3 size={15} /> Atualizado pela agenda
             </p>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
                 <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
                   <CircleCheckBig size={19} />
                 </span>
@@ -880,8 +879,8 @@ export function ProfessionalView({
                   </span>
                 </div>
               </article>
-              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#fce2da] text-coral-dark">
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-danger-bg text-coral-dark">
                   <BarChart3 size={19} />
                 </span>
                 <div className="grid gap-1.5">
@@ -895,8 +894,8 @@ export function ProfessionalView({
                   </span>
                 </div>
               </article>
-              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#fff0c9] text-[#8a6510]">
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-warning-bg text-warning-text">
                   <Star size={19} />
                 </span>
                 <div className="grid gap-1.5">
@@ -913,8 +912,8 @@ export function ProfessionalView({
                   </span>
                 </div>
               </article>
-              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4 shadow-soft">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#e7effa] text-[#315987]">
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-info-bg text-info-text">
                   <Timer size={19} />
                 </span>
                 <div className="grid gap-1.5">
@@ -989,11 +988,11 @@ export function ProfessionalView({
                   key={service.id}
                 >
                   <div className="min-w-0">
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-bold ${service.status === "active" ? "bg-[#e6f0e9] text-[#3e6559]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
+                    <StatusBadge
+                      tone={service.status === "active" ? "success" : "error"}
                     >
                       {service.status === "active" ? "Ativo" : "Pausado"}
-                    </span>
+                    </StatusBadge>
                     <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-forest sm:text-xl">
                       {service.title}
                     </h3>

@@ -387,7 +387,7 @@ export function AddressMap({
         </p>
       </div>
 
-      <div className="relative h-64 overflow-hidden rounded-2xl border border-line bg-[#f2f3f0] sm:h-80">
+      <div className="relative h-64 overflow-hidden rounded-2xl border border-line bg-map-surface sm:h-80">
         <div
           aria-label="Mapa de Brasília, Distrito Federal. Use os controles do mapa para preencher os campos de endereço."
           className="h-full w-full"
@@ -435,13 +435,13 @@ export function AddressMap({
           </p>
         )}
         {lookupState === "not-found" && (
-          <p className="rounded-lg bg-[#fff4d6] p-3 text-[#8a6510]">
+          <p className="rounded-lg bg-warning-bg p-3 text-warning-text">
             Não encontramos um endereço nesse ponto. Aproxime o mapa e mova o
             pin para a entrada da residência.
           </p>
         )}
         {locationState === "denied" && lookupState === "idle" && (
-          <p className="rounded-lg bg-[#fff4d6] p-3 text-[#8a6510]">
+          <p className="rounded-lg bg-warning-bg p-3 text-warning-text">
             Mova o mapa manualmente ou permita o acesso à sua localização.
           </p>
         )}
@@ -534,7 +534,7 @@ export function AddressMap({
         </p>
       )}
       {addressFields.address && !regionIsServed && (
-        <p className="rounded-lg bg-[#f9e5df] p-3 text-sm text-[#7d3e32]">
+        <p className="rounded-lg bg-danger-bg p-3 text-sm text-danger-text">
           Este profissional não atende a Região Administrativa do local marcado.
           Escolha outro profissional ou ajuste o pin.
         </p>

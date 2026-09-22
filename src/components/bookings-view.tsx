@@ -24,6 +24,7 @@ import type { Booking, BookingStatus } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
 import { StatusMessage, type StatusTone } from "./status-message";
 import { EmptyState } from "./empty-state";
+import { StatusBadge, type StatusBadgeTone } from "./status-badge";
 
 const statusLabels: Record<BookingStatus, string> = {
   pending: "Aguardando confirmação",
@@ -31,6 +32,14 @@ const statusLabels: Record<BookingStatus, string> = {
   in_progress: "Em andamento",
   completed: "Concluído",
   cancelled: "Cancelado",
+};
+
+const statusTones: Record<BookingStatus, StatusBadgeTone> = {
+  pending: "warning",
+  confirmed: "success",
+  in_progress: "warning",
+  completed: "info",
+  cancelled: "error",
 };
 
 export function BookingsView({
@@ -195,7 +204,7 @@ export function BookingsView({
           <div className="grid gap-4">
             {shown.map((booking) => (
               <article
-                className="grid min-w-0 gap-4 rounded-[20px] border border-line bg-paper p-5 shadow-soft sm:p-6 md:grid-cols-[64px_1fr] xl:grid-cols-[64px_1fr_auto]"
+                className="grid min-w-0 gap-4 rounded-2xl border border-line bg-paper p-5 sm:p-6 md:grid-cols-[64px_1fr] xl:grid-cols-[64px_1fr_auto]"
                 key={booking.id}
               >
                 <time
@@ -223,11 +232,9 @@ export function BookingsView({
                     <h3 className="font-display text-lg font-extrabold leading-snug text-forest sm:text-xl">
                       {booking.serviceTitle}
                     </h3>
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-bold ${booking.status === "pending" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "confirmed" ? "bg-[#e6f0e9] text-[#3e6559]" : booking.status === "in_progress" ? "bg-[#fff4d6] text-[#8a6510]" : booking.status === "completed" ? "bg-[#e7effa] text-[#315987]" : "bg-[#f9e5df] text-[#7d3e32]"}`}
-                    >
+                    <StatusBadge tone={statusTones[booking.status]}>
                       {statusLabels[booking.status]}
-                    </span>
+                    </StatusBadge>
                   </div>
                   <p className="mt-1 text-sm text-copy">
                     {professional
@@ -300,7 +307,7 @@ export function BookingsView({
                     </p>
                   )}
                   {booking.rating && (
-                    <p className="inline-flex items-center gap-1 text-[#b68117]">
+                    <p className="inline-flex items-center gap-1 text-warning-text">
                       <Star size={14} fill="currentColor" /> Sua avaliação:{" "}
                       {booking.rating}/5{" "}
                       {booking.review && `· ${booking.review}`}
@@ -509,13 +516,13 @@ export function BookingsView({
                 }}
               >
                 <div
-                  className="flex flex-wrap gap-1 text-[#8a6510]"
+                  className="flex flex-wrap gap-1 text-warning-text"
                   role="group"
                   aria-label="Nota do atendimento"
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
-                      className="grid size-12 place-items-center rounded-xl hover:bg-[#fff4d6]"
+                      className="grid size-12 place-items-center rounded-xl hover:bg-warning-bg"
                       type="button"
                       key={n}
                       aria-label={`${n} ${n === 1 ? "estrela" : "estrelas"}`}

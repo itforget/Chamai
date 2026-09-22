@@ -3,9 +3,9 @@ import { CircleAlert, CircleCheckBig, Info } from "lucide-react";
 export type StatusTone = "success" | "error" | "info";
 
 const toneClass: Record<StatusTone, string> = {
-  success: "bg-[#e6f0e9] text-[#3e6559]",
-  error: "bg-[#f9e5df] text-[#7d3e32]",
-  info: "bg-[#fff4d6] text-[#8a6510]",
+  success: "ui-status-success",
+  error: "ui-status-error",
+  info: "ui-status-warning",
 };
 
 export function StatusMessage({

@@ -32,7 +32,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`m-auto max-h-[min(860px,calc(100dvh-24px))] ${wide ? "w-[min(680px,calc(100%-24px))]" : "w-[min(520px,calc(100%-24px))]"} overflow-auto overscroll-contain rounded-[24px] border border-line bg-paper p-0 text-ink shadow-[0_35px_90px_rgba(11,38,30,.30)] backdrop:bg-[rgba(15,39,32,.60)] backdrop:backdrop-blur-[3px]`}
+      className={`m-auto max-h-[min(860px,calc(100dvh-24px))] ${wide ? "w-[min(680px,calc(100%-24px))]" : "w-[min(520px,calc(100%-24px))]"} overflow-auto overscroll-contain rounded-3xl bg-paper p-0 text-ink shadow-[0_35px_90px_rgba(11,38,30,.30)] backdrop:bg-[rgba(15,39,32,.60)] backdrop:backdrop-blur-[3px]`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

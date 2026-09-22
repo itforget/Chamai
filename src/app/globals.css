@@ -13,9 +13,22 @@
   --color-line: #dedfd7;
   --color-coral: #ee7856;
   --color-coral-dark: #d96140;
+  --color-coral-hover: #f58c6c;
   --color-action: #9c422c;
   --color-mint: #dcece3;
   --color-sun: #f4d37b;
+  --color-success-bg: #e6f0e9;
+  --color-success-text: #3e6559;
+  --color-warning-bg: #fff4d6;
+  --color-warning-text: #8a6510;
+  --color-info-bg: #e7effa;
+  --color-info-text: #315987;
+  --color-danger-bg: #f9e5df;
+  --color-danger-text: #7d3e32;
+  --color-danger-hover: #823622;
+  --color-map-surface: #f2f3f0;
+  --color-sand: #f4ecdc;
+  --color-sand-line: #e0d8c6;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-display: var(--font-manrope), system-ui, sans-serif;
   --shadow-card: 0 18px 50px rgb(24 63 53 / 10%);
@@ -35,11 +48,28 @@
   :where(h1, h2, h3, h4) {
     overflow-wrap: anywhere;
   }
+
+  :where(input, select, textarea) {
+    caret-color: var(--color-forest-3);
+  }
+
+  ::selection {
+    background: var(--color-mint);
+    color: var(--color-ink);
+  }
+
+  html {
+    scrollbar-color: var(--color-forest-3) var(--color-cream-2);
+  }
 }
 
 @layer components {
   .ui-field {
-    @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-paper px-3.5 py-3 text-base font-normal text-ink outline-none transition-colors placeholder:text-muted focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 disabled:cursor-not-allowed disabled:bg-cream-2 disabled:text-muted;
+    @apply min-h-12 w-full min-w-0 rounded-xl border border-line bg-paper px-3.5 py-3 text-base font-normal text-ink outline-none transition-colors placeholder:text-muted hover:border-forest-3/60 focus:border-forest-3 focus:ring-3 focus:ring-forest-3/15 disabled:cursor-not-allowed disabled:bg-cream-2 disabled:text-muted;
+  }
+
+  .ui-field[aria-invalid="true"] {
+    @apply border-action ring-3 ring-action/10;
   }
 
   .ui-label {
@@ -47,11 +77,11 @@
   }
 
   .ui-button {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0;
   }
 
   .ui-button-primary {
-    @apply bg-coral text-ink hover:bg-[#f58c6c];
+    @apply bg-coral text-ink hover:bg-coral-hover;
   }
 
   .ui-button-secondary {
@@ -59,15 +89,15 @@
   }
 
   .ui-button-danger {
-    @apply bg-action text-white hover:bg-[#823622];
+    @apply bg-action text-white hover:bg-danger-hover;
   }
 
   .ui-text-button {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-bold text-forest transition-colors enabled:hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-bold text-forest transition-[color,background-color,transform] enabled:hover:bg-mint enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .ui-choice {
-    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm font-bold text-forest transition-colors hover:border-forest-3 hover:bg-mint;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm font-bold text-forest transition-[color,background-color,border-color,transform] hover:border-forest-3 hover:bg-mint active:translate-y-px;
   }
 
   .ui-choice[aria-pressed="true"] {
@@ -75,7 +105,7 @@
   }
 
   .ui-panel {
-    @apply rounded-[20px] border border-line bg-paper p-5 shadow-soft sm:p-6;
+    @apply rounded-2xl border border-line bg-paper p-5 sm:p-6;
   }
 
   .ui-section-title {
@@ -84,6 +114,26 @@
 
   .ui-form-section {
     @apply grid min-w-0 gap-4 rounded-2xl border border-line bg-cream p-4 sm:p-5;
+  }
+
+  .ui-badge {
+    @apply inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold leading-5;
+  }
+
+  .ui-status-success {
+    @apply bg-success-bg text-success-text;
+  }
+
+  .ui-status-warning {
+    @apply bg-warning-bg text-warning-text;
+  }
+
+  .ui-status-info {
+    @apply bg-info-bg text-info-text;
+  }
+
+  .ui-status-error {
+    @apply bg-danger-bg text-danger-text;
   }
 }
 
@@ -95,6 +145,32 @@
   to {
     transform: translateX(375%);
   }
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-backdrop-enter {
+  from {
+    background-color: transparent;
+  }
+}
+
+dialog[open] {
+  animation: dialog-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog[open]::backdrop {
+  animation: dialog-backdrop-enter 180ms ease-out;
 }
 
 .route-loading-progress {
@@ -109,5 +185,10 @@
   .route-loading-progress {
     animation: none;
     transform: translateX(75%);
+  }
+
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: none;
   }
 }

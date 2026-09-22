@@ -6,7 +6,7 @@ export default function AuthErrorPage() {
   return (
     <PageShell>
       <div className="ui-panel grid justify-items-center gap-5 py-8 text-center sm:py-10">
-        <span className="grid size-16 place-items-center rounded-2xl bg-[#f8e4de] text-action">
+        <span className="grid size-16 place-items-center rounded-2xl bg-danger-bg text-action">
           <CircleAlert size={30} aria-hidden="true" />
         </span>
         <h1 className="font-display text-2xl font-extrabold leading-snug sm:text-3xl">

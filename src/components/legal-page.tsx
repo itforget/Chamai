@@ -15,7 +15,7 @@ export function LegalPage({
 }) {
   return (
     <PageShell wide>
-      <article className="overflow-hidden rounded-3xl border border-line bg-paper shadow-soft">
+      <article className="overflow-hidden rounded-3xl border border-line bg-paper">
         <header className="bg-forest px-5 py-8 text-white sm:px-10 sm:py-10">
           <h1 className="max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl">
             {title}
@@ -43,7 +43,9 @@ export function LegalPage({
             Privacidade
           </Link>
         </nav>
-        <div className="px-5 pb-8 sm:px-10 sm:pb-10">{children}</div>
+        <div className="mx-auto max-w-[75ch] px-5 pb-8 sm:px-10 sm:pb-10">
+          {children}
+        </div>
       </article>
     </PageShell>
   );

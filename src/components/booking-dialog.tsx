@@ -259,7 +259,7 @@ export function BookingDialog({
               <span className="mt-2 inline-flex items-center gap-1 text-sm text-copy">
                 <Star
                   size={14}
-                  className="text-[#8a6510]"
+                  className="text-warning-text"
                   fill={pro.reviewCount ? "currentColor" : "none"}
                   aria-hidden="true"
                 />

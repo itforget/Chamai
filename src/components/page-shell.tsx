@@ -20,7 +20,7 @@ export function PageShell({
           <Link
             href="/"
             aria-label="Chamaí — página inicial"
-            className="rounded-lg"
+            className="inline-flex min-h-11 items-center rounded-lg"
           >
             <Image
               src="/chamai_logo_color_vectorized.svg"

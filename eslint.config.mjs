@@ -5,5 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "public/maplibre/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    ".agents/**",
+    ".impeccable/**",
+    "public/maplibre/**",
+    "next-env.d.ts",
+  ]),
 ]);

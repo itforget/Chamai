@@ -54,7 +54,7 @@ export function ProfessionalCard({
   return (
     <article
       aria-labelledby={`professional-card-${pro.id}`}
-      className="flex min-w-0 flex-col rounded-2xl border border-line bg-paper p-5 shadow-soft transition-colors hover:border-forest-3/50"
+      className="flex min-w-0 flex-col rounded-2xl border border-line bg-paper p-5 transition-colors hover:border-forest-3/50"
     >
       <div className="flex items-start gap-3">
         <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-mint font-display text-xl font-extrabold text-forest">
@@ -84,7 +84,7 @@ export function ProfessionalCard({
             <Star
               aria-hidden="true"
               size={14}
-              className="shrink-0 text-[#946715]"
+              className="shrink-0 text-warning-text"
               fill={pro.reviewCount ? "currentColor" : "none"}
             />
             {pro.reviewCount ? (
@@ -287,7 +287,7 @@ export function ProfessionalCard({
         </div>
         <button
           type="button"
-          className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-coral px-4 py-3 font-bold text-ink transition-colors hover:bg-[#f58c6c] ${buttonFocus}`}
+          className={`ui-button ui-button-primary w-full ${buttonFocus}`}
           onClick={() => onBook()}
         >
           Ver e agendar

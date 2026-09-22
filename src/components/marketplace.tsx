@@ -495,7 +495,7 @@ export function Marketplace({
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
         <div className="mx-auto flex h-18.5 w-[min(1180px,calc(100%-40px))] items-center justify-between gap-2 sm:gap-5">
           <button
-            className="inline-flex items-center border-0 bg-transparent"
+            className="inline-flex min-h-11 items-center rounded-lg border-0 bg-transparent"
             aria-label="Chamaí, página inicial"
             onClick={explore}
           >
@@ -537,7 +537,7 @@ export function Marketplace({
             {!hasProfessionalProfile && (
               <>
                 <button
-                  className={`inline-flex items-center gap-1 border-0 bg-transparent text-[.72rem] font-bold whitespace-nowrap text-forest transition hover:text-coral-dark sm:gap-1.5 sm:text-sm ${view === "professional" ? "text-coral-dark" : ""}`}
+                  className={`inline-flex min-h-11 items-center gap-1 rounded-lg border-0 bg-transparent px-1.5 text-xs font-bold whitespace-nowrap text-forest transition-colors hover:bg-mint hover:text-coral-dark sm:gap-1.5 sm:px-2 sm:text-sm ${view === "professional" ? "text-coral-dark" : ""}`}
                   onClick={openProfessional}
                 >
                   <span>Sou profissional</span>
@@ -549,7 +549,7 @@ export function Marketplace({
             {initial.viewer ? (
               <div className="relative" ref={accountMenuRef}>
                 <button
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition hover:border-forest-3"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-sm font-bold transition-colors hover:border-forest-3"
                   aria-label={`Abrir menu da conta de ${initial.viewer.name}`}
                   aria-controls="account-menu-popover"
                   aria-expanded={accountOpen}
@@ -570,7 +570,7 @@ export function Marketplace({
                       <span>{initial.viewer.email}</span>
                     </div>
                     <button
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition-colors hover:bg-cream"
                       onClick={() => {
                         navigate("bookings");
                       }}
@@ -579,7 +579,7 @@ export function Marketplace({
                       Meus agendamentos
                     </button>
                     <button
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition-colors hover:bg-cream"
                       onClick={() => {
                         setAccountOpen(false);
                         setEditingProfile(true);
@@ -591,7 +591,7 @@ export function Marketplace({
                     {hasProfessionalProfile && (
                       <>
                         <button
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition-colors hover:bg-cream"
                           onClick={() => {
                             navigate("professional");
                           }}
@@ -602,7 +602,7 @@ export function Marketplace({
                       </>
                     )}
                     <button
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition-colors hover:bg-danger-bg"
                       onClick={() => {
                         setAccountOpen(false);
                         setDeletingAccount(true);
@@ -613,7 +613,7 @@ export function Marketplace({
                     </button>
                     <span className="my-1 h-px bg-line" />
                     <button
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition hover:bg-[#f9e5df]"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-coral-dark transition-colors hover:bg-danger-bg"
                       onClick={async () => {
                         setAccountOpen(false);
                         await signOut();
@@ -628,7 +628,7 @@ export function Marketplace({
               </div>
             ) : (
               <button
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-2 text-sm font-bold transition hover:border-forest-3 sm:gap-2 sm:px-3"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-2 text-sm font-bold transition-colors hover:border-forest-3 sm:gap-2 sm:px-3"
                 aria-label="Entrar na conta"
                 onClick={openAuth}
               >
@@ -643,7 +643,7 @@ export function Marketplace({
         {initial.error && (
           <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
             <div
-              className="flex items-start justify-between gap-2.5 rounded-xl bg-[#f9e5df] p-3.5 text-[.79rem] text-[#7d3e32]"
+              className="flex items-start justify-between gap-2.5 rounded-xl bg-danger-bg p-3.5 text-sm text-danger-text"
               role="alert"
             >
               {initial.error}
@@ -661,11 +661,7 @@ export function Marketplace({
             <section className="relative bg-forest py-7 text-white sm:py-12 lg:py-14">
               <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] items-center gap-10 lg:grid-cols-2">
                 <div className="relative z-10 max-w-2xl">
-                  <span className="flex items-center gap-2 text-sm font-bold text-[#efad91]">
-                    <span className="size-1.5 rounded-full bg-coral" /> Mais
-                    tempo para o que importa
-                  </span>
-                  <h1 className="mt-4 max-w-xl font-display text-[2.125rem] font-extrabold leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
+                  <h1 className="max-w-xl font-display text-[2.125rem] font-extrabold leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
                     Sua casa em boas mãos.
                     <br />
                     <span>Seu tempo de volta.</span>
@@ -814,7 +810,7 @@ export function Marketplace({
                   </div>
                   <div className="flex w-full items-center gap-2 sm:w-auto">
                     <button
-                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint relative sm:px-5 ${filterPanel ? "border-coral text-coral-dark" : ""}`}
+                      className={`ui-button ui-button-secondary relative min-h-11 px-4 py-2.5 sm:px-5 ${filterPanel ? "border-coral text-coral-dark" : ""}`}
                       onClick={() => setFilterPanel(!filterPanel)}
                       aria-expanded={filterPanel}
                     >
@@ -911,7 +907,7 @@ export function Marketplace({
                     ))}
                   </div>
                 ) : (
-                  <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-[#c9cec8] bg-white/45 p-10 text-center">
+                  <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-line bg-paper/45 p-10 text-center">
                     <Search size={36} />
                     <h3 className="font-display text-xl font-extrabold text-forest">
                       Nenhum horário por aqui, ainda.
@@ -943,26 +939,23 @@ export function Marketplace({
                   </div>
                 )}
               </section>
-              <section className="mb-7 grid min-h-37 items-center gap-5 rounded-[17px] bg-forest px-8 py-7 text-white lg:grid-cols-[1.1fr_1fr_auto_1fr_auto_1.2fr]">
+              <section className="mb-7 grid items-center gap-6 rounded-2xl bg-forest px-6 py-7 text-white sm:px-8 lg:grid-cols-[1.1fr_1fr_auto_1fr_auto_1.2fr]">
                 <div>
-                  <span className="flex items-center gap-2 text-sm font-bold text-[#efad91]">
-                    Como funciona
-                  </span>
-                  <h2 className="mt-2 text-[1.7rem] leading-[1.1]">
+                  <h2 className="font-display text-2xl font-extrabold leading-tight">
                     Precisou?
                     <br />
                     Chamaí.
                   </h2>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                  <span className="font-display text-xs font-extrabold text-[#efad91]">
                     01
                   </span>
                   <div>
-                    <h3 className="mb-1 text-[.78rem] font-bold">
+                    <h3 className="mb-1 text-sm font-bold">
                       Encontre seu profissional
                     </h3>
-                    <p className="text-[.68rem] text-[#aabdb6]">
+                    <p className="text-xs leading-relaxed text-[#aabdb6]">
                       Escolha o serviço e a região.
                     </p>
                   </div>
@@ -972,14 +965,14 @@ export function Marketplace({
                   size={19}
                 />
                 <div className="flex items-start gap-3">
-                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                  <span className="font-display text-xs font-extrabold text-[#efad91]">
                     02
                   </span>
                   <div>
-                    <h3 className="mb-1 text-[.78rem] font-bold">
+                    <h3 className="mb-1 text-sm font-bold">
                       Reserve seu horário
                     </h3>
-                    <p className="text-[.68rem] text-[#aabdb6]">
+                    <p className="text-xs leading-relaxed text-[#aabdb6]">
                       Veja a agenda e confirme.
                     </p>
                   </div>
@@ -989,14 +982,14 @@ export function Marketplace({
                   size={19}
                 />
                 <div className="flex items-start gap-3">
-                  <span className="font-display text-[.73rem] font-extrabold text-[#efad91]">
+                  <span className="font-display text-xs font-extrabold text-[#efad91]">
                     03
                   </span>
                   <div>
-                    <h3 className="mb-1 text-[.78rem] font-bold">
+                    <h3 className="mb-1 text-sm font-bold">
                       Deixe o cuidado com a gente
                     </h3>
-                    <p className="text-[.68rem] text-[#aabdb6]">
+                    <p className="text-xs leading-relaxed text-[#aabdb6]">
                       Acompanhe e depois avalie.
                     </p>
                   </div>
@@ -1073,7 +1066,7 @@ export function Marketplace({
         <div className="mx-auto w-[min(1180px,calc(100%-40px))] flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
           <div>
             <button
-              className="mb-2 inline-flex items-center border-0 bg-transparent"
+              className="mb-2 inline-flex min-h-11 items-center rounded-lg border-0 bg-transparent"
               aria-label="Chamaí, página inicial"
               onClick={explore}
             >
@@ -1090,25 +1083,25 @@ export function Marketplace({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>Feito com carinho para Brasília–DF.</span>
             <a
-              className="font-bold text-forest transition hover:text-coral-dark"
+              className="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
               href="/privacidade"
             >
               Privacidade
             </a>
             <a
-              className="font-bold text-forest transition hover:text-coral-dark"
+              className="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
               href="/termos"
             >
               Termos de Uso
             </a>
             <a
-              className="font-bold text-forest transition hover:text-coral-dark"
+              className="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
               href="/exclusao-de-dados"
             >
               Exclusão de dados
             </a>
             <button
-              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-forest transition hover:text-coral-dark"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border-0 bg-transparent px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
               onClick={() => setHelp(true)}
             >
               Sobre o Chamaí <ArrowRight size={14} />
@@ -1121,7 +1114,7 @@ export function Marketplace({
         aria-label="Navegação no celular"
       >
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "explore" ? "text-[#9c422c]" : "text-copy"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "explore" ? "text-action" : "text-copy"}`}
           onClick={explore}
           aria-current={view === "explore" ? "page" : undefined}
         >
@@ -1129,7 +1122,7 @@ export function Marketplace({
           Explorar
         </button>
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "bookings" ? "text-[#9c422c]" : "text-copy"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "bookings" ? "text-action" : "text-copy"}`}
           onClick={() => navigate("bookings")}
           aria-current={view === "bookings" ? "page" : undefined}
         >
@@ -1137,7 +1130,7 @@ export function Marketplace({
           Agenda
         </button>
         <button
-          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "professional" ? "text-[#9c422c]" : "text-copy"}`}
+          className={`grid place-content-center justify-items-center gap-0.5 text-xs font-bold transition-colors hover:bg-mint ${view === "professional" ? "text-action" : "text-copy"}`}
           onClick={openProfessional}
           aria-current={view === "professional" ? "page" : undefined}
         >

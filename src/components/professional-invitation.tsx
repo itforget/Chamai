@@ -36,12 +36,9 @@ export function ProfessionalInvitation({
     <section
       id="for-professionals"
       aria-labelledby="professional-invitation-title"
-      className="my-10 grid scroll-mt-24 gap-8 rounded-3xl border border-[#e0d8c6] bg-[#f4ecdc] p-6 sm:p-8 lg:my-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12 lg:p-10"
+      className="my-10 grid scroll-mt-24 gap-8 rounded-3xl border border-sand-line bg-sand p-6 sm:p-8 lg:my-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12 lg:p-10"
     >
       <div>
-        <p className="mb-3 text-sm font-bold text-forest-3">
-          Para quem faz acontecer
-        </p>
         <h2
           id="professional-invitation-title"
           className="max-w-lg font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-balance text-forest sm:text-4xl"
@@ -86,7 +83,7 @@ export function ProfessionalInvitation({
         )}
       </div>
       <figure className="min-w-0">
-        <div className="overflow-hidden rounded-2xl border border-line bg-paper shadow-soft">
+        <div className="overflow-hidden rounded-2xl border border-line bg-paper">
           <div className="flex items-center justify-between gap-3 bg-forest px-5 py-4 text-white">
             <span className="flex items-center gap-2 font-bold">
               <CalendarDays aria-hidden="true" size={19} />

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function DataDeletionPage() {
   return (
     <PageShell wide>
-      <article className="overflow-hidden rounded-[24px] border border-line bg-paper shadow-soft">
+      <article className="overflow-hidden rounded-3xl border border-line bg-paper">
         <header className="bg-forest px-5 py-8 text-white sm:px-10 sm:py-10">
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
             Exclusão de dados da conta
@@ -20,7 +20,7 @@ export default function DataDeletionPage() {
             Chamaí, inclusive se usou uma conta de outra plataforma para entrar.
           </p>
         </header>
-        <div className="grid gap-7 px-5 py-8 leading-7 text-copy sm:px-10">
+        <div className="mx-auto grid max-w-[75ch] gap-7 px-5 py-8 leading-7 text-copy sm:px-10">
           <section>
             <h2 className="font-display text-xl font-bold text-forest">
               Como excluir sua conta

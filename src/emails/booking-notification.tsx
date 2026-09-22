@@ -187,7 +187,6 @@ const container: CSSProperties = {
   backgroundColor: "#fffefb",
   border: "1px solid #dfd8c9",
   borderRadius: "20px",
-  boxShadow: "0 8px 24px rgba(24, 63, 53, 0.08)",
   margin: "0 auto",
   maxWidth: "600px",
   overflow: "hidden",
@@ -250,7 +249,7 @@ const paragraph: CSSProperties = {
 const ticket: CSSProperties = {
   backgroundColor: "#faf8f2",
   border: "1px solid #e3ddcf",
-  borderLeft: "5px solid #ee7856",
+  borderTop: "4px solid #ee7856",
   borderRadius: "12px",
   margin: "26px 0 28px",
   padding: "22px 22px 8px",
