@@ -1,4 +1,6 @@
 import "server-only";
+import { render } from "@react-email/components";
+import { BookingNotificationEmail } from "@/emails/booking-notification";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/email/client";
 import { formatBrazilianPhone } from "@/lib/phone";
@@ -13,6 +15,7 @@ type Notification = {
     to: string[];
     subject: string;
     text: string;
+    html: string;
   } | null;
   payload: {
     serviceTitle: string;
@@ -85,6 +88,25 @@ export async function dispatchBookingNotifications(limit = 10) {
         from,
         to: [job.recipient_email],
         ...notificationMessage(job, url),
+        html: await render(
+          BookingNotificationEmail({
+            kind: job.kind,
+            serviceTitle: job.payload.serviceTitle,
+            professionalName: job.payload.professionalName,
+            customerName: job.payload.customerName,
+            customerPhone:
+              job.kind === "requested" && job.payload.customerPhone
+                ? formatBrazilianPhone(job.payload.customerPhone)
+                : undefined,
+            appointmentDate: new Intl.DateTimeFormat("pt-BR", {
+              dateStyle: "full",
+              timeStyle: "short",
+              timeZone: "America/Sao_Paulo",
+            }).format(new Date(job.payload.startsAt)),
+            reason: job.payload.reason,
+            siteUrl: url,
+          }),
+        ),
       };
       if (!job.delivery_payload) {
         const { data: saved, error: saveError } = await admin

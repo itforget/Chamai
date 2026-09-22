@@ -63,6 +63,14 @@ describe("entrega durável de avisos", () => {
     expect(mocks.send.mock.calls[0][0].text).toContain(
       "WhatsApp do cliente: (61) 99999-8888",
     );
+    expect(mocks.send.mock.calls[0][0].html).toContain(
+      "https://chamai.example/chamai-logo-email.png",
+    );
+    expect(mocks.send.mock.calls[0][0].html).toContain(
+      "Você recebeu um novo pedido",
+    );
+    expect(mocks.send.mock.calls[0][0].html).toContain("#183f35");
+    expect(mocks.send.mock.calls[0][0].html).toContain("(61) 99999-8888");
     expect(mocks.send.mock.calls[0][1]).toEqual({
       idempotencyKey: "booking-notification-notice-1",
     });

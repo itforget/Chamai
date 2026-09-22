@@ -28,8 +28,12 @@ function appointmentDate(value: string) {
 
 export async function sendBookingConfirmationEmail(booking: ConfirmationEmail) {
   const from = process.env.RESEND_FROM_EMAIL;
-  if (!resend || !from || !booking.customerEmail)
-    return { sent: false, configured: Boolean(resend && from) };
+  const siteUrl = process.env.SITE_URL;
+  if (!resend || !from || !siteUrl || !booking.customerEmail)
+    return {
+      sent: false,
+      configured: Boolean(resend && from && siteUrl),
+    };
 
   const date = appointmentDate(booking.startsAt);
   try {
@@ -44,6 +48,7 @@ export async function sendBookingConfirmationEmail(booking: ConfirmationEmail) {
           serviceTitle: booking.serviceTitle,
           appointmentDate: date,
           address: `${booking.address}, ${booking.neighborhood}, Brasília–DF`,
+          siteUrl: new URL(siteUrl).origin,
         }),
       },
       { idempotencyKey: `booking-confirmed-${booking.id}` },
