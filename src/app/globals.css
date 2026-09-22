@@ -87,8 +87,27 @@
   }
 }
 
+@keyframes route-loading-progress {
+  from {
+    transform: translateX(-125%);
+  }
+
+  to {
+    transform: translateX(375%);
+  }
+}
+
+.route-loading-progress {
+  animation: route-loading-progress 1.25s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(.ui-field, .ui-button, .ui-text-button, .ui-choice) {
     transition: none;
+  }
+
+  .route-loading-progress {
+    animation: none;
+    transform: translateX(75%);
   }
 }
