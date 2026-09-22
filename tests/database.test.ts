@@ -749,6 +749,67 @@ async function fixtureBooking() {
 }
 
 describe("prontidão para lançamento", () => {
+  it("permite ao profissional iniciar um atendimento confirmado antes do horário marcado", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.exec("grant usage on schema auth to authenticated");
+      await db.exec("set local role authenticated");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      await db.query("select public.change_booking_status($1, 'confirmed')", [
+        id,
+      ]);
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        customerUser,
+      ]);
+      await db.exec("savepoint denied");
+      await expect(
+        db.query("select public.change_booking_status($1, 'in_progress')", [
+          id,
+        ]),
+      ).rejects.toThrow("INVALID_TRANSITION");
+      await db.exec("rollback to savepoint denied");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      await db.query("select public.change_booking_status($1, 'in_progress')", [
+        id,
+      ]);
+      const booking = await db.query<{ status: string }>(
+        "select status from public.bookings where id = $1",
+        [id],
+      );
+      expect(booking.rows[0].status).toBe("in_progress");
+    });
+  });
+
+  it("continua permitindo iniciar um atendimento após o horário marcado", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        professionalUser,
+      ]);
+      await db.query("select public.change_booking_status($1, 'confirmed')", [
+        id,
+      ]);
+      await db.query(
+        "update public.bookings set starts_at = now() - interval '2 days', ends_at = now() - interval '2 days' + interval '1 hour' where id = $1",
+        [id],
+      );
+      await db.exec("grant usage on schema auth to authenticated");
+      await db.exec("set local role authenticated");
+      await db.query("select public.change_booking_status($1, 'in_progress')", [
+        id,
+      ]);
+      const booking = await db.query<{ status: string }>(
+        "select status from public.bookings where id = $1",
+        [id],
+      );
+      expect(booking.rows[0].status).toBe("in_progress");
+    });
+  });
+
   it("isola agendamentos com o papel authenticated e nega escrita direta", async () => {
     await inTransaction(async () => {
       const id = await fixtureBooking();

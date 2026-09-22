@@ -375,12 +375,3 @@ export async function setSchedule(windows: unknown): Promise<Result> {
     })),
   });
 }
-
-export async function setDayBlock(
-  day: string,
-  blocked: boolean,
-): Promise<Result> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day))
-    return { ok: false, message: "Data inválida." };
-  return call("set_day_block", { p_day: day, p_blocked: blocked });
-}

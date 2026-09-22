@@ -19,18 +19,12 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import {
-  addDays,
-  atMinute,
-  localDate,
-  money,
-} from "@/modules/availability/engine";
+import { money } from "@/modules/availability/engine";
 import {
   deleteProfessionalService,
   addProfessionalServiceGalleryImage,
   deleteProfessionalServiceGalleryImage,
   saveProfessionalService,
-  setDayBlock,
   setProfessionalServiceStatus,
   setSchedule,
 } from "@/modules/bookings/actions";
@@ -40,7 +34,6 @@ import {
 } from "@/modules/marketplace/metrics";
 import type {
   Booking,
-  BusyInterval,
   Professional,
   Schedule,
   ServiceGroup,
@@ -78,7 +71,6 @@ type ProfessionalViewProps = {
   services: Professional[];
   bookings: Booking[];
   schedules: Schedule[];
-  busy: BusyInterval[];
   neighborhoods: string[];
   serviceGroups: ServiceGroup[];
   viewer: Viewer | null;
@@ -477,7 +469,6 @@ export function ProfessionalView({
   services,
   bookings,
   schedules,
-  busy,
   neighborhoods,
   serviceGroups,
   viewer,
@@ -489,7 +480,6 @@ export function ProfessionalView({
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
-  const [day, setDay] = useState(addDays(localDate(), 1));
   const [editingService, setEditingService] = useState<Professional | null>(
     null,
   );
@@ -508,12 +498,6 @@ export function ProfessionalView({
         end: minuteToTime(schedule?.end ?? 1080),
       };
     }),
-  );
-  const blocked = busy.some(
-    (interval) =>
-      interval.professionalId === professionalId &&
-      interval.start === atMinute(day, 0).toISOString() &&
-      interval.end === atMinute(day, 1440).toISOString(),
   );
   const metrics = professionalMetrics(bookings);
   const activeServicesCount = services.filter(
@@ -1206,173 +1190,138 @@ export function ProfessionalView({
               compromissos.
             </p>
           </div>
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-8">
-            <div className="grid min-w-0 gap-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-extrabold text-forest">
-                    Sua semana de trabalho
-                  </h3>
-                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
-                    Ative os dias em que atende e ajuste os horários. Vale para
-                    todos os seus serviços.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold text-forest">
-                  <CalendarDays size={14} aria-hidden="true" />
-                  {workingDaysCount}{" "}
-                  {workingDaysCount === 1 ? "dia ativo" : "dias ativos"}
-                </span>
-              </div>
-              <div className="overflow-hidden rounded-2xl border border-line">
-                {weekOrder.map((weekday) => {
-                  const item = scheduleDraft[weekday];
-                  return (
-                    <div
-                      className={`grid min-w-0 items-center gap-x-5 gap-y-3 border-b border-line px-4 py-4 last:border-b-0 sm:px-5 md:grid-cols-[minmax(0,1fr)_300px] ${item.enabled ? "bg-paper" : "bg-cream/70"}`}
-                      key={item.weekday}
-                    >
-                      <label
-                        className={`group flex min-h-11 items-center gap-3 ${pending ? "cursor-not-allowed" : "cursor-pointer"}`}
-                      >
-                        <input
-                          className="peer sr-only"
-                          type="checkbox"
-                          role="switch"
-                          aria-label={`Atendimento: ${weekDays[item.weekday]}`}
-                          checked={item.enabled}
-                          disabled={pending}
-                          onChange={(event) =>
-                            setScheduleDraft((current) =>
-                              current.map((row) =>
-                                row.weekday === item.weekday
-                                  ? { ...row, enabled: event.target.checked }
-                                  : row,
-                              ),
-                            )
-                          }
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="flex h-6 w-11 shrink-0 items-center rounded-full bg-muted/30 p-0.5 transition-colors peer-checked:bg-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-forest-3 peer-disabled:opacity-50 motion-reduce:transition-none"
-                        >
-                          <span
-                            className={`size-5 rounded-full bg-paper shadow-sm transition-transform motion-reduce:transition-none ${item.enabled ? "translate-x-5" : "translate-x-0"}`}
-                          />
-                        </span>
-                        <span className="grid min-w-0 gap-1">
-                          <span className="text-sm font-bold text-forest">
-                            {weekDays[item.weekday]}
-                          </span>
-                          <span
-                            className={`text-xs ${item.enabled ? "text-forest-3" : "text-muted"}`}
-                          >
-                            {item.enabled
-                              ? "Atendimento ativo"
-                              : "Dia de folga"}
-                          </span>
-                        </span>
-                      </label>
-                      {item.enabled ? (
-                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,128px),1fr))] gap-3">
-                          <label className="grid min-w-0 gap-1.5">
-                            <span className="text-xs font-medium text-muted">
-                              Início
-                            </span>
-                            <input
-                              className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
-                              aria-label={`Início: ${weekDays[item.weekday]}`}
-                              type="time"
-                              step="1800"
-                              value={item.start}
-                              disabled={pending}
-                              onChange={(event) =>
-                                setScheduleDraft((current) =>
-                                  current.map((row) =>
-                                    row.weekday === item.weekday
-                                      ? { ...row, start: event.target.value }
-                                      : row,
-                                  ),
-                                )
-                              }
-                            />
-                          </label>
-                          <label className="grid min-w-0 gap-1.5">
-                            <span className="text-xs font-medium text-muted">
-                              Fim
-                            </span>
-                            <input
-                              className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
-                              aria-label={`Fim: ${weekDays[item.weekday]}`}
-                              type="time"
-                              step="1800"
-                              value={item.end}
-                              disabled={pending}
-                              onChange={(event) =>
-                                setScheduleDraft((current) =>
-                                  current.map((row) =>
-                                    row.weekday === item.weekday
-                                      ? { ...row, end: event.target.value }
-                                      : row,
-                                  ),
-                                )
-                              }
-                            />
-                          </label>
-                        </div>
-                      ) : (
-                        <span className="hidden text-right text-sm text-muted md:block">
-                          Sem atendimento
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
-                <p className="max-w-xs text-xs leading-relaxed text-muted">
-                  Os horários só serão atualizados após salvar.
+          <div className="grid min-w-0 gap-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-extrabold text-forest">
+                  Sua semana de trabalho
+                </h3>
+                <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
+                  Ative os dias em que atende e ajuste os horários. Vale para
+                  todos os seus serviços.
                 </p>
-                <button
-                  type="button"
-                  className="ui-button ui-button-primary shrink-0"
-                  disabled={pending}
-                  onClick={saveSchedule}
-                >
-                  <Check size={17} aria-hidden="true" />
-                  {pending ? "Salvando…" : "Salvar horários"}
-                </button>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold text-forest">
+                <CalendarDays size={14} aria-hidden="true" />
+                {workingDaysCount}{" "}
+                {workingDaysCount === 1 ? "dia ativo" : "dias ativos"}
+              </span>
             </div>
-            <div className="grid min-w-0 content-start gap-3 rounded-2xl border border-line bg-cream p-4 sm:p-5">
-              <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-forest">
-                <CalendarDays size={17} /> Bloquear um dia
-              </h3>
-              <p className="flex items-center gap-1.5 text-[.79rem] text-muted">
-                Reserve dias para folgas ou atendimentos fora do Chamaí.
+            <div className="overflow-hidden rounded-2xl border border-line">
+              {weekOrder.map((weekday) => {
+                const item = scheduleDraft[weekday];
+                return (
+                  <div
+                    className={`grid min-w-0 items-center gap-x-5 gap-y-3 border-b border-line px-4 py-4 last:border-b-0 sm:px-5 md:grid-cols-[minmax(0,1fr)_300px] ${item.enabled ? "bg-paper" : "bg-cream/70"}`}
+                    key={item.weekday}
+                  >
+                    <label
+                      className={`group flex min-h-11 items-center gap-3 ${pending ? "cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      <input
+                        className="peer sr-only"
+                        type="checkbox"
+                        role="switch"
+                        aria-label={`Atendimento: ${weekDays[item.weekday]}`}
+                        checked={item.enabled}
+                        disabled={pending}
+                        onChange={(event) =>
+                          setScheduleDraft((current) =>
+                            current.map((row) =>
+                              row.weekday === item.weekday
+                                ? { ...row, enabled: event.target.checked }
+                                : row,
+                            ),
+                          )
+                        }
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="flex h-6 w-11 shrink-0 items-center rounded-full bg-muted/30 p-0.5 transition-colors peer-checked:bg-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-forest-3 peer-disabled:opacity-50 motion-reduce:transition-none"
+                      >
+                        <span
+                          className={`size-5 rounded-full bg-paper shadow-sm transition-transform motion-reduce:transition-none ${item.enabled ? "translate-x-5" : "translate-x-0"}`}
+                        />
+                      </span>
+                      <span className="grid min-w-0 gap-1">
+                        <span className="text-sm font-bold text-forest">
+                          {weekDays[item.weekday]}
+                        </span>
+                        <span
+                          className={`text-xs ${item.enabled ? "text-forest-3" : "text-muted"}`}
+                        >
+                          {item.enabled ? "Atendimento ativo" : "Dia de folga"}
+                        </span>
+                      </span>
+                    </label>
+                    {item.enabled ? (
+                      <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,128px),1fr))] gap-3">
+                        <label className="grid min-w-0 gap-1.5">
+                          <span className="text-xs font-medium text-muted">
+                            Início
+                          </span>
+                          <input
+                            className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
+                            aria-label={`Início: ${weekDays[item.weekday]}`}
+                            type="time"
+                            step="1800"
+                            value={item.start}
+                            disabled={pending}
+                            onChange={(event) =>
+                              setScheduleDraft((current) =>
+                                current.map((row) =>
+                                  row.weekday === item.weekday
+                                    ? { ...row, start: event.target.value }
+                                    : row,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                        <label className="grid min-w-0 gap-1.5">
+                          <span className="text-xs font-medium text-muted">
+                            Fim
+                          </span>
+                          <input
+                            className="ui-field min-h-11 bg-cream px-3 py-2 font-semibold tabular-nums"
+                            aria-label={`Fim: ${weekDays[item.weekday]}`}
+                            type="time"
+                            step="1800"
+                            value={item.end}
+                            disabled={pending}
+                            onChange={(event) =>
+                              setScheduleDraft((current) =>
+                                current.map((row) =>
+                                  row.weekday === item.weekday
+                                    ? { ...row, end: event.target.value }
+                                    : row,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      </div>
+                    ) : (
+                      <span className="hidden text-right text-sm text-muted md:block">
+                        Sem atendimento
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+              <p className="max-w-xs text-xs leading-relaxed text-muted">
+                Os horários só serão atualizados após salvar.
               </p>
-              <input
-                className="ui-field"
-                aria-label="Dia para bloquear"
-                type="date"
-                value={day}
-                min={localDate()}
-                max={addDays(localDate(), 60)}
-                onChange={(event) => setDay(event.target.value)}
-              />
               <button
                 type="button"
-                className="ui-button ui-button-secondary"
-                disabled={pending || !day}
-                onClick={() =>
-                  run(
-                    () => setDayBlock(day, !blocked),
-                    blocked ? "Dia liberado." : "Dia bloqueado.",
-                  )
-                }
+                className="ui-button ui-button-primary shrink-0"
+                disabled={pending}
+                onClick={saveSchedule}
               >
-                {blocked ? "Liberar este dia" : "Bloquear este dia"}
-                {blocked && <Check size={16} />}
+                <Check size={17} aria-hidden="true" />
+                {pending ? "Salvando…" : "Salvar horários"}
               </button>
             </div>
           </div>

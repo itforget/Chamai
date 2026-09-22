@@ -1058,7 +1058,6 @@ export function Marketplace({
                   (b) => b.professionalId === initial.viewer?.professionalId,
                 )}
                 schedules={schedules}
-                busy={busy}
                 neighborhoods={initial.neighborhoods}
                 serviceGroups={initial.serviceGroups}
                 viewer={initial.viewer}

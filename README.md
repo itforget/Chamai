@@ -271,7 +271,7 @@ Chamaí não implementa um callback automático de exclusão iniciado pela Meta.
 
 O Chamaí funciona como marketplace, agendador e ferramenta de gestão para
 prestadores de serviços domiciliares. O painel do profissional reúne perfil,
-áreas atendidas, agenda, bloqueios de data, atendimentos, métricas e um catálogo
+áreas atendidas, disponibilidade semanal, atendimentos, métricas e um catálogo
 de serviços. Cada serviço pode ter preço, duração e descrição próprios, além de
 ser editado, pausado, reativado ou excluído sem apagar o histórico de agendamentos.
 
