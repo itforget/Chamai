@@ -122,6 +122,7 @@ export function BookingDialog({
       start: slot,
       neighborhood: selectedNeighborhood,
       customerName: form.get("customerName"),
+      customerPhone: form.get("customerPhone"),
       address,
       notes: form.get("notes"),
       requestId,
@@ -393,6 +394,25 @@ export function BookingDialog({
                     autoComplete="name"
                     placeholder="Como o profissional deve chamar você"
                   />
+                </label>
+                <label className="ui-label">
+                  WhatsApp com DDD
+                  <input
+                    className="ui-field"
+                    name="customerPhone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    minLength={10}
+                    maxLength={15}
+                    defaultValue={viewer?.phone || ""}
+                    placeholder="(61) 99999-9999"
+                  />
+                  <span className="text-xs font-normal leading-relaxed text-muted">
+                    O profissional receberá este contato para combinar o
+                    atendimento.
+                  </span>
                 </label>
                 <div className="ui-label">
                   <span>Endereço do atendimento</span>

@@ -8,10 +8,12 @@ import {
   ChevronDown,
   Clock3,
   MapPin,
+  MessageCircle,
   Navigation,
   Star,
 } from "lucide-react";
 import { formatDay, formatTime, money } from "@/modules/availability/engine";
+import { formatBrazilianPhone, whatsappUrl } from "@/lib/phone";
 import {
   changeBookingStatus,
   cancelBooking,
@@ -232,6 +234,17 @@ export function BookingsView({
                       ? booking.customerName || "Cliente"
                       : booking.professionalName}
                   </p>
+                  {professional && booking.customerPhone && (
+                    <a
+                      className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg font-bold text-forest transition hover:text-coral-dark"
+                      href={whatsappUrl(booking.customerPhone)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <MessageCircle size={16} aria-hidden="true" />
+                      WhatsApp: {formatBrazilianPhone(booking.customerPhone)}
+                    </a>
+                  )}
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-copy">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock3 size={15} />

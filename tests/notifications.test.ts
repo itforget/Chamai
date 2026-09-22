@@ -27,6 +27,7 @@ const job = {
     serviceTitle: "Limpeza",
     professionalName: "Ana",
     customerName: "Cliente",
+    customerPhone: "61999998888",
     startsAt: "2030-01-01T13:00:00Z",
     reason: null,
   },
@@ -59,6 +60,9 @@ describe("entrega durável de avisos", () => {
     });
     expect(mocks.send.mock.calls[0][0].to).toEqual(["pro@example.com"]);
     expect(mocks.send.mock.calls[0][0].text).toContain("30 minutos");
+    expect(mocks.send.mock.calls[0][0].text).toContain(
+      "WhatsApp do cliente: (61) 99999-8888",
+    );
     expect(mocks.send.mock.calls[0][1]).toEqual({
       idempotencyKey: "booking-notification-notice-1",
     });

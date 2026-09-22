@@ -76,6 +76,12 @@ test.beforeAll(async () => {
       end_minute: 1080,
     })),
   });
+  await rpc(customer, "save_customer_profile", {
+    p_first_name: "Pessoa",
+    p_last_name: "Teste",
+    p_birth_date: "1992-04-15",
+    p_phone: "61999998888",
+  });
   await rpc(customer, "save_customer_address", {
     p_label: "Casa de teste",
     p_address: "SQN 100 Bloco A apartamento 101",
@@ -183,6 +189,9 @@ test("cliente agenda, profissional confirma e cancela, cliente vê o motivo", as
     const booking = proPage
       .getByRole("article")
       .filter({ hasText: serviceTitle });
+    await expect(
+      booking.getByRole("link", { name: "WhatsApp: (61) 99999-8888" }),
+    ).toBeVisible();
     await booking
       .getByRole("button", { name: "Confirmar", exact: true })
       .click();
@@ -237,6 +246,7 @@ test("profissional recusa pedido pelo celular e libera o horário", async ({
     p_starts_at: tomorrow + "T15:00:00-03:00",
     p_neighborhood: "Plano Piloto",
     p_customer_name: "Pessoa Teste",
+    p_customer_phone: "61999998888",
     p_address: "SQN 100 Bloco A apartamento 101",
     p_notes: "",
     p_request_id: randomUUID(),

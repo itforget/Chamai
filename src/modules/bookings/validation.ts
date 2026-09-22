@@ -1,5 +1,8 @@
 import { z } from "@/lib/validation";
-import { professionalRegistrationInput } from "@/modules/accounts/validation";
+import {
+  customerProfileInput,
+  professionalRegistrationInput,
+} from "@/modules/accounts/validation";
 
 const serviceType = z
   .string("Escolha um tipo de serviço válido.")
@@ -31,6 +34,7 @@ export const bookingInput = z.object({
     .trim()
     .min(3, "Informe seu nome completo.")
     .max(120, "O nome completo deve ter no máximo 120 caracteres."),
+  customerPhone: customerProfileInput.shape.phone,
   address,
   notes,
   requestId: z.uuid(

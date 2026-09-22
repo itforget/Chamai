@@ -75,6 +75,13 @@ export const professionalRegistrationInput = z.object({
     .optional(),
 });
 
+export const customerProfileInput = professionalRegistrationInput.pick({
+  firstName: true,
+  lastName: true,
+  birthDate: true,
+  phone: true,
+});
+
 export function normalizeCpf(value: string) {
   return digits(value);
 }

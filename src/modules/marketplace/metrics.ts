@@ -19,14 +19,14 @@ export function professionalMetrics(
   const currentTime = now.getTime();
   const thirtyDaysAgo = currentTime - 30 * DAY_MS;
   const sevenDaysAhead = currentTime + 7 * DAY_MS;
-  const recent = bookings.filter((booking) => {
-    const startsAt = Date.parse(booking.start);
-    return startsAt >= thirtyDaysAgo && startsAt <= currentTime;
+  const resolved = bookings.filter((booking) => {
+    if (booking.status !== "completed" && booking.status !== "cancelled")
+      return false;
+    const resolvedAt = Date.parse(booking.updatedAt);
+    return resolvedAt >= thirtyDaysAgo && resolvedAt <= currentTime;
   });
-  const completed = recent.filter((booking) => booking.status === "completed");
-  const resolved = recent.filter(
-    (booking) =>
-      booking.status === "completed" || booking.status === "cancelled",
+  const completed = resolved.filter(
+    (booking) => booking.status === "completed",
   );
   const rated = completed.filter((booking) => booking.rating !== undefined);
   const durations = completed
@@ -59,7 +59,7 @@ export function professionalMetrics(
         startsAt <= sevenDaysAhead
       );
     }).length,
-    cancellationsLast30Days: recent.filter(
+    cancellationsLast30Days: resolved.filter(
       (booking) => booking.status === "cancelled",
     ).length,
     reviewsLast30Days: rated.length,

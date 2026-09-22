@@ -5,7 +5,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createStripeClient } from "@/lib/stripe";
 import { AccountDeletionError, eraseUserAccount } from "./deletion";
-import { normalizeCpf, professionalRegistrationInput } from "./validation";
+import {
+  customerProfileInput,
+  normalizeCpf,
+  professionalRegistrationInput,
+} from "./validation";
 
 function registrationErrorMessage(message: string) {
   if (message.includes("CPF_ALREADY_REGISTERED"))
@@ -85,6 +89,32 @@ export async function signOut() {
   const client = await createClient();
   if (client) await client.auth.signOut();
   revalidatePath("/");
+}
+
+export async function saveCustomerProfile(input: unknown) {
+  const parsed = customerProfileInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: parsed.error.issues[0].message };
+  const client = await createClient();
+  if (!client)
+    return {
+      ok: false,
+      message: "Não foi possível salvar seu perfil. Tente novamente.",
+    };
+  const profile = parsed.data;
+  const { error } = await client.rpc("save_customer_profile", {
+    p_first_name: profile.firstName,
+    p_last_name: profile.lastName,
+    p_birth_date: profile.birthDate,
+    p_phone: profile.phone,
+  });
+  if (error)
+    return {
+      ok: false,
+      message: "Confira os dados do perfil e tente novamente.",
+    };
+  revalidatePath("/");
+  return { ok: true, message: "Perfil atualizado." };
 }
 
 export async function deleteOwnAccount(confirmation: string) {

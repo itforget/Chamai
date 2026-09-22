@@ -56,6 +56,7 @@ import { ProfessionalCard } from "./professional-card";
 import { ProfessionalInvitation } from "./professional-invitation";
 import { ProfessionalRegistrationDialog } from "./professional-registration-dialog";
 import { ProfessionalProfileDialog } from "./professional-profile-dialog";
+import { CustomerProfileDialog } from "./customer-profile-dialog";
 import { AccountDeletionDialog } from "./account-deletion-dialog";
 import { EmptyState } from "./empty-state";
 
@@ -577,18 +578,18 @@ export function Marketplace({
                       <CalendarCheck2 size={16} />
                       Meus agendamentos
                     </button>
+                    <button
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        setEditingProfile(true);
+                      }}
+                    >
+                      <Pencil size={16} />
+                      Editar perfil
+                    </button>
                     {hasProfessionalProfile && (
                       <>
-                        <button
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
-                          onClick={() => {
-                            setAccountOpen(false);
-                            setEditingProfile(true);
-                          }}
-                        >
-                          <Pencil size={16} />
-                          Editar perfil
-                        </button>
                         <button
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-forest transition hover:bg-cream"
                           onClick={() => {
@@ -1221,17 +1222,29 @@ export function Marketplace({
           }}
         />
       )}
-      {editingProfile && initial.viewer && (
-        <ProfessionalProfileDialog
-          viewer={initial.viewer}
-          onClose={() => setEditingProfile(false)}
-          onRefresh={refresh}
-          onDeleteRequest={() => {
-            setEditingProfile(false);
-            setDeletingAccount(true);
-          }}
-        />
-      )}
+      {editingProfile &&
+        initial.viewer &&
+        (hasProfessionalProfile ? (
+          <ProfessionalProfileDialog
+            viewer={initial.viewer}
+            onClose={() => setEditingProfile(false)}
+            onRefresh={refresh}
+            onDeleteRequest={() => {
+              setEditingProfile(false);
+              setDeletingAccount(true);
+            }}
+          />
+        ) : (
+          <CustomerProfileDialog
+            viewer={initial.viewer}
+            onClose={() => setEditingProfile(false)}
+            onRefresh={refresh}
+            onDeleteRequest={() => {
+              setEditingProfile(false);
+              setDeletingAccount(true);
+            }}
+          />
+        ))}
       {deletingAccount && (
         <AccountDeletionDialog onClose={() => setDeletingAccount(false)} />
       )}

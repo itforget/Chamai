@@ -130,6 +130,15 @@ beforeAll(async () => {
     )
   `);
   serviceId = service.rows[0].save_professional_service;
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
+    customerUser,
+  ]);
+  await db.query("select public.save_customer_profile($1, $2, $3::date, $4)", [
+    "Cliente",
+    "Teste",
+    "1992-04-15",
+    "61999998888",
+  ]);
 });
 
 afterAll(async () => {
@@ -159,6 +168,30 @@ describe("agenda no PostgreSQL", () => {
       last_name: "Profissional",
       birth_date: "1990-03-12",
       phone: "61988887777",
+    });
+  });
+
+  it("atualiza o perfil do cliente e o contato dos pedidos em aberto", async () => {
+    await inTransaction(async () => {
+      const id = await fixtureBooking();
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        customerUser,
+      ]);
+      await db.query(
+        "select public.save_customer_profile($1, $2, $3::date, $4)",
+        ["Cliente", "Atualizado", "1992-04-15", "61977776666"],
+      );
+      const booking = await db.query<{
+        customer_name: string;
+        customer_phone: string;
+      }>(
+        "select customer_name, customer_phone from public.bookings where id = $1",
+        [id],
+      );
+      expect(booking.rows[0]).toEqual({
+        customer_name: "Cliente Atualizado",
+        customer_phone: "61977776666",
+      });
     });
   });
 
@@ -335,7 +368,8 @@ describe("agenda no PostgreSQL", () => {
         `select public.create_booking(
           $1,
           to_timestamp((floor(extract(epoch from now()) / 1800) + 1) * 1800),
-          'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '',
+          'Plano Piloto', 'Cliente Teste', '61999998888',
+          'SQN 100, bloco A, 101', '',
           gen_random_uuid(), null, null
         )`,
         [serviceId],
@@ -348,7 +382,8 @@ describe("agenda no PostgreSQL", () => {
           db.query(
             `select public.create_booking(
               $1, now() + make_interval(secs => $2),
-              'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '',
+              'Plano Piloto', 'Cliente Teste', '61999998888',
+              'SQN 100, bloco A, 101', '',
               gen_random_uuid(), null, null
             )`,
             [serviceId, offset],
@@ -368,18 +403,18 @@ describe("agenda no PostgreSQL", () => {
       customerUser,
     ]);
     const first = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', '61999998888', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
       [serviceId, startsAt, requestId, -15.793889, -47.882778],
     );
     const retried = await db.query<{ create_booking: string }>(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', '61999998888', 'SQN 100, bloco A, 101', '', $3, $4, $5)",
       [serviceId, startsAt, requestId, -15.793889, -47.882778],
     );
     expect(retried.rows[0].create_booking).toBe(first.rows[0].create_booking);
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Taguatinga', 'Cliente Teste', 'QNM 1, bloco A, 10', '', $3, null, null)",
+        "select public.create_booking($1, $2, 'Taguatinga', 'Cliente Teste', '61999998888', 'QNM 1, bloco A, 10', '', $3, null, null)",
         [
           serviceId,
           new Date(Date.parse(startsAt) + 3 * 60 * 60_000).toISOString(),
@@ -390,7 +425,7 @@ describe("agenda no PostgreSQL", () => {
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 101, bloco B, 202', '', $3, null, null)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', '61999998888', 'SQN 101, bloco B, 202', '', $3, null, null)",
         [
           serviceId,
           new Date(Date.parse(startsAt) + 30 * 60_000).toISOString(),
@@ -404,16 +439,18 @@ describe("agenda no PostgreSQL", () => {
       status: string;
       customer_name: string;
       customer_email: string;
+      customer_phone: string;
       location_latitude: string;
       location_longitude: string;
     }>(
-      "select count(*)::integer total, min(status) status, min(customer_name) customer_name, min(customer_email) customer_email, min(location_latitude)::text location_latitude, min(location_longitude)::text location_longitude from public.bookings",
+      "select count(*)::integer total, min(status) status, min(customer_name) customer_name, min(customer_email) customer_email, min(customer_phone) customer_phone, min(location_latitude)::text location_latitude, min(location_longitude)::text location_longitude from public.bookings",
     );
     expect(count.rows[0].total).toBe(1);
     expect(count.rows[0]).toMatchObject({
       status: "pending",
       customer_name: "Cliente Teste",
       customer_email: "cliente@example.com",
+      customer_phone: "61999998888",
       location_latitude: "-15.793889",
       location_longitude: "-47.882778",
     });
@@ -454,7 +491,7 @@ describe("agenda no PostgreSQL", () => {
     ]);
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 105, bloco A, 505', '', $3, null, null)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', '61999998888', 'SQN 105, bloco A, 505', '', $3, null, null)",
         [serviceId, startsAt, "77777777-7777-4777-8777-777777777777"],
       ),
     ).rejects.toThrow("PROFESSIONAL_PLAN_INACTIVE");
@@ -485,7 +522,7 @@ describe("agenda no PostgreSQL", () => {
 
     await expect(
       db.query(
-        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', 'SQN 102, bloco C, 303', '', $3, null, null)",
+        "select public.create_booking($1, $2, 'Plano Piloto', 'Cliente Teste', '61999998888', 'SQN 102, bloco C, 303', '', $3, null, null)",
         [
           service.rows[0].save_professional_service,
           startsAt,
@@ -498,7 +535,7 @@ describe("agenda no PostgreSQL", () => {
       professionalUser,
     ]);
     await db.query(
-      "select public.create_booking($1, $2, 'Plano Piloto', 'Ana de Teste', 'SQN 103, bloco D, 404', '', $3, null, null)",
+      "select public.create_booking($1, $2, 'Plano Piloto', 'Ana de Teste', '61988887777', 'SQN 103, bloco D, 404', '', $3, null, null)",
       [
         service.rows[0].save_professional_service,
         startsAt,
@@ -569,7 +606,7 @@ describe("agenda no PostgreSQL", () => {
       Date.parse(nextMondayAtTen()) + 7 * 24 * 60 * 60_000,
     ).toISOString();
     const rescheduled = await db.query<{ reschedule_booking: string }>(
-      "select public.reschedule_booking($1, $2, 'Cliente Teste', 'Plano Piloto', 'SQN 100, bloco A, 101', '', $3, -15.793889, -47.882778)",
+      "select public.reschedule_booking($1, $2, 'Cliente Teste', '61999998888', 'Plano Piloto', 'SQN 100, bloco A, 101', '', $3, -15.793889, -47.882778)",
       [original.rows[0].id, newStart, "99999999-9999-4999-8999-999999999999"],
     );
     const result = await db.query<{
@@ -737,11 +774,13 @@ async function fixtureBooking() {
   const result = await db.query<{ id: string }>(
     `insert into public.bookings (
       request_id, professional_id, customer_id, professional_name, service_title,
-      starts_at, ends_at, price_cents, neighborhood, address, status, customer_name, customer_email
+      starts_at, ends_at, price_cents, neighborhood, address, status,
+      customer_name, customer_email, customer_phone
     ) values (
       gen_random_uuid(), $1, $2, 'Ana de Teste', 'Teste de atendimento',
       now() + interval '2 days', now() + interval '2 days 1 hour',
-      18000, 'Plano Piloto', 'Endereço fictício de teste', 'pending', 'Cliente', 'cliente@example.com'
+      18000, 'Plano Piloto', 'Endereço fictício de teste', 'pending',
+      'Cliente', 'cliente@example.com', '61999998888'
     ) returning id`,
     [professionalId, customerUser],
   );
@@ -970,10 +1009,12 @@ describe("prontidão para lançamento", () => {
         id: string;
         lease_token: string;
         attempts: number;
+        payload: { customerPhone: string };
       }>("select * from public.claim_booking_notifications(10)");
       expect(claimed.rows).toHaveLength(1);
       const job = claimed.rows[0];
       expect(job.attempts).toBe(1);
+      expect(job.payload.customerPhone).toBe("61999998888");
       expect(
         (await db.query("select * from public.claim_booking_notifications(10)"))
           .rows,

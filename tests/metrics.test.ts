@@ -20,6 +20,7 @@ function booking(overrides: Partial<Booking>): Booking {
     notes: "",
     status: "completed",
     createdAt: "2026-09-01T12:00:00.000Z",
+    updatedAt: "2026-09-05T16:00:00.000Z",
     ...overrides,
   };
 }
@@ -47,6 +48,7 @@ describe("professionalMetrics", () => {
         booking({
           start: "2026-07-01T12:00:00.000Z",
           end: "2026-07-01T16:00:00.000Z",
+          updatedAt: "2026-07-01T16:00:00.000Z",
         }),
       ],
       new Date("2026-09-10T12:00:00.000Z"),
@@ -60,6 +62,25 @@ describe("professionalMetrics", () => {
       upcomingNext7Days: 1,
       cancellationsLast30Days: 1,
       reviewsLast30Days: 2,
+    });
+  });
+
+  it("conta atendimento concluído hoje mesmo quando estava agendado para o futuro", () => {
+    const metrics = professionalMetrics(
+      [
+        booking({
+          start: "2026-09-20T12:00:00.000Z",
+          end: "2026-09-20T14:00:00.000Z",
+          updatedAt: "2026-09-10T11:30:00.000Z",
+        }),
+      ],
+      new Date("2026-09-10T12:00:00.000Z"),
+    );
+
+    expect(metrics).toMatchObject({
+      attendedLast30Days: 1,
+      completionRate: 100,
+      averageDurationMinutes: 120,
     });
   });
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/email/client";
+import { formatBrazilianPhone } from "@/lib/phone";
 
 type Notification = {
   id: string;
@@ -17,6 +18,7 @@ type Notification = {
     serviceTitle: string;
     professionalName: string;
     customerName: string;
+    customerPhone?: string;
     startsAt: string;
     reason: string | null;
   };
@@ -47,6 +49,10 @@ export function notificationMessage(job: Notification, url: string) {
       date,
       "Profissional: " + job.payload.professionalName,
       "Cliente: " + job.payload.customerName,
+      job.kind === "requested" && job.payload.customerPhone
+        ? "WhatsApp do cliente: " +
+          formatBrazilianPhone(job.payload.customerPhone)
+        : "",
       job.payload.reason ? "Motivo: " + job.payload.reason : "",
       guidance,
       url,

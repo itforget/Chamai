@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Política de Privacidade"
-      updatedAt="21 de setembro de 2026"
+      updatedAt="22 de setembro de 2026"
       current="privacy"
     >
       <div className="mt-8 grid gap-7 text-[0.97rem] leading-7 text-ink">
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           </h2>
           <p className="mt-2">Podemos tratar os seguintes dados:</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>nome, e-mail e dados de acesso à conta;</li>
+            <li>nome, e-mail, celular e dados de acesso à conta;</li>
             <li>
               data, horário, endereço, região administrativa e observações
               informadas em um agendamento;
@@ -83,10 +83,12 @@ export default function PrivacyPage() {
           <p className="mt-2">
             Quando você solicita um agendamento, compartilhamos com o
             profissional selecionado as informações necessárias para realizar o
-            atendimento, como data, horário, endereço, região e observações do
-            pedido. Usamos OpenFreeMap e dados do OpenStreetMap para exibir o
-            mapa, além do serviço Nominatim para converter o ponto escolhido em
-            endereço. Esses serviços recebem os dados técnicos e de localização
+            atendimento, como nome e WhatsApp do cliente, data, horário,
+            endereço, região e observações do pedido. O WhatsApp permite que o
+            profissional combine detalhes do serviço diretamente com o cliente.
+            Usamos OpenFreeMap e dados do OpenStreetMap para exibir o mapa, além
+            do serviço Nominatim para converter o ponto escolhido em endereço.
+            Esses serviços recebem os dados técnicos e de localização
             necessários para executar essa função, conforme a{" "}
             <a
               className="font-bold text-forest underline underline-offset-4 hover:text-coral-dark"

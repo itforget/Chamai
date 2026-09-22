@@ -66,6 +66,7 @@ export type Booking = {
   professionalServiceId?: string;
   customerId: string;
   customerName?: string;
+  customerPhone?: string;
   professionalName: string;
   serviceTitle: string;
   start: string;
@@ -78,6 +79,7 @@ export type Booking = {
   notes: string;
   status: BookingStatus;
   createdAt: string;
+  updatedAt: string;
   rescheduledFromId?: string;
   cancellationReason?: string;
   cancelledBy?: string;

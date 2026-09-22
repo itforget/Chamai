@@ -7,7 +7,8 @@ O fluxo principal já funciona:
 
 1. buscar por serviço, região, data e horário;
 2. consultar somente profissionais realmente disponíveis;
-3. escolher um horário, marcar a residência no mapa e confirmar o pedido;
+3. escolher um horário, informar o WhatsApp, marcar a residência no mapa e
+   confirmar o pedido;
 4. aguardar a confirmação do profissional ou cancelar o pedido;
 5. iniciar e concluir o atendimento na área do profissional;
 6. avaliar um serviço concluído.
@@ -75,6 +76,10 @@ no Resend e configure estas variáveis somente no servidor:
 RESEND_API_KEY=re_sua_chave_privada
 RESEND_FROM_EMAIL=Chamaí <agendamentos@chamaibr.com.br>
 ```
+
+O profissional também recebe o novo pedido por e-mail com o WhatsApp informado
+pelo cliente. O contato fica disponível nos detalhes do agendamento somente para
+as duas partes autorizadas pela política de acesso do banco.
 
 Em produção, adicione as duas variáveis em **Vercel → Settings → Environment
 Variables** para os ambientes desejados. A chave nunca deve começar com

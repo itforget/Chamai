@@ -37,6 +37,8 @@ function readableError(message: string): string {
     return "O profissional não atende essa região.";
   if (message.includes("CUSTOMER_EMAIL_REQUIRED"))
     return "Sua conta precisa ter um e-mail válido para receber a confirmação.";
+  if (message.includes("CUSTOMER_PHONE_REQUIRED"))
+    return "Informe um WhatsApp válido com DDD.";
   if (message.includes("OWN_BOOKING"))
     return "Você não pode contratar o próprio serviço.";
   if (message.includes("PROFESSIONAL_ACCOUNT_REQUIRED"))
@@ -122,6 +124,7 @@ export async function createBooking(input: unknown): Promise<Result> {
     p_starts_at: b.start,
     p_neighborhood: b.neighborhood,
     p_customer_name: b.customerName,
+    p_customer_phone: b.customerPhone,
     p_address: b.address,
     p_notes: b.notes,
     p_request_id: b.requestId,
@@ -144,6 +147,7 @@ export async function rescheduleBooking(
     p_booking_id: bookingId,
     p_starts_at: b.start,
     p_customer_name: b.customerName,
+    p_customer_phone: b.customerPhone,
     p_neighborhood: b.neighborhood,
     p_address: b.address,
     p_notes: b.notes,
