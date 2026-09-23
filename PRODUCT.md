@@ -59,7 +59,7 @@ cliente e profissional.
 - O catálogo contém 80 tipos de serviço organizados em 11 grupos. Profissionais
   definem preço, descrição, duração, regiões, disponibilidade e fotos para cada
   serviço.
-- Contas aceitam e-mail, Google e Facebook. Clientes podem salvar endereços;
+- Contas aceitam e-mail e Google. Clientes podem salvar endereços;
   profissionais possuem painel, métricas, agenda, portfólio e gestão da
   assinatura.
 - Fotos profissionais são moderadas antes da publicação. Pedidos, confirmações

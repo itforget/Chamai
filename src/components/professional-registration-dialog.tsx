@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { registerProfessional } from "@/modules/accounts/actions";
 import type { Viewer } from "@/modules/marketplace/types";
 import { Dialog } from "./dialog";
-import { FacebookIcon, GoogleIcon } from "./auth-dialog";
+import { GoogleIcon } from "./auth-dialog";
 import { StatusMessage } from "./status-message";
 import { BirthDateInput } from "./birth-date-input";
 import { CpfInput } from "./cpf-input";
@@ -30,28 +30,24 @@ export function ProfessionalRegistrationDialog({
   const [pending, startTransition] = useTransition();
   const nameParts = viewer?.name.trim().split(/\s+/) || [];
 
-  function continueWithSocial(provider: "google" | "facebook") {
+  function continueWithGoogle() {
     startTransition(async () => {
       setMessage("");
       setSuccess(false);
       const client = createClient();
       if (!client) {
-        setMessage(
-          `O acesso com ${provider === "google" ? "Google" : "Facebook"} está temporariamente indisponível.`,
-        );
+        setMessage("O acesso com Google está temporariamente indisponível.");
         return;
       }
       const next = encodeURIComponent("/?professional=1");
       const { error } = await client.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=${next}`,
         },
       });
       if (error) {
-        setMessage(
-          `Não foi possível continuar com ${provider === "google" ? "Google" : "Facebook"}. Tente novamente.`,
-        );
+        setMessage("Não foi possível continuar com Google. Tente novamente.");
         setSuccess(false);
       }
     });
@@ -116,19 +112,10 @@ export function ProfessionalRegistrationDialog({
               type="button"
               className="ui-button ui-button-secondary w-full"
               disabled={pending}
-              onClick={() => continueWithSocial("google")}
+              onClick={continueWithGoogle}
             >
               <GoogleIcon />
               Continuar com Google
-            </button>
-            <button
-              type="button"
-              className="ui-button ui-button-secondary w-full"
-              disabled={pending}
-              onClick={() => continueWithSocial("facebook")}
-            >
-              <FacebookIcon />
-              Continuar com Facebook
             </button>
             <div className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               <span>ou cadastre com e-mail</span>

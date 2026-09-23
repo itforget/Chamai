@@ -51,8 +51,8 @@ export default function PrivacyPage() {
               oferecidos, além da foto de perfil e das imagens dos serviços;
             </li>
             <li>
-              dados básicos enviados pelo Google ou Facebook quando você escolhe
-              entrar com uma dessas contas, como nome e e-mail.
+              dados básicos enviados pelo Google quando você escolhe entrar com
+              essa conta, como nome e e-mail.
             </li>
           </ul>
         </section>
