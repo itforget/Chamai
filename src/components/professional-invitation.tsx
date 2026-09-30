@@ -46,8 +46,8 @@ export function ProfessionalInvitation({
           Seu talento merece uma agenda cheia.
         </h2>
         <p className="mt-4 max-w-lg text-base leading-relaxed text-copy">
-          Mostre o que você faz e facilite o encontro com quem precisa do seu
-          serviço. Seu espaço profissional, do perfil à agenda.
+          Cadastre seu trabalho, escolha onde e quando atender e facilite o
+          encontro com quem precisa do seu serviço.
         </p>
         <ul className="my-6 grid gap-4">
           {benefits.map(({ icon: Icon, title, text }) => (
@@ -73,12 +73,13 @@ export function ProfessionalInvitation({
         >
           {hasProfessionalProfile
             ? "Abrir meu painel"
-            : "Começar meus 30 dias grátis"}
+            : "Começar meu cadastro gratuito"}
           <ArrowRight aria-hidden="true" size={18} />
         </button>
         {!hasProfessionalProfile && (
           <p className="mt-3 text-sm text-copy">
-            Depois do período gratuito, R$ 80/mês.
+            30 dias gratuitos. Depois, R$ 80/mês. Nenhuma cobrança é feita no
+            cadastro.
           </p>
         )}
       </div>
