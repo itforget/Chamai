@@ -48,7 +48,8 @@ export function MarketplaceCategories({
             key={category.id}
             aria-pressed={selected === category.id}
             onClick={() => onSelect(category.id)}
-            className={`${index >= 4 && !expanded && selected !== category.id ? "hidden md:flex" : "flex"} group min-h-24 min-w-0 flex-col items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-3 focus-visible:ring-offset-2 ${selected === category.id ? "border-forest-3 bg-mint text-forest" : "border-line bg-paper text-forest hover:border-forest-3 hover:bg-mint/40"}`}
+            className={`${index >= 4 && !expanded && selected !== category.id ? "hidden md:flex" : "flex"} motion-reveal group min-h-24 min-w-0 flex-col items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-3 focus-visible:ring-offset-2 ${selected === category.id ? "border-forest-3 bg-mint text-forest" : "border-line bg-paper text-forest hover:border-forest-3 hover:bg-mint/40"}`}
+            style={{ animationDelay: `${index * 45}ms` }}
           >
             <span aria-hidden="true">
               <CategoryIcon category={category.id} size={25} />

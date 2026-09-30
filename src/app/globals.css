@@ -165,6 +165,138 @@
   }
 }
 
+@keyframes motion-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-reveal {
+  animation: motion-reveal 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hero-house-float {
+  0%,
+  100% {
+    transform: translate(-50%, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-50%, -7px) rotate(-0.6deg);
+  }
+}
+
+@keyframes hero-roof-breathe {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    transform: rotate(45deg) scale(1.025);
+  }
+}
+
+@keyframes hero-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(var(--leaf-angle));
+  }
+  50% {
+    transform: rotate(calc(var(--leaf-angle) + 7deg)) translateY(-2px);
+  }
+}
+
+@keyframes hero-orbit-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.018);
+  }
+}
+
+@keyframes hero-badge-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes hero-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: rotate(0deg) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(14deg) scale(1.08);
+  }
+}
+
+@keyframes hero-dot-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(5px, -6px);
+  }
+}
+
+.hero-house {
+  animation: hero-house-float 5.5s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.hero-house-roof {
+  animation: hero-roof-breathe 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.hero-leaf {
+  animation: hero-leaf-sway 3.8s ease-in-out infinite;
+  transform-origin: bottom right;
+}
+
+.hero-leaf-a {
+  --leaf-angle: 5deg;
+}
+
+.hero-leaf-b {
+  --leaf-angle: 60deg;
+}
+
+.hero-leaf-c {
+  --leaf-angle: -42deg;
+}
+
+.hero-orbit {
+  animation: hero-orbit-pulse 5s ease-in-out infinite;
+}
+
+.hero-badge {
+  animation: hero-badge-float 4.5s ease-in-out infinite;
+}
+
+.hero-sparkle {
+  animation: hero-sparkle-twinkle 2.8s ease-in-out infinite;
+}
+
+.hero-dot {
+  animation: hero-dot-drift 3.4s ease-in-out infinite;
+}
+
 dialog[open] {
   animation: dialog-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -185,6 +317,17 @@ dialog[open]::backdrop {
   .route-loading-progress {
     animation: none;
     transform: translateX(75%);
+  }
+
+  .hero-house,
+  .hero-house-roof,
+  .hero-leaf,
+  .hero-orbit,
+  .hero-badge,
+  .hero-sparkle,
+  .hero-dot,
+  .motion-reveal {
+    animation: none;
   }
 
   dialog[open],

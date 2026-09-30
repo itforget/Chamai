@@ -741,12 +741,12 @@ export function Marketplace({
                   className="relative hidden min-h-80 lg:block"
                   aria-hidden="true"
                 >
-                  <div className="absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25" />
-                  <div className="absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25" />
-                  <div className="absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
-                  <div className="absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
-                  <div className="absolute bottom-10.75 left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
-                    <div className="mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
+                  <div className="hero-orbit absolute inset-[5px_18px_12px_15px] rounded-full border border-[#397563]/25" />
+                  <div className="hero-orbit absolute inset-[54px_58px_50px_70px] rounded-full border border-[#397563]/25" />
+                  <div className="hero-leaf hero-leaf-a absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="hero-leaf hero-leaf-b absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
+                  <div className="hero-house absolute bottom-10.75 left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
+                    <div className="hero-house-roof mx-auto -mb-23 size-45 rotate-45 rounded-[18px] bg-[#3e7768]" />
                     <div className="relative h-44.5 w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
                       <div className="absolute left-8.75 top-8.5 grid h-16.25 w-14.5 grid-cols-2 gap-0.75 rounded-[5px] border-6 border-[#d8a95a] bg-[#b9d5ce]">
                         <span className="bg-[#dceae4]" />
@@ -758,14 +758,14 @@ export function Marketplace({
                         <span className="absolute left-3 top-13 size-1.5 rounded-full bg-[#f7d68a]" />
                       </div>
                       <div className="absolute -bottom-2 -left-7 h-17.5 w-14.5">
-                        <i className="absolute left-0.5 top-0 h-9.75 w-6.25 origin-bottom-right rotate-5 rounded-[100%_0_100%_0] bg-[#5f9980]" />
-                        <i className="absolute left-5.5 top-2.25 h-9.75 w-6.25 origin-bottom-right rotate-60 rounded-[100%_0_100%_0] bg-[#5f9980]" />
-                        <i className="absolute left-2 top-6.25 h-9.75 w-6.25 origin-bottom-right -rotate-42 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="hero-leaf hero-leaf-a absolute left-0.5 top-0 h-9.75 w-6.25 origin-bottom-right rotate-5 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="hero-leaf hero-leaf-b absolute left-5.5 top-2.25 h-9.75 w-6.25 origin-bottom-right rotate-60 rounded-[100%_0_100%_0] bg-[#5f9980]" />
+                        <i className="hero-leaf hero-leaf-c absolute left-2 top-6.25 h-9.75 w-6.25 origin-bottom-right -rotate-42 rounded-[100%_0_100%_0] bg-[#5f9980]" />
                         <b className="absolute bottom-0 left-3 h-7.25 w-9 bg-[#c56a4c] [clip-path:polygon(0_0,100%_0,86%_100%,14%_100%)]" />
                       </div>
                     </div>
                   </div>
-                  <div className="absolute bottom-10.75 left-3.25 z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-3.75 py-2.75 text-[.73rem] text-forest shadow-soft">
+                  <div className="hero-badge absolute bottom-10.75 left-3.25 z-4 flex items-center gap-2.5 rounded-[11px] bg-paper/94 px-3.75 py-2.75 text-[.73rem] text-forest shadow-soft">
                     <span className="grid size-8 place-items-center rounded-full bg-forest-2 text-white">
                       <Check size={19} />
                     </span>
@@ -777,10 +777,10 @@ export function Marketplace({
                     </div>
                   </div>
                   <Sparkles
-                    className="pointer-events-none absolute left-[21%] top-1.5 text-coral"
+                    className="hero-sparkle pointer-events-none absolute left-[21%] top-1.5 text-coral"
                     size={30}
                   />
-                  <div className="absolute bottom-10.5 right-[11%] size-3.25 rounded-full bg-sun" />
+                  <div className="hero-dot absolute bottom-10.5 right-[11%] size-3.25 rounded-full bg-sun" />
                 </div>
               </div>
               <div className="mx-auto w-[min(1180px,calc(100%-40px))]">
@@ -936,22 +936,27 @@ export function Marketplace({
                 )}
                 {results.length ? (
                   <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    {results.map(({ pro, slots }) => (
-                      <ProfessionalCard
+                    {results.map(({ pro, slots }, index) => (
+                      <div
+                        className="motion-reveal"
                         key={pro.id}
-                        pro={pro}
-                        slots={slots}
-                        serviceName={
-                          serviceNames.get(pro.serviceType) || pro.title
-                        }
-                        day={filters.day}
-                        neighborhood={filters.neighborhood}
-                        neighborhoodCount={initial.neighborhoods.length}
-                        favorite={favorites.includes(pro.id)}
-                        onFavorite={() => toggleFavorite(pro.id)}
-                        onBook={(slot) => setSelected({ pro, slot })}
-                        onGallery={() => setGalleryProfessional(pro)}
-                      />
+                        style={{ animationDelay: `${index * 55}ms` }}
+                      >
+                        <ProfessionalCard
+                          pro={pro}
+                          slots={slots}
+                          serviceName={
+                            serviceNames.get(pro.serviceType) || pro.title
+                          }
+                          day={filters.day}
+                          neighborhood={filters.neighborhood}
+                          neighborhoodCount={initial.neighborhoods.length}
+                          favorite={favorites.includes(pro.id)}
+                          onFavorite={() => toggleFavorite(pro.id)}
+                          onBook={(slot) => setSelected({ pro, slot })}
+                          onGallery={() => setGalleryProfessional(pro)}
+                        />
+                      </div>
                     ))}
                   </div>
                 ) : (
