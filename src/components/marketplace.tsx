@@ -322,7 +322,7 @@ export function Marketplace({
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("professional") !== "1" || !initial.viewer) return;
+    if (params.get("professional") !== "1") return;
     params.delete("professional");
     const search = params.toString();
     window.history.replaceState(
@@ -332,7 +332,11 @@ export function Marketplace({
     );
     const timeout = window.setTimeout(() => {
       if (hasProfessionalProfile) setView("professional");
-      else setProfessionalRegistration(true);
+      else if (initial.viewer) setProfessionalRegistration(true);
+      else {
+        setAuthForProfessional(true);
+        setAuth(true);
+      }
     }, 0);
     return () => window.clearTimeout(timeout);
   }, [hasProfessionalProfile, initial.viewer]);
@@ -914,9 +918,17 @@ export function Marketplace({
                     </h3>
                     <p className="max-w-lg text-sm leading-relaxed text-copy sm:text-base">
                       Experimente outra data, Região Administrativa ou serviço.
-                      Novos profissionais poderão aparecer conforme o Chamaí
-                      crescer.
+                      Estamos abrindo a rede de profissionais do Distrito
+                      Federal. Se você oferece serviços, pode ser uma das
+                      primeiras pessoas a criar seu perfil no Chamaí.
                     </p>
+                    <button
+                      type="button"
+                      className="ui-button ui-button-primary mt-2"
+                      onClick={openProfessional}
+                    >
+                      Quero oferecer meus serviços <ArrowRight size={17} />
+                    </button>
                     <button
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
                       onClick={() => {
@@ -1082,6 +1094,12 @@ export function Marketplace({
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>Feito com carinho para Brasília–DF.</span>
+            <a
+              className="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
+              href="/profissionais"
+            >
+              Sou profissional
+            </a>
             <a
               className="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-forest transition-colors hover:bg-mint hover:text-coral-dark"
               href="/privacidade"

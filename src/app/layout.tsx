@@ -15,8 +15,15 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: "Chamaí — Sua casa em boas mãos",
   description:
-    "Encontre serviços domiciliares em Brasília–DF. Veja a disponibilidade, escolha seu horário e agende com o Chamaí.",
+    "Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí. Veja disponibilidade, organize sua agenda e conecte-se em Brasília–DF.",
   applicationName: "Chamaí",
+  openGraph: {
+    title: "Chamaí — Serviços e profissionais em Brasília",
+    description:
+      "Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí.",
+    type: "website",
+    locale: "pt_BR",
+  },
 };
 
 export default function RootLayout({
