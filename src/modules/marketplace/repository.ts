@@ -236,7 +236,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
     for (let offset = 0; ; offset += 1000) {
       const result = await client
         .from("busy_intervals")
-        .select("id,professional_id,starts_at,ends_at")
+        .select("id,professional_id,starts_at,ends_at,kind")
         .gte("ends_at", `${localDate()}T00:00:00-03:00`)
         .lte("starts_at", `${addDays(localDate(), 61)}T00:00:00-03:00`)
         .order("id")
@@ -248,6 +248,7 @@ export async function loadMarketplace(): Promise<MarketplaceData> {
           professionalId: interval.professional_id,
           start: interval.starts_at,
           end: interval.ends_at,
+          kind: interval.kind as "booking" | "manual",
         })),
       );
       if ((result.data?.length || 0) < 1000) break;

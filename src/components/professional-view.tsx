@@ -10,7 +10,9 @@ import {
   Clock3,
   CreditCard,
   ImagePlus,
+  Inbox,
   MapPin,
+  MessageSquare,
   Pencil,
   Play,
   Plus,
@@ -46,12 +48,18 @@ import { StatusMessage, type StatusTone } from "./status-message";
 import { EmptyState } from "./empty-state";
 import { Dialog } from "./dialog";
 import { StatusBadge } from "./status-badge";
+import { ProfessionalAttention } from "./professional-attention";
+import { ProfessionalCalendar } from "./professional-calendar";
+import { ProfessionalManualBlocks } from "./professional-manual-blocks";
+import { ProfessionalProfileChecklist } from "./professional-profile-checklist";
+import { ProfessionalReviews } from "./professional-reviews";
 
 const professionalTabs = [
   { id: "overview", label: "Visão geral", icon: BarChart3 },
   { id: "services", label: "Meus serviços", icon: Plus },
   { id: "bookings", label: "Agendamentos", icon: CalendarDays },
   { id: "availability", label: "Disponibilidade", icon: Clock3 },
+  { id: "reviews", label: "Avaliações", icon: MessageSquare },
 ] as const;
 
 const weekDays = [
@@ -71,10 +79,12 @@ type ProfessionalViewProps = {
   services: Professional[];
   bookings: Booking[];
   schedules: Schedule[];
+  busy: import("@/modules/marketplace/types").BusyInterval[];
   neighborhoods: string[];
   serviceGroups: ServiceGroup[];
   viewer: Viewer | null;
   onAuth: () => void;
+  onEditProfile?: () => void;
   onRefresh: () => void;
 };
 
@@ -488,10 +498,12 @@ export function ProfessionalView({
   services,
   bookings,
   schedules,
+  busy,
   neighborhoods,
   serviceGroups,
   viewer,
   onAuth,
+  onEditProfile,
   onRefresh,
 }: ProfessionalViewProps) {
   const [activeTab, setActiveTab] = useState<ProfessionalTab>("overview");
@@ -503,6 +515,8 @@ export function ProfessionalView({
     null,
   );
   const [addingService, setAddingService] = useState(false);
+  const [duplicatingService, setDuplicatingService] =
+    useState<Professional | null>(null);
   const professionalId = viewer?.professionalId;
   const [savedScheduleDraft, setSavedScheduleDraft] = useState<ScheduleDraft[]>(
     () => createScheduleDraft(schedules, professionalId),
@@ -551,6 +565,7 @@ export function ProfessionalView({
   function closeServiceEditor() {
     setAddingService(false);
     setEditingService(null);
+    setDuplicatingService(null);
   }
 
   function setFeedback(nextMessage: string, tone: StatusTone) {
@@ -757,6 +772,23 @@ export function ProfessionalView({
         ))}
       </div>
       {message && <StatusMessage message={message} tone={messageTone} />}
+      {activeTab === "overview" && (
+        <div className="grid gap-4">
+          {viewer && (
+            <ProfessionalProfileChecklist
+              viewer={viewer}
+              services={services}
+              schedules={schedules}
+              onEdit={onEditProfile}
+            />
+          )}
+          <ProfessionalAttention
+            bookings={bookings}
+            subscription={subscription}
+          />
+          <ProfessionalCalendar bookings={bookings} />
+        </div>
+      )}
       <div
         id="professional-panel-overview"
         role="tabpanel"
@@ -952,6 +984,45 @@ export function ProfessionalView({
                   </span>
                 </div>
               </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-cream text-coral-dark">
+                  <Inbox size={19} />
+                </span>
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {metrics.requestsLast30Days}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    pedidos recebidos
+                  </span>
+                </div>
+              </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-mint text-forest">
+                  <Check size={19} />
+                </span>
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-3xl font-extrabold leading-none text-forest">
+                    {metrics.confirmedLast30Days}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    pedidos aceitos
+                  </span>
+                </div>
+              </article>
+              <article className="grid gap-3 rounded-xl border border-line bg-paper p-4">
+                <span className="grid size-10 place-items-center rounded-xl bg-warning-bg text-warning-text">
+                  <CreditCard size={19} />
+                </span>
+                <div className="grid gap-1.5">
+                  <strong className="font-display text-xl font-extrabold leading-none text-forest">
+                    {money(metrics.estimatedRevenueLast30Days)}
+                  </strong>
+                  <span className="text-sm leading-snug text-muted">
+                    estimativa concluída
+                  </span>
+                </div>
+              </article>
             </div>
             <div className="mt-4 flex flex-col gap-2 rounded-xl bg-cream p-4 text-sm text-muted sm:flex-row sm:gap-4">
               <span className="inline-flex items-center gap-2">
@@ -1058,6 +1129,20 @@ export function ProfessionalView({
                       type="button"
                       className="ui-button ui-button-secondary"
                       disabled={pending}
+                      onClick={() => {
+                        setEditingService(null);
+                        setDuplicatingService(service);
+                        setAddingService(true);
+                        setMessage("");
+                      }}
+                    >
+                      <Plus size={16} />
+                      Duplicar
+                    </button>
+                    <button
+                      type="button"
+                      className="ui-button ui-button-secondary"
+                      disabled={pending}
                       onClick={() =>
                         run(
                           () =>
@@ -1106,8 +1191,21 @@ export function ProfessionalView({
                 </article>
               ))
             ) : (
-              <div className="rounded-lg bg-cream-2 p-3 text-sm text-muted">
-                Você ainda não cadastrou nenhum serviço.
+              <div className="grid justify-items-start gap-3 rounded-lg bg-cream-2 p-4 text-sm text-muted">
+                <p>
+                  Você ainda não cadastrou nenhum serviço. Um serviço ativo é
+                  necessário para aparecer nas buscas.
+                </p>
+                <button
+                  type="button"
+                  className="ui-button ui-button-primary"
+                  onClick={() => {
+                    setAddingService(true);
+                    setMessage("");
+                  }}
+                >
+                  <Plus size={17} /> Adicionar meu primeiro serviço
+                </button>
               </div>
             )}
           </div>
@@ -1326,11 +1424,36 @@ export function ProfessionalView({
               </div>
             )}
           </div>
+          <ProfessionalManualBlocks
+            busy={busy}
+            professionalId={professionalId}
+            onRefresh={onRefresh}
+          />
         </section>
+      </div>
+      <div
+        id="professional-panel-reviews"
+        role="tabpanel"
+        aria-labelledby="professional-tab-reviews"
+        tabIndex={0}
+        hidden={activeTab !== "reviews"}
+        className={
+          activeTab === "reviews"
+            ? "min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-3"
+            : "hidden"
+        }
+      >
+        <ProfessionalReviews bookings={bookings} />
       </div>
       {(addingService || editingService) && (
         <Dialog
-          title={editingService ? "Editar serviço" : "Adicionar serviço"}
+          title={
+            editingService
+              ? "Editar serviço"
+              : duplicatingService
+                ? "Duplicar serviço"
+                : "Adicionar serviço"
+          }
           onClose={closeServiceEditor}
           wide
           closeDisabled={pending}
@@ -1341,13 +1464,19 @@ export function ProfessionalView({
             </div>
           )}
           <ServiceEditor
-            key={editingService?.id || "new"}
+            key={editingService?.id || duplicatingService?.id || "new"}
             service={
               editingService
                 ? services.find(
                     (service) => service.id === editingService.id,
                   ) || editingService
-                : undefined
+                : duplicatingService
+                  ? {
+                      ...duplicatingService,
+                      gallery: [],
+                      title: `${duplicatingService.title} (cópia)`,
+                    }
+                  : undefined
             }
             serviceGroups={serviceGroups}
             neighborhoods={neighborhoods}

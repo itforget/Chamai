@@ -4,6 +4,10 @@ const DAY_MS = 86_400_000;
 
 export type ProfessionalMetrics = {
   attendedLast30Days: number;
+  requestsLast30Days: number;
+  confirmedLast30Days: number;
+  declinedLast30Days: number;
+  estimatedRevenueLast30Days: number;
   completionRate: number | null;
   averageRating: number | null;
   averageDurationMinutes: number | null;
@@ -36,8 +40,26 @@ export function professionalMetrics(
     )
     .filter((duration) => duration > 0);
 
+  const requestWindow = bookings.filter((booking) => {
+    const createdAt = Date.parse(booking.createdAt);
+    return createdAt >= thirtyDaysAgo && createdAt <= currentTime;
+  });
+  const confirmed = requestWindow.filter((booking) =>
+    ["confirmed", "in_progress", "completed"].includes(booking.status),
+  );
+  const completedRevenue = completed.reduce(
+    (total, booking) => total + booking.price,
+    0,
+  );
+
   return {
     attendedLast30Days: completed.length,
+    requestsLast30Days: requestWindow.length,
+    confirmedLast30Days: confirmed.length,
+    declinedLast30Days: requestWindow.filter(
+      (booking) => booking.status === "cancelled",
+    ).length,
+    estimatedRevenueLast30Days: completedRevenue,
     completionRate: resolved.length
       ? Math.round((completed.length / resolved.length) * 100)
       : null,
