@@ -193,10 +193,10 @@
 @keyframes hero-roof-breathe {
   0%,
   100% {
-    transform: rotate(45deg) scale(1);
+    transform: scale(1);
   }
   50% {
-    transform: rotate(45deg) scale(1.025);
+    transform: scale(1.025);
   }
 }
 
