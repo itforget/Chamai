@@ -45,6 +45,12 @@ import { createClient } from "@/lib/supabase/client";
 import { useCurrentTime } from "@/modules/availability/use-current-time";
 import { signOut } from "@/modules/accounts/actions";
 import { toggleCustomerFavorite } from "@/modules/bookings/actions";
+import {
+  clearPendingBookingIntent,
+  readPendingBookingIntent,
+  savePendingBookingIntent,
+  type PendingBookingIntent,
+} from "@/modules/bookings/pending-intent";
 import { BookingDialog } from "./booking-dialog";
 import { AuthDialog } from "./auth-dialog";
 import { BookingsView } from "./bookings-view";
@@ -154,6 +160,7 @@ export function Marketplace({
   );
   const [selected, setSelected] = useState<{
     pro: Professional;
+    day?: string;
     slot?: string;
     rescheduleBookingId?: string;
   } | null>(null);
@@ -231,7 +238,8 @@ export function Marketplace({
     else setProfessionalRegistration(true);
   }
 
-  function openAuth() {
+  function openAuth(intent?: PendingBookingIntent) {
+    if (intent) savePendingBookingIntent(intent);
     setAuthForProfessional(false);
     setAuth(true);
   }
@@ -291,6 +299,25 @@ export function Marketplace({
     });
     return () => data.subscription.unsubscribe();
   }, [initial.viewer?.id, router]);
+  useEffect(() => {
+    if (!initial.viewer) return;
+    const intent = readPendingBookingIntent();
+    if (!intent) return;
+    const pro = professionals.find((item) => item.id === intent.serviceId);
+    if (!pro) return;
+    clearPendingBookingIntent();
+    const timeout = window.setTimeout(() => {
+      setSelected({
+        pro,
+        day: intent.day,
+        slot: intent.slot,
+        ...(intent.rescheduleBookingId
+          ? { rescheduleBookingId: intent.rescheduleBookingId }
+          : {}),
+      });
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [initial.viewer, professionals]);
 
   useEffect(() => {
     const client = createClient();
@@ -470,6 +497,23 @@ export function Marketplace({
     });
   }
 
+  function resetSearch() {
+    const next = {
+      category: "all" as const,
+      serviceType: "all" as const,
+      neighborhood: "all",
+      day: defaultDay,
+      time: "any",
+      query: "",
+    };
+    setFilters(next);
+    setDraft(next);
+    setSort("recommended");
+    setMaxPrice(null);
+    setOnlyFavorites(false);
+    setFilterPanel(false);
+  }
+
   function showCategory(category: Category | "all") {
     setFilters((current) => ({
       ...current,
@@ -634,7 +678,7 @@ export function Marketplace({
               <button
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-2 text-sm font-bold transition-colors hover:border-forest-3 sm:gap-2 sm:px-3"
                 aria-label="Entrar na conta"
-                onClick={openAuth}
+                onClick={() => openAuth()}
               >
                 <UserRound size={17} />
                 <span>Entrar</span>
@@ -912,42 +956,47 @@ export function Marketplace({
                   </div>
                 ) : (
                   <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-line bg-paper/45 p-10 text-center">
-                    <Search size={36} />
+                    <Search size={36} aria-hidden="true" />
                     <h3 className="font-display text-xl font-extrabold text-forest">
-                      Nenhum horário por aqui, ainda.
+                      {onlyFavorites
+                        ? "Você ainda não salvou favoritos."
+                        : "Ainda não encontramos uma boa opção."}
                     </h3>
                     <p className="max-w-lg text-sm leading-relaxed text-copy sm:text-base">
-                      Experimente outra data, Região Administrativa ou serviço.
-                      Estamos abrindo a rede de profissionais do Distrito
-                      Federal. Se você oferece serviços, pode ser uma das
-                      primeiras pessoas a criar seu perfil no Chamaí.
+                      {onlyFavorites
+                        ? "Remova o filtro de favoritos para explorar todos os profissionais disponíveis."
+                        : "Tente outra data, horário, Região Administrativa ou serviço. A rede de profissionais do Distrito Federal ainda está crescendo."}
                     </p>
-                    <button
-                      type="button"
-                      className="ui-button ui-button-primary mt-2"
-                      onClick={openProfessional}
-                    >
-                      Quero oferecer meus serviços <ArrowRight size={17} />
-                    </button>
-                    <button
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold transition enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 border border-forest-3 bg-transparent text-forest hover:bg-mint"
-                      onClick={() => {
-                        const next = {
-                          ...filters,
-                          category: "all" as const,
-                          serviceType: "all" as const,
-                          day: addDays(filters.day, 1),
-                          time: "any",
-                          query: "",
-                        };
-                        setFilters(next);
-                        setDraft(next);
-                        setMaxPrice(null);
-                        setOnlyFavorites(false);
-                      }}
-                    >
-                      Tentar no dia seguinte <ArrowRight size={16} />
-                    </button>
+                    <div className="mt-2 flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        className="ui-button ui-button-primary"
+                        onClick={resetSearch}
+                      >
+                        Limpar busca <ArrowRight size={17} />
+                      </button>
+                      {!onlyFavorites && (
+                        <button
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-forest-3 bg-transparent px-5 py-3 text-sm font-bold text-forest transition hover:bg-mint"
+                          onClick={() => {
+                            const next = {
+                              ...filters,
+                              category: "all" as const,
+                              serviceType: "all" as const,
+                              day: addDays(filters.day, 1),
+                              time: "any",
+                              query: "",
+                            };
+                            setFilters(next);
+                            setDraft(next);
+                            setMaxPrice(null);
+                            setOnlyFavorites(false);
+                          }}
+                        >
+                          Tentar no dia seguinte <ArrowRight size={16} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
               </section>
@@ -1036,7 +1085,7 @@ export function Marketplace({
                 >
                   <button
                     className="ui-button ui-button-primary"
-                    onClick={openAuth}
+                    onClick={() => openAuth()}
                   >
                     Entrar na minha conta
                   </button>
@@ -1162,7 +1211,7 @@ export function Marketplace({
         <BookingDialog
           key={selected.pro.id}
           professional={selected.pro}
-          initialDay={filters.day}
+          initialDay={selected.day ?? filters.day}
           initialSlot={selected.slot}
           neighborhood={filters.neighborhood}
           neighborhoods={initial.neighborhoods}
@@ -1171,9 +1220,13 @@ export function Marketplace({
           viewer={initial.viewer}
           savedAddresses={initial.savedAddresses}
           rescheduleBookingId={selected.rescheduleBookingId}
-          onClose={() => setSelected(null)}
-          onAuth={openAuth}
+          onClose={() => {
+            clearPendingBookingIntent();
+            setSelected(null);
+          }}
+          onAuth={(intent) => openAuth(intent)}
           onBooked={() => {
+            clearPendingBookingIntent();
             setSelected(null);
             navigate("bookings");
             router.refresh();

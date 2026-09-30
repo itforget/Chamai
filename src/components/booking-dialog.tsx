@@ -21,6 +21,7 @@ import {
   money,
 } from "@/modules/availability/engine";
 import { bookingInput } from "@/modules/bookings/validation";
+import type { PendingBookingIntent } from "@/modules/bookings/pending-intent";
 import { useCurrentTime } from "@/modules/availability/use-current-time";
 import {
   createBooking,
@@ -65,7 +66,7 @@ export function BookingDialog({
   rescheduleBookingId?: string;
   onClose: () => void;
   onBooked: () => void;
-  onAuth: () => void;
+  onAuth: (intent: PendingBookingIntent) => void;
 }) {
   const [day, setDay] = useState(initialDay);
   const [selectedSlot, setSelectedSlot] = useState(initialSlot || "");
@@ -113,7 +114,12 @@ export function BookingDialog({
       return;
     }
     if (!viewer) {
-      onAuth();
+      onAuth({
+        serviceId: pro.id,
+        day,
+        slot,
+        ...(rescheduleBookingId ? { rescheduleBookingId } : {}),
+      });
       return;
     }
     const form = new FormData(event.currentTarget);
@@ -352,7 +358,13 @@ export function BookingDialog({
                   className="ui-button ui-button-primary"
                   disabled={!slot || (!isDailyService && !slots.includes(slot))}
                   onClick={() => {
-                    if (!viewer) onAuth();
+                    if (!viewer)
+                      onAuth({
+                        serviceId: pro.id,
+                        day,
+                        slot,
+                        ...(rescheduleBookingId ? { rescheduleBookingId } : {}),
+                      });
                     else setStep(2);
                   }}
                 >
@@ -381,6 +393,18 @@ export function BookingDialog({
                     <MapPin size={18} />
                     {selectedNeighborhood || "RA a confirmar"}, Brasília–DF
                   </span>
+                </div>
+                <div className="flex items-start gap-2 rounded-xl bg-mint p-4 text-sm leading-relaxed text-forest">
+                  <ShieldCheck
+                    className="mt-0.5 shrink-0"
+                    size={18}
+                    aria-hidden="true"
+                  />
+                  <p>
+                    Seu endereço é usado para confirmar a região atendida e só
+                    será compartilhado com o profissional se o pedido for
+                    confirmado.
+                  </p>
                 </div>
                 <label className="ui-label">
                   Seu nome completo
