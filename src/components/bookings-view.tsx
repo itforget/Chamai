@@ -13,6 +13,10 @@ import {
   Star,
 } from "lucide-react";
 import { formatDay, formatTime, money } from "@/modules/availability/engine";
+import {
+  bookingIsUpcoming,
+  sortBookingsByStart,
+} from "@/modules/bookings/presentation";
 import { formatBrazilianPhone, whatsappUrl } from "@/lib/phone";
 import {
   changeBookingStatus,
@@ -56,6 +60,7 @@ export function BookingsView({
   onReschedule?: (booking: Booking) => void;
 }) {
   const now = useCurrentTime();
+  const nowTimestamp = now?.getTime() ?? 0;
   const [tab, setTab] = useState<"upcoming" | "history">("upcoming");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [target, setTarget] = useState<Booking | null>(null);
@@ -65,13 +70,15 @@ export function BookingsView({
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<StatusTone>("success");
   const [pending, startTransition] = useTransition();
-  const shown = bookings
-    .filter((b) =>
+  const shown = sortBookingsByStart(
+    bookings.filter((booking) =>
       tab === "upcoming"
-        ? ["pending", "confirmed", "in_progress"].includes(b.status)
-        : ["completed", "cancelled"].includes(b.status),
-    )
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+        ? bookingIsUpcoming(booking, nowTimestamp)
+        : ["completed", "cancelled"].includes(booking.status) ||
+          (booking.status !== "in_progress" &&
+            Date.parse(booking.start) < nowTimestamp),
+    ),
+  );
 
   function setFeedback(nextMessage: string, tone: StatusTone) {
     setMessage(nextMessage);
@@ -145,8 +152,8 @@ export function BookingsView({
           Próximos<span className="hidden sm:inline"> atendimentos</span>
           <span className="grid min-w-6 place-items-center rounded-full bg-mint px-1.5 py-0.5 text-xs text-forest">
             {
-              bookings.filter((b) =>
-                ["pending", "confirmed", "in_progress"].includes(b.status),
+              bookings.filter((booking) =>
+                bookingIsUpcoming(booking, nowTimestamp),
               ).length
             }
           </span>
