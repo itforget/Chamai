@@ -60,6 +60,10 @@ function readableError(message: string): string {
     return "Informe o motivo do cancelamento (entre 5 e 500 caracteres).";
   if (message.includes("INVALID_TRANSITION"))
     return "Essa alteração não está disponível para o estado ou horário do atendimento.";
+  if (message.includes("INVALID_MANUAL_INTERVAL"))
+    return "Escolha um intervalo futuro de até 60 dias.";
+  if (message.includes("MANUAL_INTERVAL_CONFLICT"))
+    return "Esse intervalo já está ocupado ou bloqueado.";
   if (message.includes("SCHEDULE_CONFLICT"))
     return "Há agendamentos futuros nesse dia. Cancele-os antes de retirar o dia da agenda.";
   if (message.includes("RESCHEDULE_NOT_AVAILABLE"))
@@ -344,5 +348,28 @@ export async function setSchedule(windows: unknown): Promise<Result> {
       start_minute: window.start,
       end_minute: window.end,
     })),
+  });
+}
+
+export async function addManualBusyInterval(
+  startsAt: string,
+  endsAt: string,
+): Promise<Result> {
+  const parsed = z
+    .object({ startsAt: z.iso.datetime(), endsAt: z.iso.datetime() })
+    .safeParse({ startsAt, endsAt });
+  if (!parsed.success || Date.parse(startsAt) >= Date.parse(endsAt))
+    return { ok: false, message: "Escolha um intervalo válido." };
+  return call("add_professional_manual_busy_interval", {
+    p_starts_at: startsAt,
+    p_ends_at: endsAt,
+  });
+}
+
+export async function deleteManualBusyInterval(id: string): Promise<Result> {
+  if (!z.uuid().safeParse(id).success)
+    return { ok: false, message: "Bloqueio inválido." };
+  return call("delete_professional_manual_busy_interval", {
+    p_interval_id: id,
   });
 }

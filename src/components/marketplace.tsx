@@ -1064,10 +1064,12 @@ export function Marketplace({
                   (b) => b.professionalId === initial.viewer?.professionalId,
                 )}
                 schedules={schedules}
+                busy={initial.busy}
                 neighborhoods={initial.neighborhoods}
                 serviceGroups={initial.serviceGroups}
                 viewer={initial.viewer}
                 onAuth={openProfessional}
+                onEditProfile={() => setEditingProfile(true)}
                 onRefresh={refresh}
               />
             )}

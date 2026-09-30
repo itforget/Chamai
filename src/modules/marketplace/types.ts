@@ -59,6 +59,7 @@ export type BusyInterval = {
   professionalId: string;
   start: string;
   end: string;
+  kind: "booking" | "manual";
 };
 export type Booking = {
   id: string;

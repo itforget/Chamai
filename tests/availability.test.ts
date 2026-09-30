@@ -57,6 +57,7 @@ describe("motor de disponibilidade", () => {
           professionalId: professional.professionalId,
           start: "2026-09-14T15:00:00.000Z",
           end: "2026-09-14T17:00:00.000Z",
+          kind: "booking",
         },
       ],
       new Date("2026-09-10T12:00:00-03:00"),

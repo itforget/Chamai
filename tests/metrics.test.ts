@@ -48,6 +48,7 @@ describe("professionalMetrics", () => {
         booking({
           start: "2026-07-01T12:00:00.000Z",
           end: "2026-07-01T16:00:00.000Z",
+          createdAt: "2026-07-01T16:00:00.000Z",
           updatedAt: "2026-07-01T16:00:00.000Z",
         }),
       ],
@@ -56,6 +57,10 @@ describe("professionalMetrics", () => {
 
     expect(metrics).toEqual({
       attendedLast30Days: 2,
+      requestsLast30Days: 4,
+      confirmedLast30Days: 3,
+      declinedLast30Days: 1,
+      estimatedRevenueLast30Days: 36000,
       completionRate: 67,
       averageRating: 4,
       averageDurationMinutes: 180,
