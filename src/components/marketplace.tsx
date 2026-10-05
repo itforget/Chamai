@@ -746,10 +746,21 @@ export function Marketplace({
                   <div className="hero-leaf hero-leaf-a absolute bottom-3 right-6 h-40 w-26.25 rotate-26 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
                   <div className="hero-leaf hero-leaf-b absolute left-4 top-11.5 h-31 w-18 -rotate-50 rounded-[100%_0_100%_0] bg-[#cbdcc9]" />
                   <div className="hero-house absolute bottom-10.75 left-1/2 z-2 w-56 -translate-x-1/2 drop-shadow-[0_20px_20px_rgba(35,76,63,0.15)]">
-                    <div className="hero-house-roof relative z-10 mx-auto -mb-12 h-24 w-64">
-                      <div className="absolute inset-x-0 top-0 h-20 bg-[#3e7768] [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
-                      <div className="absolute bottom-0 left-[-3%] h-3 w-[106%] rounded-[2px] bg-[#315f54]" />
-                    </div>
+                    <svg
+                      className="hero-house-roof relative -left-4 z-10 -mb-px block h-22 w-64 overflow-visible"
+                      viewBox="0 0 256 88"
+                      aria-hidden="true"
+                    >
+                      <path d="M128 0 L256 80 H0 Z" fill="#3e7768" />
+                      <rect
+                        x="0"
+                        y="79"
+                        width="256"
+                        height="9"
+                        rx="2"
+                        fill="#315f54"
+                      />
+                    </svg>
                     <div className="relative z-0 h-44.5 w-56 rounded-[6px_6px_18px_18px] border-8 border-[#3e7768] bg-[#f9f4e8]">
                       <div className="absolute left-8.75 top-8.5 grid h-16.25 w-14.5 grid-cols-2 gap-0.75 rounded-[5px] border-6 border-[#d8a95a] bg-[#b9d5ce]">
                         <span className="bg-[#dceae4]" />

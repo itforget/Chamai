@@ -260,8 +260,8 @@
 }
 
 .hero-house-roof {
-  animation: hero-roof-breathe 5.5s ease-in-out infinite;
-  transform-origin: center;
+  /* Roof and facade move together through the parent animation. */
+  transform: none;
 }
 
 .hero-leaf {
