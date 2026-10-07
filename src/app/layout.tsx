@@ -1,28 +1,29 @@
-import type { Metadata } from "next";
-import { DM_Sans, Manrope } from "next/font/google";
-import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from 'next';
+import { DM_Sans, Manrope } from 'next/font/google';
+import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
+import Script from 'next/script';
 const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
 });
 
 const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
+  subsets: ['latin'],
+  variable: '--font-manrope',
 });
 
 export const metadata: Metadata = {
-  title: "Chamaí — Sua casa em boas mãos",
+  title: 'Chamaí — Sua casa em boas mãos',
   description:
-    "Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí. Veja disponibilidade, organize sua agenda e conecte-se em Brasília–DF.",
-  applicationName: "Chamaí",
+    'Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí. Veja disponibilidade, organize sua agenda e conecte-se em Brasília–DF.',
+  applicationName: 'Chamaí',
   openGraph: {
-    title: "Chamaí — Serviços e profissionais em Brasília",
+    title: 'Chamaí — Serviços e profissionais em Brasília',
     description:
-      "Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí.",
-    type: "website",
-    locale: "pt_BR",
+      'Encontre serviços domiciliares ou divulgue seu trabalho no Chamaí.',
+    type: 'website',
+    locale: 'pt_BR',
   },
 };
 
@@ -41,6 +42,12 @@ export default function RootLayout({
         <Analytics />
         {children}
       </body>
+      <Script
+        defer
+        src="https://umami.devitalo.online/script.js"
+        data-website-id="2d3e26e1-31bb-4e53-8418-e3adda529cb8"
+        strategy="afterInteractive"
+      />
     </html>
   );
 }
